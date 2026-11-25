@@ -7,6 +7,9 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+### Added
+- **Import PDF as script** makes a Fountain script of a play's PDF, beside the PDF, and opens it. It works out the layout from the script itself (names centred over speeches, beside them, or run in), and brings over the title page, cast list, setting and scene breakdown, leaving out page numbers, headers and footers. It's in the command palette, and in a PDF's file menu as **Import as script**.
+
 ## [1.0.0] - 2026-11-25
 
 The first stable release. It reviews the whole plugin rather than adding to it: commands are renamed and grouped consistently, the code is tidied, and the documentation moves to a site of its own.

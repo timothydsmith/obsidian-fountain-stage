@@ -12,6 +12,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 
 - **Set up a play** makes the folders Fountain Stage uses and, in a vault with no scripts, a first script. See [Setting up](#setting-up).
 - **New script**, from the command palette or the ribbon, makes an untitled script where Obsidian puts new notes, and opens it.
+- **Import PDF as script** makes a Fountain script of a play's PDF. See [Importing a PDF](#importing-a-pdf).
 - Formatting as you type, following the Fountain spec.
 - Line numbers for every line of the file, shown in the editor when Obsidian's **Show line number** setting is on.
 - Live Preview, source mode and reading view, as for notes. Scripts open in the mode set by Obsidian's **Default view for new tabs** and **Default editing mode** settings. Switch with the button at the top of a script, its **More options** menu, the same hotkeys as notes (Ctrl/Cmd+E for reading view), or **Toggle reading view** and **Toggle source mode** in the command palette.
@@ -90,6 +91,12 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 In a vault with no scripts, it also offers a first script: type a title, and an author if you like, and the script opens with a title page. It goes where Obsidian puts new notes.
 
 The first time Fountain Stage loads in a vault with no scripts, a notice offers to set up a play. It only asks once.
+
+## Importing a PDF
+
+**Import PDF as script**, from the command palette or a PDF's file menu (**Import as script**), makes a Fountain script of a play's PDF in your vault, beside the PDF with the same name, and opens it. Nothing is overwritten, and the PDF is left as it was.
+
+It works out the layout from the script itself: names centred over their speeches, at the margin beside them, or run in ("ANNA. Hello."). It reads the title page, a cast list, setting and scene breakdown, act and scene titles, speeches and parentheticals, and leaves out page numbers, running headers and footers, and (MORE) and (CONTINUED). Wrapped lines are joined; verse stays broken. Emphasis isn't brought over. When some of the layout was a guess, the notice says so, so check the script against the PDF. A scanned PDF has no text to import until it's been through text recognition.
 
 ## Drafts
 
@@ -517,6 +524,9 @@ Layout:
 | `src/pdf/model.ts` | The laid-out document: pages of positioned text, rules, links and pictures |
 | `src/pdf/fonts.ts`, `render.ts` | Font metrics, and drawing the pages with pdf-lib |
 | `src/files.ts` | File helpers, such as picking a name for a new script |
+| `src/import/pdfText.ts`, `model.ts` | PDF import: reading a PDF's runs of positioned text with Obsidian's PDF.js |
+| `src/import/textLines.ts` | PDF import: runs into printed lines and columns, and page furniture (page numbers, headers, (MORE)) taken out |
+| `src/import/fromPdf.ts`, `importPdf.ts` | PDF import: working out the layout and writing the Fountain, and the command |
 | `src/fountain/links.ts`, `src/editor/links.ts` | Links to notes: finding them, rename edits, and opening and previewing them in the editor |
 | `src/linkedNotes.ts` | Linked notes in the vault: following renames, the frozen draft's copy, and reading them for the PDF |
 | `src/pdf/markdown.ts`, `src/pdf/appendix.ts`, `src/pdf/images.ts` | The appendix of linked notes: reading Markdown, laying it out, and reading pictures' sizes |

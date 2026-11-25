@@ -13,6 +13,7 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 |---|---|
 | New script | – |
 | Set up a play | – |
+| Import PDF as script | – |
 
 ## Modes and editing
 

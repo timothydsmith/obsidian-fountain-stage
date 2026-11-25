@@ -17,7 +17,7 @@ export default defineConfig({
       editLink: { baseUrl: `${repo}/edit/dev/docs/` },
       lastUpdated: true,
       sidebar: [
-        { label: "Getting started", items: ["install", "setting-up"] },
+        { label: "Getting started", items: ["install", "setting-up", "import"] },
         {
           label: "Writing",
           items: ["editor", "outline-and-report", "runtime", "scenes", "story-outline", "linked-notes", "focus", "table-read"],

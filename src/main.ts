@@ -45,6 +45,7 @@ import { generateBreakdown } from "./breakdownCommand";
 import type { LinkHost } from "./editor/links";
 import { followRename, resolveTarget } from "./linkedNotes";
 import { offerSetUp, setUpPlay } from "./setupCommand";
+import { chooseAndImportPdf, importPdf } from "./import/importPdf";
 
 /** How long after you stop typing the tint on changed lines catches up. */
 const CHANGE_TINT_DELAY_MS = 500;
@@ -288,6 +289,15 @@ export default class FountainStagePlugin extends Plugin {
 
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, file) => {
+        if (file instanceof TFile && file.extension === "pdf") {
+          menu.addItem((item) =>
+            item
+              .setTitle("Import as script")
+              .setIcon("file-input")
+              .onClick(() => void importPdf(this.app, file, (f) => this.cuts.inDraftsFolder(f))),
+          );
+          return;
+        }
         if (!(file instanceof TFile) || file.extension !== FOUNTAIN_EXTENSION) return;
         menu.addItem((item) =>
           item
@@ -319,6 +329,7 @@ export default class FountainStagePlugin extends Plugin {
       app: [
         { id: "new-script", name: "New script", icon: "file-plus", run: () => void this.newScript() },
         { id: "set-up-play", name: "Set up a play", icon: "folder-plus", run: () => setUpPlay(app, this.settings) },
+        { id: "import-pdf", name: "Import PDF as script", icon: "file-input", run: () => chooseAndImportPdf(app, (file) => cuts.inDraftsFolder(file)) },
         { id: "show-outline", name: "Show script outline", icon: "list-tree", menu: "panels", run: () => void this.showOutline() },
         { id: "search-scripts", name: "Search scripts", icon: "search", run: () => void this.showSearch() },
         { id: "stop-sprint", name: "Stop sprint", icon: "square", available: () => this.sprints.running(), run: () => void this.sprints.stop() },
