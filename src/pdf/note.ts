@@ -6,6 +6,7 @@
  */
 
 import { type AppendixNote, appendixStory } from "./appendix";
+import type { ChartMaker } from "./chartBlock";
 import { flow, FRAME_PADDING } from "./flow";
 import type { FontSet } from "./fonts";
 import { furnishPage, textFrame } from "./layout";
@@ -20,11 +21,12 @@ export function titledNote(blocks: MdBlock[], fallback: string): AppendixNote {
   return { title: fallback, blocks };
 }
 
-export function layoutNote(note: AppendixNote, style: PlayStyle, fonts: FontSet, playTitle: string, author = ""): LayoutDocument {
+/** `charts` are drawn where the note has a chart fence naming one (see ./appendix). */
+export function layoutNote(note: AppendixNote, style: PlayStyle, fonts: FontSet, playTitle: string, author = "", charts: Record<string, ChartMaker> = {}): LayoutDocument {
   const { width, height } = style.page;
   const frame = textFrame(style);
   const inner = (n: number) => n - 2 * FRAME_PADDING;
-  const story = appendixStory({ notes: [note], images: {} }, style, fonts, inner(frame.width), inner(frame.height) * 0.9);
+  const story = appendixStory({ notes: [note], images: {}, charts }, style, fonts, inner(frame.width), inner(frame.height) * 0.9);
   const result = flow(story, frame);
   const pageNumbers = result.pages.map((page, i) => {
     const number = String(i + 1);

@@ -11,12 +11,16 @@
 
 import { type CastPlan, castPlan } from "./cast";
 import { characterNames, cueName } from "./characters";
+import type { DraftHistory } from "./draftHistory";
 import { findInterval, type IntervalReport } from "./interval";
 import type { OutlineItem } from "./outline";
+import { buildPacing, type Pacing } from "./pacing";
 import type { ParsedScript } from "./parser";
 import { DEFAULT_PAUSE_WORDS, type PauseWord, pauseSeconds } from "./pauses";
+import { buildRelationships, type Relationships, ReplyCounter } from "./relationships";
 import { countWords, isPreface, type PagePositions, type Timeline } from "./runtime";
 import { buildSets, type SetsReport } from "./sets";
+import type { StagePlot } from "./stage";
 import { escapeRe, wholeWordRe, wholeWords } from "./wholeWords";
 
 export interface SceneReport {
@@ -82,6 +86,12 @@ export interface ScriptReport {
   interval?: IntervalReport;
   /** Settings from the scene headings, and the set changes between them. */
   sets: SetsReport;
+  /** How the time is spent, scene by scene, and who's on stage when: once there's a runtime and the entrances and exits. */
+  pacing?: Pacing;
+  /** Who shares scenes with whom, once two characters are in a scene. */
+  relationships?: Relationships;
+  /** The script at each frozen draft and now, when there's a frozen draft before it. The report doesn't find these itself: they're read from the drafts folder and added (`main.ts`). */
+  history?: DraftHistory;
 }
 
 export interface ReportOptions {
@@ -91,6 +101,8 @@ export interface ReportOptions {
   pageCount?: number;
   /** The pause words and their times, for the silence. */
   pauses?: readonly PauseWord[];
+  /** Who's on stage when, from ./stage, for the pacing. */
+  plot?: StagePlot;
 }
 
 /** Every outline item, in order, with the act each is in. */
@@ -216,6 +228,7 @@ export function buildReport(script: ParsedScript, outline: OutlineItem[], option
     if (!cast.includes(name)) cast.push(name);
   };
 
+  const replies = new ReplyCounter();
   let speaker: string | undefined;
   for (const el of body) {
     const sceneIndex = scenes.length > 0 ? sceneAt(el.line) : -1;
@@ -224,6 +237,7 @@ export function buildReport(script: ParsedScript, outline: OutlineItem[], option
       speaker = cueName(el.text).toUpperCase();
       appear(speaker, sceneIndex, el.line);
       character(speaker).speeches++;
+      replies.speech(speaker, sceneIndex);
       if (scene) scene.speeches++;
       continue;
     }
@@ -279,5 +293,16 @@ export function buildReport(script: ParsedScript, outline: OutlineItem[], option
       list.map((c) => c.name),
     ),
     sets: buildSets(scenes),
+    pacing:
+      timeline && options.plot && scenes.length > 0 && timeline.total > 0
+        ? buildPacing(script, scenes, {
+            timeline,
+            wordsPerMinute: options.wordsPerMinute,
+            pauses: options.pauses ?? DEFAULT_PAUSE_WORDS,
+            plot: options.plot,
+            order: list.map((c) => c.name),
+          })
+        : undefined,
+    relationships: buildRelationships(list, replies),
   };
 }

@@ -48,12 +48,12 @@ describe("report CSV", () => {
     const [scenes, characters, doubling] = reportCsvFiles(report());
     expect([scenes.table, characters.table, doubling.table]).toEqual(["Scenes", "Characters", "Doubling"]);
     expect(rows(scenes.text)).toEqual([
-      "#,Scene,Act,Setting,Pages,Runtime,Silence,Speeches,Words,Characters",
-      '1,SCENE ONE - THE KITCHEN,,THE KITCHEN,,0:00:04,0:00:00,2,4,"ANNA; TOM ""TOMMY"" SMITH"',
-      "2,SCENE TWO - THE GARDEN,,THE GARDEN,,0:00:04,0:00:00,1,4,RUTH",
+      "#,Scene,Act,Setting,Pages,Runtime,Silence,Speeches,Words,Characters,Dialogue (%),Stage directions (%)",
+      '1,SCENE ONE - THE KITCHEN,,THE KITCHEN,,0:00:04,0:00:00,2,4,"ANNA; TOM ""TOMMY"" SMITH",,',
+      "2,SCENE TWO - THE GARDEN,,THE GARDEN,,0:00:04,0:00:00,1,4,RUTH,,",
     ]);
-    expect(rows(characters.text)[0]).toBe("Character,Speeches,Words,Share (%),Speaking,Scenes,First scene,Last scene");
-    expect(rows(characters.text)).toContain("RUTH,1,4,50,0:00:04,1,2. SCENE TWO - THE GARDEN,2. SCENE TWO - THE GARDEN");
+    expect(rows(characters.text)[0]).toBe("Character,Speeches,Words,Share (%),Speaking,Scenes,First scene,Last scene,On stage");
+    expect(rows(characters.text)).toContain("RUTH,1,4,50,0:00:04,1,2. SCENE TWO - THE GARDEN,2. SCENE TWO - THE GARDEN,");
     expect(rows(doubling.text)).toEqual([
       "Character,Actor in the smallest cast,Could double with",
       'RUTH,1,"ANNA; TOM ""TOMMY"" SMITH"',

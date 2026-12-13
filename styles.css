@@ -680,6 +680,35 @@
   text-decoration: underline;
 }
 
+/* Character journey */
+.fountain-stage-journey-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-3);
+}
+
+.fountain-stage-journey-scene {
+  margin: var(--size-4-4) 0 var(--size-4-1);
+  font-weight: var(--font-semibold);
+}
+
+.fountain-stage-journey-speech {
+  padding: var(--size-2-2) var(--size-4-2);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.fountain-stage-journey-speech:hover,
+.fountain-stage-journey-speech:focus-visible {
+  background-color: var(--background-modifier-hover);
+}
+
+.fountain-stage-journey-parenthetical {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 /* Who's in each scene: names stay put while the scenes scroll. */
 .fountain-stage-report-chart {
   width: auto;
@@ -914,6 +943,127 @@
 
 .fountain-stage-checks-map-tip.is-right {
   transform: translateX(-100%);
+}
+
+/* Charts (src/charts). Series colours are checked for colour blindness against each theme's background. */
+.fountain-stage-chart {
+  --fountain-stage-series-1: #257de0;
+  --fountain-stage-series-2: #f47230;
+  /* A ramp of the first series colour, least to most; the dark theme's runs from near its background to brightest. */
+  --fountain-stage-shade-1: #84b9f3;
+  --fountain-stage-shade-2: #519ced;
+  --fountain-stage-shade-3: #257de0;
+  --fountain-stage-shade-4: #1b64be;
+  --fountain-stage-shade-5: #0f4a96;
+  position: relative;
+  margin: var(--size-4-3) 0 var(--size-4-4);
+  font-family: var(--font-interface);
+}
+
+.theme-dark .fountain-stage-chart {
+  --fountain-stage-series-1: #338ced;
+  --fountain-stage-series-2: #e76624;
+  --fountain-stage-shade-1: #1757ac;
+  --fountain-stage-shade-2: #2370cd;
+  --fountain-stage-shade-3: #338ced;
+  --fountain-stage-shade-4: #6aabf1;
+  --fountain-stage-shade-5: #9dc8f7;
+}
+
+.fountain-stage-chart svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fountain-stage-chart svg.is-pointing {
+  cursor: pointer;
+}
+
+.fountain-stage-chart-mark.is-series1 {
+  fill: var(--fountain-stage-series-1);
+}
+
+.fountain-stage-chart-mark.is-series2 {
+  fill: var(--fountain-stage-series-2);
+}
+
+.fountain-stage-chart-mark.is-neutral {
+  fill: var(--text-muted);
+}
+
+.fountain-stage-chart-mark.is-shade1 {
+  fill: var(--fountain-stage-shade-1);
+}
+
+.fountain-stage-chart-mark.is-shade2 {
+  fill: var(--fountain-stage-shade-2);
+}
+
+.fountain-stage-chart-mark.is-shade3 {
+  fill: var(--fountain-stage-shade-3);
+}
+
+.fountain-stage-chart-mark.is-shade4 {
+  fill: var(--fountain-stage-shade-4);
+}
+
+.fountain-stage-chart-mark.is-shade5 {
+  fill: var(--fountain-stage-shade-5);
+}
+
+.fountain-stage-chart-mark.is-empty {
+  fill: var(--background-modifier-border);
+}
+
+.fountain-stage-chart-mark.is-hovered {
+  stroke: var(--text-normal);
+  stroke-width: 1.5px;
+}
+
+.fountain-stage-chart-line {
+  stroke-width: 1px;
+}
+
+.fountain-stage-chart-line.is-grid {
+  stroke: var(--background-modifier-border);
+}
+
+.fountain-stage-chart-line.is-axis {
+  stroke: var(--text-faint);
+}
+
+.fountain-stage-chart-line.is-series1 {
+  stroke: var(--fountain-stage-series-1);
+  stroke-width: 2px;
+}
+
+.fountain-stage-chart-line.is-dashed {
+  stroke-dasharray: 4 3;
+}
+
+.fountain-stage-chart-text.is-text {
+  fill: var(--text-normal);
+}
+
+.fountain-stage-chart-text.is-muted {
+  fill: var(--text-muted);
+}
+
+.fountain-stage-chart-tip {
+  position: absolute;
+  top: var(--tip-top, 0);
+  left: var(--tip-left, 0);
+  transform: translate(0, calc(-100% - var(--size-4-2)));
+  padding: var(--size-2-1) var(--size-4-2);
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background-color: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  width: max-content;
+  max-width: 100%;
+  pointer-events: none;
 }
 
 .fountain-stage-checks .is-monologue td:nth-child(2) {

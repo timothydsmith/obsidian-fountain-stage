@@ -1,7 +1,10 @@
 /** A script's report as a Markdown note: a snapshot with tables, to keep, share or print. */
 
 import { type CastPlan, castFits } from "./cast";
+import { type DraftHistory, MEASURES, type Measure } from "./draftHistory";
 import type { IntervalBreak } from "./interval";
+import type { Pacing } from "./pacing";
+import type { Relationships } from "./relationships";
 import type { CharacterReport, SceneReport, ScriptReport } from "./report";
 import type { SetsReport } from "./sets";
 import { formatDuration } from "./runtime";
@@ -163,7 +166,93 @@ export function stretchRows(sets: SetsReport, scenes: SceneReport[]): string[][]
   return sets.stretches.map((s, i) => [String(i + 1), s.setting, sceneNumbers(s.scenes, scenes), formatRuntime(s.seconds)]);
 }
 
-const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+/** How the runtime divides between dialogue and stage directions. */
+export function pacingSummary(pacing: Pacing): string {
+  if (pacing.dialogue === undefined) return "There's nothing yet to time.";
+  return `Dialogue is ${Math.round(pacing.dialogue * 100)}% of the runtime, and stage directions ${100 - Math.round(pacing.dialogue * 100)}%.`;
+}
+
+/** Each scene's runtime and its split, as #, scene, runtime, dialogue and stage directions. */
+export function pacingRows(pacing: Pacing, scenes: SceneReport[]): string[][] {
+  return pacing.scenes.map((pace, i) => {
+    const d = pace.dialogue;
+    const said = d === undefined ? "–" : `${Math.round(d * 100)}%`;
+    const done = d === undefined ? "–" : `${100 - Math.round(d * 100)}%`;
+    return [String(scenes[i]?.number ?? i + 1), scenes[i]?.title ?? "", formatDuration(pace.seconds), said, done];
+  });
+}
+
+/** Each character's time on stage, as character, time and share of the runtime. */
+export function presenceRows(pacing: Pacing): string[][] {
+  return pacing.presence.map((p) => [p.name, formatDuration(p.seconds), formatShare(pacing.total > 0 ? p.seconds / pacing.total : 0)]);
+}
+
+const scenesCount = (n: number) => (n === 1 ? "1 scene" : `${formatCount(n)} scenes`);
+
+/** How many pairs of characters share a scene, and which share the most. */
+export function relationshipsSummary(relationships: Relationships): string {
+  const n = relationships.names.length;
+  const all = (n * (n - 1)) / 2;
+  const { pairs } = relationships;
+  const top = pairs[0];
+  if (!top) return "No two characters share a scene.";
+  if (all === 1) return `The two characters share ${scenesCount(top.scenes.length)}.`;
+  if (pairs.length === 1) return `Of the ${formatCount(all)} pairs of characters, only ${top.a} and ${top.b} share a scene.`;
+  const first = pairs.length === all ? `All ${formatCount(all)} pairs of characters share a scene.` : `Of the ${formatCount(all)} pairs of characters, ${formatCount(pairs.length)} share a scene.`;
+  const most = top.scenes.length;
+  const tied = pairs.filter((p) => p.scenes.length === most).length;
+  return tied === 1 ? `${first} ${top.a} and ${top.b} share the most: ${scenesCount(most)}.` : `${first} ${formatCount(tied)} pairs share the most, ${scenesCount(most)} each.`;
+}
+
+/** Each pair who share a scene, as characters, scenes together and replies both ways. */
+export function relationshipRows(relationships: Relationships): string[][] {
+  return relationships.pairs.map((p) => [`${p.a} and ${p.b}`, String(p.scenes.length), String(p.aThenB + p.bThenA)]);
+}
+
+/** What the replies column counts. */
+export const REPLIES_NOTE = "Replies count each time one of the pair speaks straight after the other, in the same scene.";
+
+/** A draft's measure as it reads: "2 h 13 min", "105", "11", "13,791", or "–" if it's unknown. */
+export function formatMeasure(key: Measure, value: number | undefined): string {
+  if (value === undefined) return "–";
+  if (key === "seconds") return formatDuration(value);
+  if (key === "pages") return formatPages(value);
+  return formatCount(value);
+}
+
+/** How the script has changed from its first frozen draft to the last draft shown. */
+export function historySummary({ drafts }: DraftHistory): string {
+  const first = drafts[0];
+  const last = drafts[drafts.length - 1];
+  const now = last.title === "Working draft";
+  const clauses: string[] = [];
+  for (const { key, title } of MEASURES) {
+    const from = first[key];
+    const to = last[key];
+    if (from === undefined || to === undefined) continue;
+    const name = title.charAt(0).toLowerCase() + title.slice(1);
+    const a = formatMeasure(key, from);
+    const b = formatMeasure(key, to);
+    const has = key === "pages" || key === "words" ? "have" : "has";
+    clauses.push(a === b ? `the ${name} ${now ? `${has} stayed` : "stayed"} at ${a}` : `the ${name} ${now ? `${has} gone` : "went"} from ${a} to ${b}`);
+  }
+  const since = now ? `Since ${first.title} (${first.date})` : `From ${first.title} (${first.date}) to ${last.title} (${last.date})`;
+  if (clauses.length === 0) return `${since}, there's nothing to compare.`;
+  const list = clauses.length === 1 ? clauses[0] : `${clauses.slice(0, -1).join(", ")} and ${clauses[clauses.length - 1]}`;
+  return `${since}, ${list}.`;
+}
+
+/** Each draft as draft, date, and its measures. */
+export function historyRows({ drafts }: DraftHistory): string[][] {
+  return drafts.map((d) => [d.title, d.date, ...MEASURES.map(({ key }) => formatMeasure(key, d[key]))]);
+}
+
+export const HISTORY_HEADER = ["Draft", "Date", ...MEASURES.map((m) => m.title)];
+
+/** The fenced block that stands for a chart in a report laid out as a PDF. */
+export const chartFence = (name: string) => ["```fountain-stage-chart", name, "```"].join("\n");
+
+const cell = (text: string) =>text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
 
 function table(header: string[], rows: string[][], align?: ("left" | "right" | "center")[]): string {
   const rule = header.map((_, i) => (align?.[i] === "right" ? "---:" : align?.[i] === "center" ? ":---:" : "---"));
@@ -179,6 +268,8 @@ export interface ReportNoteOptions {
   method: string;
   /** The cast size to check the play against, if any. */
   castSize?: number;
+  /** Charts, as fenced blocks for the PDF to draw (`chartFence`), rather than tables alone. */
+  charts?: boolean;
 }
 
 export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions): string {
@@ -252,6 +343,17 @@ export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions)
     }
   }
 
+  if (report.pacing) {
+    const { pacing } = report;
+    out.push("## Pacing", "", pacingSummary(pacing), "");
+    if (options.charts) out.push(chartFence("pacing"), "");
+    out.push(table(["#", "Scene", "Runtime", "Dialogue", "Stage directions"], pacingRows(pacing, scenes), ["right", "left", "right", "right", "right"]), "");
+    if (pacing.presence.length > 0) {
+      out.push("Time on stage, from the entrances and exits:", "");
+      out.push(table(["Character", "On stage", "Of the runtime"], presenceRows(pacing), ["left", "right", "right"]), "");
+    }
+  }
+
   const cast = characters.filter((c) => c.scenes.length > 0);
   if (cast.length > 0 && scenes.length > 0) {
     out.push("## Who's in each scene", "", "Scenes are numbered as in the table above.", "");
@@ -263,6 +365,15 @@ export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions)
       ),
       "",
     );
+  }
+
+  if (report.relationships) {
+    const { relationships } = report;
+    out.push("## Relationships", "", relationshipsSummary(relationships), "");
+    if (options.charts) out.push(chartFence("relationships"), "");
+    if (relationships.pairs.length > 0) {
+      out.push(table(["Characters", "Scenes together", "Replies"], relationshipRows(relationships), ["left", "right", "right"]), "", REPLIES_NOTE, "");
+    }
   }
 
   const doubles = cast.filter((c) => c.couldDouble.length > 0);
@@ -283,6 +394,13 @@ export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions)
       report.cast.actors.forEach((parts, i) => out.push(`${i + 1}. ${parts.join(", ")}`));
       out.push("");
     }
+  }
+
+  if (report.history) {
+    const { history } = report;
+    out.push("## Draft history", "", historySummary(history), "");
+    if (options.charts) out.push(chartFence("history"), "");
+    out.push(table(HISTORY_HEADER, historyRows(history), ["left", "left", "right", "right", "right", "right"]), "");
   }
   return out.join("\n");
 }

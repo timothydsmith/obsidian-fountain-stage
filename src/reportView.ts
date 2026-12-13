@@ -1,4 +1,4 @@
-/** The script report tab: totals, characters, scenes, the interval, settings, who's in each scene, doubling and the smallest cast, for the script you're in. */
+/** The script report tab: totals, characters, scenes, the interval, settings, pacing, who's in each scene, relationships, doubling, the smallest cast and the draft history, for the script you're in. */
 
 import type { WorkspaceLeaf } from "obsidian";
 import { FountainView, type ScriptChange } from "./editor/FountainView";
@@ -13,8 +13,17 @@ import {
   formatShare,
   formatSilence,
   halvesRows,
+  HISTORY_HEADER,
+  historyRows,
+  historySummary,
   intervalSummary,
   oneHalfOnly,
+  pacingRows,
+  pacingSummary,
+  presenceRows,
+  REPLIES_NOTE,
+  relationshipRows,
+  relationshipsSummary,
   sceneLabel,
   settingsRows,
   setsSummary,
@@ -24,11 +33,19 @@ import {
 } from "./fountain/reportMarkdown";
 import { formatDuration } from "./fountain/runtime";
 import { ScriptTabView } from "./scriptTabView";
+import type { Chart, ChartType } from "./charts/chart";
+import { historyChart } from "./charts/historyChart";
+import { pacingChart } from "./charts/pacingChart";
+import type { DraftHistory } from "./fountain/draftHistory";
+import { relationshipChart } from "./charts/relationshipChart";
+import { TabCharts } from "./charts/tabCharts";
 
 export const VIEW_TYPE_REPORT = "fountain-stage-report";
 
 export interface ReportHost {
   reportOf(script: FountainView): ScriptReport;
+  /** The script at each frozen draft before it and now, once they're read and measured; undefined without an earlier frozen draft. */
+  historyOf(script: FountainView, report: ScriptReport): Promise<DraftHistory | undefined>;
   saveReport(script: FountainView): void;
   exportReportCsv(script: FountainView): void;
   exportReportPdf(script: FountainView): void;
@@ -38,6 +55,11 @@ export interface ReportHost {
 }
 
 export class ReportView extends ScriptTabView {
+  /** Draws each chart in the tab again, at the tab's width. */
+  private readonly charts = new TabCharts((line) => this.goTo(line));
+  /** Counts the report's drawings, so a draft history read for an earlier one isn't added to a later. */
+  private drawing = 0;
+
   constructor(
     leaf: WorkspaceLeaf,
     private readonly host: ReportHost,
@@ -86,6 +108,7 @@ export class ReportView extends ScriptTabView {
       contentEl.createDiv({ cls: "pane-empty", text: "Open a Fountain script to see its report." });
       return;
     }
+    this.charts.clear();
     const report = this.host.reportOf(script);
     contentEl.createDiv({ cls: "fountain-stage-report-title", text: script.file.basename });
     if (report.scenes.length === 0 && report.totals.speeches === 0) {
@@ -97,10 +120,38 @@ export class ReportView extends ScriptTabView {
     this.renderScenes(contentEl, report);
     this.renderInterval(contentEl, report);
     this.renderSets(contentEl, report);
+    this.renderPacing(contentEl, report);
     this.renderChart(contentEl, report);
+    this.renderRelationships(contentEl, report);
     this.renderDoubling(contentEl, report);
     this.renderCast(contentEl, report);
+    this.renderHistory(contentEl.createDiv(), script, report);
     contentEl.scrollTop = scrollTop;
+  }
+
+  /** The draft history, last, once the frozen drafts are measured, unless the report's been drawn again since. */
+  private renderHistory(el: HTMLElement, script: FountainView, report: ScriptReport): void {
+    const drawing = ++this.drawing;
+    this.host
+      .historyOf(script, report)
+      .then((history) => {
+        if (!history || drawing !== this.drawing) return;
+        const scrollTop = this.contentEl.scrollTop;
+        el.createEl("h4", { text: "Draft history" });
+        el.createEl("p", { cls: "fountain-stage-report-note", text: `${historySummary(history)} Each chart follows one measure through the drafts, on a scale of its own; hover for each draft's figure.` });
+        this.chart(el, (width, type) => historyChart(history, width, type));
+        this.textTable(el, HISTORY_HEADER, historyRows(history), [false, false, true, true, true, true]);
+        this.contentEl.scrollTop = scrollTop;
+      })
+      .catch((error) => console.error("[fountain-stage] couldn't read the drafts for the draft history", error));
+  }
+
+  /** Goes to a line of the script. */
+  private goTo(line: number): void {
+    const script = this.script;
+    if (!script) return;
+    this.app.workspace.setActiveLeaf(script.leaf, { focus: true });
+    script.revealLine(line);
   }
 
   /** A link that goes to a line of the script. */
@@ -112,11 +163,49 @@ export class ReportView extends ScriptTabView {
     const a = parent.createEl("a", { text, cls: "fountain-stage-report-link", href: "#" });
     a.addEventListener("click", (evt) => {
       evt.preventDefault();
-      const script = this.script;
-      if (!script) return;
-      this.app.workspace.setActiveLeaf(script.leaf, { focus: true });
-      script.revealLine(line);
+      this.goTo(line);
     });
+  }
+
+  /** A chart, drawn at the tab's width and again whenever that changes. */
+  private chart(parent: HTMLElement, build: (width: number, type: ChartType) => Chart): void {
+    this.charts.add(parent, build);
+  }
+
+  async onClose(): Promise<void> {
+    this.charts.close();
+    await super.onClose();
+  }
+
+  onResize(): void {
+    this.charts.resized();
+  }
+
+  /** How the time is spent, scene by scene, and who's on stage when. */
+  private renderPacing(el: HTMLElement, { pacing, scenes }: ScriptReport): void {
+    if (!pacing) return;
+    el.createEl("h4", { text: "Pacing" });
+    el.createEl("p", {
+      cls: "fountain-stage-report-note",
+      text: `${pacingSummary(pacing)} Each column is a scene, as wide as it runs. Below, each character's row is marked where they're on stage, from the entrances and exits.`,
+    });
+    this.chart(el, (width, type) => pacingChart(pacing, scenes, width, type));
+    this.textTable(el, ["#", "Scene", "Runtime", "Dialogue", "Stage directions"], pacingRows(pacing, scenes), [true, false, true, true, true]);
+    if (pacing.presence.length > 0) this.textTable(el, ["Character", "On stage", "Of the runtime"], presenceRows(pacing), [false, true, true]);
+  }
+
+  /** Who shares scenes with whom, as a matrix and a table of the pairs. */
+  private renderRelationships(el: HTMLElement, { relationships, scenes }: ScriptReport): void {
+    if (!relationships) return;
+    el.createEl("h4", { text: "Relationships" });
+    el.createEl("p", {
+      cls: "fountain-stage-report-note",
+      text: `${relationshipsSummary(relationships)} Each cell is a pair, darker the more scenes they share; hover for who speaks straight after whom.`,
+    });
+    this.chart(el, (width, type) => relationshipChart(relationships, scenes, width, type));
+    if (relationships.pairs.length === 0) return;
+    this.textTable(el, ["Characters", "Scenes together", "Replies"], relationshipRows(relationships), [false, true, true]);
+    el.createEl("p", { cls: "fountain-stage-report-note", text: REPLIES_NOTE });
   }
 
   private table(parent: HTMLElement, header: string[], numeric: boolean[]): HTMLTableSectionElement {

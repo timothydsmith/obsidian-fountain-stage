@@ -4,7 +4,7 @@ Last updated 13 December 2026.
 
 ## Where things stand
 
-Version 1.1.0 shipped on 13 December 2026, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import. Version 1.0.0 shipped on 25 November 2026, after a review of the whole codebase. Next: the rest of reporting and project management, between 1.0 and 2.0, starting with charts for 1.2.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)). Version 1.1.0 shipped the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: the rest of reporting and project management, between 1.0 and 2.0, starting with writing habits for 1.3.0. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -419,6 +419,22 @@ Decided 13 December 2026. The five features are built on `dev` in this order, ea
 2. **Report export.** CSV, one file per table: `Script - Scenes.csv`, `Script - Characters.csv` and `Script - Doubling.csv`, beside the script, replacing earlier exports. And the report as a PDF in the script's house style.
 3. **Casting breakdown.** Each character's description from the Characters list, with their scenes, size of role and doubling options. A note beside the script, and a PDF in the house style.
 4. **Synopsis export.** The `=` synopses gathered scene by scene. A note beside the script, and a PDF in the house style.
+
+## Charts (released in 1.2.0, 13 December 2026)
+
+Decided 13 December 2026. One release, built on `dev` in this order, each piece committed when it's done, and released together as 1.2.0.
+
+- **Where they go.** Pacing, relationships and draft history are chart sections of the script report. Character journey, being about one character, is a tab of its own with a character picker, following the script as the report does (`ScriptTabView`).
+- **Drawn once, two ways.** Each chart is plain data (bars, cells, lines, labels) built from the report, drawn as SVG in the report tab and as vector graphics in the report PDF, in the house style's fonts. The saved note and the CSV keep giving the same figures as tables.
+- **Hover and tables.** On screen, each chart has a hover readout and a table beside it with the same figures, as the speech lengths chart in the Checks tab has. Colour follows the theme, with the categorical colours checked for colour blindness, and nothing told by colour alone.
+
+1. **Charts in the PDF**, with **pacing** as the first chart:
+   - A bar per scene through the play, as wide as it runs, split into dialogue and stage directions.
+   - Below it, a strip for each character showing when they're on stage, from the entrances and exits.
+   - The report PDF draws it too, which sets up drawing charts in the PDF layout for the rest.
+2. **Relationship map**, as a matrix: a character-by-character grid, each cell shaded by the scenes the two share, with how often one speaks straight after the other in the readout. Pairs who never meet are empty cells.
+3. **Draft history.** Runtime, pages, cast size and words for every frozen draft of the script and the working draft, as small line charts, one per measure, with the drafts in order, evenly spaced: several drafts are often frozen the same day, so spacing by date would pile them up. Dates are in the readout and the table. Each chart has its own scale, at least a fifth of its largest value from top to bottom, so a small change looks small. No section without at least one frozen draft. Frozen drafts are read and laid out once, while unchanged, and the section fills in last.
+4. **Character journey**, a tab: for the character picked, every scene they're in, their share of the dialogue act by act (or scene by scene in a play without acts), and all their lines in order, each going to its place in the script.
 
 ## After 1.0: project management, alongside reporting
 

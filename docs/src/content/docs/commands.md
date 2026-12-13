@@ -98,6 +98,7 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 |---|---|
 | Show script outline | Panels |
 | Show script report | Panels |
+| Show character journey | Panels |
 | Save script report as note | – |
 | Export script report to CSV | – |
 | Export script report to PDF | – |

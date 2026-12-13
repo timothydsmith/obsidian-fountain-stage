@@ -7,6 +7,16 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
+Charts: the script report gains Pacing, Relationships and Draft history sections, drawn in its PDF too, and a Character journey tab follows one character through the script.
+
+### Added
+- The script report has a **Pacing** section: a chart of each scene's runtime, split into dialogue and stage directions, and of when each character is on stage, from the entrances and exits, with tables of the same figures. Hover over the chart to see what's where, and click to go there. The report's PDF draws the chart too, and its CSV files gain each scene's split and each character's time on stage.
+- The script report has a **Relationships** section: a grid of every pair of characters, each cell shaded by the scenes the two share and empty where they never meet, with how often each speaks straight after the other when you hover. A table lists every pair who share a scene, the report's PDF draws the grid, and its CSV export adds `Script - Pairs.csv`.
+- The script report has a **Draft history** section once the script has a frozen draft: small line charts of the runtime, pages, cast and words spoken through every frozen draft and the script now, with a table of the drafts. The report's PDF draws the charts, and its CSV export adds `Script - Drafts.csv`.
+- **Show character journey** opens a tab that follows one character through the script: a summary of their part, a chart of their share of the dialogue act by act (or scene by scene) marking the scenes they're in, the scenes with their speeches and words, and every line they speak in order. Each goes to its place in the script. Run it with the cursor in a speech to follow that speaker, or pick a character in the tab.
+
 ## [1.1.0] - 2026-12-13
 
 Reports: the script report gains Interval and Settings sections and exports to CSV and PDF, and a casting breakdown and synopsis can be saved as notes or PDFs. Also PDF import.
@@ -207,7 +217,8 @@ The first release.
 - Settings for the styles and fonts folders, which also list the styles and font families Fountain Stage found and any problems with them.
 - Fountain Stage's settings appear in Obsidian's settings search, in Obsidian 1.13 and later.
 
-[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.11.0...1.0.0
 [0.11.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.10.0...0.11.0

@@ -31,7 +31,8 @@ export type MdBlock =
   | { kind: "quote"; title?: MdSpan[]; blocks: MdBlock[] }
   | { kind: "rule" }
   | { kind: "table"; align: MdAlign[]; header: MdSpan[][]; rows: MdSpan[][][] }
-  | { kind: "code"; lines: string[] }
+  /** `lang` is the fence's info string, such as `js`, if it has one. */
+  | { kind: "code"; lines: string[]; lang?: string }
   /** `![[picture.png|300]]` or `![alt](picture.png)`. `src` is set once the file is found. */
   | { kind: "image"; target: string; alt: string; width?: number; src?: string }
   /** `![[Another note]]` on a line of its own. */
@@ -151,9 +152,10 @@ function parseBlocks(lines: string[]): MdBlock[] {
     if (fence) {
       const code: string[] = [];
       i++;
+      const lang = line.slice(fence[0].length).trim().split(/\s+/)[0];
       while (i < lines.length && !lines[i].trimStart().startsWith(fence[1])) code.push(lines[i++]);
       i++;
-      blocks.push({ kind: "code", lines: code });
+      blocks.push(lang ? { kind: "code", lines: code, lang } : { kind: "code", lines: code });
       continue;
     }
 

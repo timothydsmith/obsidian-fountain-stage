@@ -117,6 +117,10 @@ export async function drawPdf(choice: FontChoice, layoutWith: (fonts: FontSet) =
       const image = await imageFor(item.src);
       if (image) page.drawImage(image, { x: item.x, y: item.y, width: item.width, height: item.height });
     }
+    for (const s of layoutPage.shapes ?? []) {
+      if (s.kind === "rect") page.drawRectangle({ x: s.x, y: s.y, width: s.width, height: s.height, color: color(s.color) });
+      else page.drawLine({ start: { x: s.x1, y: s.y1 }, end: { x: s.x2, y: s.y2 }, thickness: s.width, color: color(s.color), dashArray: s.dashed ? [3, 2] : undefined });
+    }
     for (const t of layoutPage.texts) {
       page.drawText(t.text, {
         x: t.x,
