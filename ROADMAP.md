@@ -4,7 +4,7 @@ Last updated 13 December 2026.
 
 ## Where things stand
 
-Version 1.1.0 shipped on 13 December 2026, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import. Version 1.0.0 shipped on 25 November 2026, after a review of the whole codebase. Now: charts, for 1.2.0 (see [Charts](#charts-120)). After it, the rest of reporting and project management, between 1.0 and 2.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)). Version 1.1.0 shipped the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: the rest of reporting and project management, between 1.0 and 2.0, starting with writing habits for 1.3.0. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -420,7 +420,7 @@ Decided 13 December 2026. The five features are built on `dev` in this order, ea
 3. **Casting breakdown.** Each character's description from the Characters list, with their scenes, size of role and doubling options. A note beside the script, and a PDF in the house style.
 4. **Synopsis export.** The `=` synopses gathered scene by scene. A note beside the script, and a PDF in the house style.
 
-## Charts (1.2.0)
+## Charts (released in 1.2.0, 13 December 2026)
 
 Decided 13 December 2026. One release, built on `dev` in this order, each piece committed when it's done, and released together as 1.2.0.
 
