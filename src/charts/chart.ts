@@ -35,6 +35,9 @@ export interface ChartLine {
   dashed?: boolean;
 }
 
+/** Whether a line goes under the rectangles: grid lines, and a series' line, so its markers sit on it. Axis lines go over. */
+export const linesUnder = (l: ChartLine) => l.ink === "grid" || l.ink === "series1" || l.ink === "series2";
+
 export interface ChartText {
   /** Where the baseline starts, ends or is centred, by `anchor`. */
   x: number;

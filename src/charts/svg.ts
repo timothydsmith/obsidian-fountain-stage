@@ -5,7 +5,7 @@
  * at, so its text is the size it was measured at.
  */
 
-import type { Chart, ChartType } from "./chart";
+import { type Chart, type ChartType, linesUnder } from "./chart";
 
 /** Sizes for charts on screen, in pixels. */
 const SIZE = 12;
@@ -49,9 +49,9 @@ export function drawChart(holder: HTMLElement, chart: Chart, go?: (line: number)
       "aria-hidden": "true",
     },
   });
-  const lines = (grid: boolean) => {
+  const lines = (under: boolean) => {
     for (const l of chart.lines) {
-      if ((l.ink === "grid") !== grid) continue;
+      if (linesUnder(l) !== under) continue;
       svg.createSvg("line", { attr: { x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2 }, cls: ["fountain-stage-chart-line", `is-${l.ink}`, l.dashed ? "is-dashed" : ""].filter(Boolean) });
     }
   };

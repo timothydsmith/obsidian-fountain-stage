@@ -11,6 +11,7 @@
 
 import { type CastPlan, castPlan } from "./cast";
 import { characterNames, cueName } from "./characters";
+import type { DraftHistory } from "./draftHistory";
 import { findInterval, type IntervalReport } from "./interval";
 import type { OutlineItem } from "./outline";
 import { buildPacing, type Pacing } from "./pacing";
@@ -89,6 +90,8 @@ export interface ScriptReport {
   pacing?: Pacing;
   /** Who shares scenes with whom, once two characters are in a scene. */
   relationships?: Relationships;
+  /** The script at each frozen draft and now, when there's a frozen draft before it. The report doesn't find these itself: they're read from the drafts folder and added (`main.ts`). */
+  history?: DraftHistory;
 }
 
 export interface ReportOptions {

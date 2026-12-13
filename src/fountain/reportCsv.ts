@@ -1,6 +1,6 @@
 /**
  * The script report as CSV, one file per table: scenes, characters,
- * doubling and the pairs who share scenes, for a spreadsheet. Numbers are written plainly (no thousands
+ * doubling, the pairs who share scenes and the drafts, for a spreadsheet. Numbers are written plainly (no thousands
  * separators) and runtimes as h:mm:ss, which spreadsheets read as durations.
  */
 
@@ -8,7 +8,7 @@ import type { ScriptReport } from "./report";
 
 /** A CSV file to save: the end of its name ("Scenes") and its text. */
 export interface CsvFile {
-  table: "Scenes" | "Characters" | "Doubling" | "Pairs";
+  table: "Scenes" | "Characters" | "Doubling" | "Pairs" | "Drafts";
   text: string;
 }
 
@@ -100,6 +100,15 @@ export function reportCsvFiles(report: ScriptReport): CsvFile[] {
       text: csv([
         ["First", "Second", "Scenes together", "Scenes", "Second speaks after first", "First speaks after second"],
         ...pairs.map((p) => [p.a, p.b, p.scenes.length, p.scenes.map((i) => scenes[i].number).join(", "), p.aThenB, p.bThenA]),
+      ]),
+    });
+  }
+  if (report.history) {
+    files.push({
+      table: "Drafts",
+      text: csv([
+        ["Draft", "Date", "Runtime", "Pages", "Cast", "Words spoken"],
+        ...report.history.drafts.map((d) => [d.title, d.date, clockTime(d.seconds), d.pages, d.cast, d.words]),
       ]),
     });
   }

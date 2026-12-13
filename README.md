@@ -63,6 +63,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
   - **Who's in each scene:** a chart of characters against scenes. A character is in a scene if they speak there or are named in a stage direction or parenthetical.
   - **Doubling:** characters who never share a scene, so one actor could play both.
   - **Smallest cast:** the fewest actors who can play every part, and one way to share the parts out. Type a cast size to see whether it can play the script, and which scenes have too many characters for it.
+  - **Draft history:** small line charts of the runtime, pages, cast and words spoken through every frozen draft and the script now, with a table of the drafts.
 
   The buttons at the top of the report save it beside the script, replacing earlier copies: as a Markdown note (`Script - Report.md`, or **Save script report as note**), as CSV files for a spreadsheet, one per table (**Export script report to CSV**), or as a PDF in the script's house style (**Export script report to PDF**).
 - Each script reopens where you left it.
@@ -514,8 +515,9 @@ Layout:
 | `src/fountain/interval.ts`, `src/fountain/sets.ts` | The report's interval finder, and settings and set changes from scene headings |
 | `src/fountain/reportCsv.ts`, `src/pdf/note.ts` | The report as CSV files, and a note laid out on its own in a house style (for the report's PDF) |
 | `src/fountain/pacing.ts` | The report's pacing: each scene's time split between dialogue and stage directions, and each character's time on stage |
+| `src/fountain/draftHistory.ts` | The report's draft history: each frozen draft's measures, and the script's now |
 | `src/fountain/relationships.ts` | The report's relationships: the scenes each pair of characters shares, and who speaks straight after whom |
-| `src/charts/` | Charts as plain data, built once and drawn as SVG in a tab (`svg.ts`) or on a PDF page (`src/pdf/chartBlock.ts`); the pacing chart, the relationship matrix, and the report's charts by name |
+| `src/charts/` | Charts as plain data, built once and drawn as SVG in a tab (`svg.ts`) or on a PDF page (`src/pdf/chartBlock.ts`); the pacing chart, the relationship matrix, the draft history, and the report's charts by name |
 | `src/fountain/rename.ts`, `src/renameCharacterModal.ts` | Renaming a character: finding every place to change, and the dialog |
 | `src/fountain/titlePage.ts`, `src/freezeDraft.ts` | Freezing drafts: reading and rewriting title-page keys, and the freeze dialog |
 | `src/fountain/cuts.ts`, `src/cutsCommands.ts`, `src/editor/cutHistory.ts` | Cuts: the cuts file's format and order, the commands, and keeping the cuts file (and line bank) in step with undo |

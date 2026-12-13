@@ -1,4 +1,4 @@
-/** The script report tab: totals, characters, scenes, the interval, settings, pacing, who's in each scene, relationships, doubling and the smallest cast, for the script you're in. */
+/** The script report tab: totals, characters, scenes, the interval, settings, pacing, who's in each scene, relationships, doubling, the smallest cast and the draft history, for the script you're in. */
 
 import type { WorkspaceLeaf } from "obsidian";
 import { FountainView, type ScriptChange } from "./editor/FountainView";
@@ -13,6 +13,9 @@ import {
   formatShare,
   formatSilence,
   halvesRows,
+  HISTORY_HEADER,
+  historyRows,
+  historySummary,
   intervalSummary,
   oneHalfOnly,
   pacingRows,
@@ -31,7 +34,9 @@ import {
 import { formatDuration } from "./fountain/runtime";
 import { ScriptTabView } from "./scriptTabView";
 import type { Chart, ChartType } from "./charts/chart";
+import { historyChart } from "./charts/historyChart";
 import { pacingChart } from "./charts/pacingChart";
+import type { DraftHistory } from "./fountain/draftHistory";
 import { relationshipChart } from "./charts/relationshipChart";
 import { chartHolder, drawChart, holderWidth, screenType } from "./charts/svg";
 
@@ -39,6 +44,8 @@ export const VIEW_TYPE_REPORT = "fountain-stage-report";
 
 export interface ReportHost {
   reportOf(script: FountainView): ScriptReport;
+  /** The script at each frozen draft before it and now, once they're read and measured; undefined without an earlier frozen draft. */
+  historyOf(script: FountainView, report: ScriptReport): Promise<DraftHistory | undefined>;
   saveReport(script: FountainView): void;
   exportReportCsv(script: FountainView): void;
   exportReportPdf(script: FountainView): void;
@@ -51,6 +58,8 @@ export class ReportView extends ScriptTabView {
   /** Draws each chart in the tab again, at the tab's width. */
   private charts: (() => void)[] = [];
   private resizeFrame: number | null = null;
+  /** Counts the report's drawings, so a draft history read for an earlier one isn't added to a later. */
+  private drawing = 0;
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -117,7 +126,25 @@ export class ReportView extends ScriptTabView {
     this.renderRelationships(contentEl, report);
     this.renderDoubling(contentEl, report);
     this.renderCast(contentEl, report);
+    this.renderHistory(contentEl.createDiv(), script, report);
     contentEl.scrollTop = scrollTop;
+  }
+
+  /** The draft history, last, once the frozen drafts are measured, unless the report's been drawn again since. */
+  private renderHistory(el: HTMLElement, script: FountainView, report: ScriptReport): void {
+    const drawing = ++this.drawing;
+    this.host
+      .historyOf(script, report)
+      .then((history) => {
+        if (!history || drawing !== this.drawing) return;
+        const scrollTop = this.contentEl.scrollTop;
+        el.createEl("h4", { text: "Draft history" });
+        el.createEl("p", { cls: "fountain-stage-report-note", text: `${historySummary(history)} Each chart follows one measure through the drafts, on a scale of its own; hover for each draft's figure.` });
+        this.chart(el, (width, type) => historyChart(history, width, type));
+        this.textTable(el, HISTORY_HEADER, historyRows(history), [false, false, true, true, true, true]);
+        this.contentEl.scrollTop = scrollTop;
+      })
+      .catch((error) => console.error("[fountain-stage] couldn't read the drafts for the draft history", error));
   }
 
   /** Goes to a line of the script. */

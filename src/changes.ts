@@ -20,9 +20,18 @@ export interface FrozenDraft {
 
 /** A short name for a frozen draft, such as "Draft 3, 21 November 2026". */
 export function draftLabel({ name }: FrozenDraft): string {
+  return `Draft ${name.draft}, ${draftDate(name)}${name.copy > 1 ? ` (${name.copy})` : ""}`;
+}
+
+/** The date a draft was frozen, written out: "21 November 2026". */
+export function draftDate(name: FrozenDraftName): string {
   const [y, m, d] = name.date.split("-").map(Number);
-  const date = longDate(new Date(y, m - 1, d));
-  return `Draft ${name.draft}, ${date}${name.copy > 1 ? ` (${name.copy})` : ""}`;
+  return longDate(new Date(y, m - 1, d));
+}
+
+/** "Draft 3", or "Draft 3 (2)" for a second freeze the same day. */
+export function draftTitle(name: FrozenDraftName): string {
+  return `Draft ${name.draft}${name.copy > 1 ? ` (${name.copy})` : ""}`;
 }
 
 export class Changes {
@@ -38,7 +47,7 @@ export class Changes {
   ) {}
 
   /** Whether a script is a frozen draft, by its name and folder. */
-  private ownDraft(view: FountainView): FrozenDraftName | undefined {
+  ownDraft(view: FountainView): FrozenDraftName | undefined {
     const file = view.file;
     return file && isInFolder(file.path, this.draftsFolder()) ? parseFrozenDraftName(file.basename) : undefined;
   }

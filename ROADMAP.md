@@ -433,7 +433,7 @@ Decided 13 December 2026. One release, built on `dev` in this order, each piece 
    - Below it, a strip for each character showing when they're on stage, from the entrances and exits.
    - The report PDF draws it too, which sets up drawing charts in the PDF layout for the rest.
 2. **Relationship map**, as a matrix: a character-by-character grid, each cell shaded by the scenes the two share, with how often one speaks straight after the other in the readout. Pairs who never meet are empty cells.
-3. **Draft history.** Runtime, pages, cast size and words for every frozen draft of the script and the working draft, as small line charts, one per measure, against draft date. No section without at least one frozen draft.
+3. **Draft history.** Runtime, pages, cast size and words for every frozen draft of the script and the working draft, as small line charts, one per measure, with the drafts in order, evenly spaced: several drafts are often frozen the same day, so spacing by date would pile them up. Dates are in the readout and the table. Each chart has its own scale, at least a fifth of its largest value from top to bottom, so a small change looks small. No section without at least one frozen draft. Frozen drafts are read and laid out once, while unchanged, and the section fills in last.
 4. **Character journey**, a tab: for the character picked, every scene they're in, their share of the dialogue act by act (or scene by scene in a play without acts), and all their lines in order, each going to its place in the script.
 
 ## After 1.0: project management, alongside reporting

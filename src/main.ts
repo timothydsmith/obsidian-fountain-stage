@@ -5,7 +5,9 @@ import { exportNotePdf, exportScript, saveTextBeside } from "./export";
 import { FOUNTAIN_EXTENSION, untitledScriptPath } from "./files";
 import { freezeDraft } from "./freezeDraft";
 import { chooseAlternate, keepAsAlternate, nextAlternate } from "./alternateCommands";
-import { Changes } from "./changes";
+import { Changes, draftDate, draftTitle, type FrozenDraft } from "./changes";
+import type { IsAct } from "./fountain/acts";
+import { type DraftHistory, type DraftPoint, draftPoint } from "./fountain/draftHistory";
 import { ChangesView, VIEW_TYPE_CHANGES } from "./changesView";
 import { Checks } from "./checks";
 import { ChecksView, VIEW_TYPE_CHECKS } from "./checksView";
@@ -71,6 +73,8 @@ export default class FountainStagePlugin extends Plugin {
   private paginator!: Paginator;
   private cuts!: CutsFiles;
   private changes!: Changes;
+  /** Each frozen draft's measures for the draft history, by path, with what they were measured with. */
+  private draftPoints = new Map<string, { key: string; point: Promise<DraftPoint> }>();
   private sideBySide!: SideBySide;
   private passes!: Passes;
   private checks!: Checks;
@@ -238,6 +242,7 @@ export default class FountainStagePlugin extends Plugin {
       (leaf) =>
         new ReportView(leaf, {
           reportOf: (view) => this.reportOf(view),
+          historyOf: (view, report) => this.historyOf(view, report),
           saveReport: (view) => void this.saveReport(view),
           exportReportCsv: (view) => void this.exportReportCsv(view),
           exportReportPdf: (view) => void this.exportReportPdf(view),
@@ -691,10 +696,48 @@ export default class FountainStagePlugin extends Plugin {
     });
   }
 
-  /** The report on a script that isn't open, such as a frozen draft, laying it out first for a runtime by pages. */
-  private async reportOfVersion(version: ScriptVersion): Promise<ScriptReport> {
+  /** The report with its draft history, when there's an earlier frozen draft: for the exports. */
+  private async fullReportOf(view: FountainView): Promise<ScriptReport> {
+    const report = this.reportOf(view);
+    report.history = await this.historyOf(view, report);
+    return report;
+  }
+
+  /** The script at each frozen draft before it and now, or undefined if there's no earlier frozen draft. */
+  private async historyOf(view: FountainView, report: ScriptReport): Promise<DraftHistory | undefined> {
+    const earlier = this.changes.earlierDraftsOf(view);
+    if (earlier.length === 0) return undefined;
+    // A draft that can't be read is left out.
+    const read = await Promise.all(earlier.map((d) => this.frozenDraftPoint(d, view.isAct()).catch(() => undefined)));
+    const drafts = read.filter((d): d is DraftPoint => d !== undefined);
+    if (drafts.length === 0) return undefined;
+    const own = this.changes.ownDraft(view);
+    drafts.push(own ? draftPoint(report, String(own.draft), draftTitle(own), draftDate(own)) : draftPoint(report, "Now", "Working draft", longDate(new Date())));
+    return { drafts };
+  }
+
+  /** A frozen draft's measures, laid out in its house style for its pages, kept while the draft and the runtime settings are unchanged. */
+  private frozenDraftPoint(draft: FrozenDraft, isAct: IsAct): Promise<DraftPoint> {
+    const { runtimeMethod, wordsPerMinute, minutesPerPage, pauseWords, pageBreakStyle } = this.settings;
+    const key = JSON.stringify([draft.file.stat.mtime, runtimeMethod, wordsPerMinute, minutesPerPage, pauseWords, pageBreakStyle]);
+    const cached = this.draftPoints.get(draft.file.path);
+    if (cached?.key === key) return cached.point;
+    const point = (async () => {
+      const version = await this.changes.version(draft.file, isAct);
+      const pages = await this.paginator.paginate(version.script).catch(() => undefined);
+      const report = await this.reportOfVersion(version, pages);
+      return draftPoint(report, String(draft.name.draft), draftTitle(draft.name), draftDate(draft.name));
+    })();
+    // One that fails isn't kept, so it's tried again next time.
+    point.catch(() => this.draftPoints.delete(draft.file.path));
+    this.draftPoints.set(draft.file.path, { key, point });
+    return point;
+  }
+
+  /** The report on a script that isn't open, such as a frozen draft, laying it out first for a runtime by pages unless it's laid out already. */
+  private async reportOfVersion(version: ScriptVersion, laidOut?: PaginatedScript): Promise<ScriptReport> {
     const { runtimeMethod, wordsPerMinute, minutesPerPage, pauseWords } = this.settings;
-    const pages = runtimeMethod === "pages" ? await this.paginator.paginate(version.script).catch(() => undefined) : undefined;
+    const pages = laidOut ?? (runtimeMethod === "pages" ? await this.paginator.paginate(version.script).catch(() => undefined) : undefined);
     return buildReport(version.script, version.outline, {
       wordsPerMinute,
       timeline: timeline(version.script, pages?.placements, { method: runtimeMethod, wordsPerMinute, minutesPerPage, pauses: pauseWords }),
@@ -849,7 +892,8 @@ export default class FountainStagePlugin extends Plugin {
 
   /** Saves the report on a script as a Markdown note beside it, replacing an earlier one, and opens it. */
   private async saveReport(view: FountainView): Promise<void> {
-    await this.saveNote(view, "Report", "the report", (title) => this.reportText(view, title));
+    const report = await this.fullReportOf(view);
+    await this.saveNote(view, "Report", "the report", (title) => this.reportText(view, title, report));
   }
 
   /** The casting breakdown of a script as Markdown. */
@@ -907,7 +951,7 @@ export default class FountainStagePlugin extends Plugin {
     if (!file) return;
     try {
       const saved: string[] = [];
-      for (const { table, text } of reportCsvFiles(this.reportOf(view))) {
+      for (const { table, text } of reportCsvFiles(await this.fullReportOf(view))) {
         saved.push((await saveTextBeside(this.app, file, `${file.basename} - ${table}.csv`, text)).name);
       }
       new Notice(`Saved ${saved.slice(0, -1).join(", ")} and ${saved[saved.length - 1]}`);
@@ -921,7 +965,7 @@ export default class FountainStagePlugin extends Plugin {
   private async exportReportPdf(view: FountainView): Promise<void> {
     const file = view.file;
     if (!file) return;
-    const report = this.reportOf(view);
+    const report = await this.fullReportOf(view);
     const charts = reportCharts(report);
     await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Report`, this.reportText(view, file.basename, report, true), charts);
   }

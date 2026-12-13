@@ -1005,6 +1005,11 @@
   stroke: var(--text-faint);
 }
 
+.fountain-stage-chart-line.is-series1 {
+  stroke: var(--fountain-stage-series-1);
+  stroke-width: 2px;
+}
+
 .fountain-stage-chart-line.is-dashed {
   stroke-dasharray: 4 3;
 }

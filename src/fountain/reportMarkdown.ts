@@ -1,6 +1,7 @@
 /** A script's report as a Markdown note: a snapshot with tables, to keep, share or print. */
 
 import { type CastPlan, castFits } from "./cast";
+import { type DraftHistory, MEASURES, type Measure } from "./draftHistory";
 import type { IntervalBreak } from "./interval";
 import type { Pacing } from "./pacing";
 import type { Relationships } from "./relationships";
@@ -211,6 +212,43 @@ export function relationshipRows(relationships: Relationships): string[][] {
 /** What the replies column counts. */
 export const REPLIES_NOTE = "Replies count each time one of the pair speaks straight after the other, in the same scene.";
 
+/** A draft's measure as it reads: "2 h 13 min", "105", "11", "13,791", or "–" if it's unknown. */
+export function formatMeasure(key: Measure, value: number | undefined): string {
+  if (value === undefined) return "–";
+  if (key === "seconds") return formatDuration(value);
+  if (key === "pages") return formatPages(value);
+  return formatCount(value);
+}
+
+/** How the script has changed from its first frozen draft to the last draft shown. */
+export function historySummary({ drafts }: DraftHistory): string {
+  const first = drafts[0];
+  const last = drafts[drafts.length - 1];
+  const now = last.title === "Working draft";
+  const clauses: string[] = [];
+  for (const { key, title } of MEASURES) {
+    const from = first[key];
+    const to = last[key];
+    if (from === undefined || to === undefined) continue;
+    const name = title.charAt(0).toLowerCase() + title.slice(1);
+    const a = formatMeasure(key, from);
+    const b = formatMeasure(key, to);
+    const has = key === "pages" || key === "words" ? "have" : "has";
+    clauses.push(a === b ? `the ${name} ${now ? `${has} stayed` : "stayed"} at ${a}` : `the ${name} ${now ? `${has} gone` : "went"} from ${a} to ${b}`);
+  }
+  const since = now ? `Since ${first.title} (${first.date})` : `From ${first.title} (${first.date}) to ${last.title} (${last.date})`;
+  if (clauses.length === 0) return `${since}, there's nothing to compare.`;
+  const list = clauses.length === 1 ? clauses[0] : `${clauses.slice(0, -1).join(", ")} and ${clauses[clauses.length - 1]}`;
+  return `${since}, ${list}.`;
+}
+
+/** Each draft as draft, date, and its measures. */
+export function historyRows({ drafts }: DraftHistory): string[][] {
+  return drafts.map((d) => [d.title, d.date, ...MEASURES.map(({ key }) => formatMeasure(key, d[key]))]);
+}
+
+export const HISTORY_HEADER = ["Draft", "Date", ...MEASURES.map((m) => m.title)];
+
 /** The fenced block that stands for a chart in a report laid out as a PDF. */
 export const chartFence = (name: string) => ["```fountain-stage-chart", name, "```"].join("\n");
 
@@ -356,6 +394,13 @@ export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions)
       report.cast.actors.forEach((parts, i) => out.push(`${i + 1}. ${parts.join(", ")}`));
       out.push("");
     }
+  }
+
+  if (report.history) {
+    const { history } = report;
+    out.push("## Draft history", "", historySummary(history), "");
+    if (options.charts) out.push(chartFence("history"), "");
+    out.push(table(HISTORY_HEADER, historyRows(history), ["left", "left", "right", "right", "right", "right"]), "");
   }
   return out.join("\n");
 }

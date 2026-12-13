@@ -4,7 +4,7 @@
  * It never splits: a chart that doesn't fit goes to the next page.
  */
 
-import type { Chart, ChartMaker, ChartType, Ink, TextInk } from "../charts/chart";
+import { type Chart, type ChartMaker, type ChartType, type Ink, linesUnder, type TextInk } from "../charts/chart";
 import type { Block } from "./blocks";
 import type { FontSet } from "./fonts";
 import type { LayoutPage } from "./model";
@@ -62,10 +62,12 @@ export class ChartBlock implements Block {
     const left = x + this.indent;
     const top = y + chart.height;
     const shapes = (page.shapes ??= []);
-    const line = (grid: boolean) => {
+    const line = (under: boolean) => {
       for (const l of chart.lines) {
-        if ((l.ink === "grid") !== grid) continue;
-        shapes.push({ kind: "line", x1: left + l.x1, y1: top - l.y1, x2: left + l.x2, y2: top - l.y2, width: 0.5, color: INKS[l.ink], dashed: l.dashed });
+        if (linesUnder(l) !== under) continue;
+        // A series' line is the data, so heavier than the grid and axes.
+        const width = l.ink === "series1" || l.ink === "series2" ? 1.5 : 0.5;
+        shapes.push({ kind: "line", x1: left + l.x1, y1: top - l.y1, x2: left + l.x2, y2: top - l.y2, width, color: INKS[l.ink], dashed: l.dashed });
       }
     };
     line(true);
