@@ -58,6 +58,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
   - **Scenes:** each one's act, pages, runtime, silence, speeches, words and characters. Scenes are scene headings, and acts with no scenes in them. Sections never make a scene. Text before the first scene is a scene of its own.
   - **Interval:** the scene break nearest halfway by runtime, with the two halves compared, and in a play with acts the act break nearest halfway too.
   - **Settings:** each setting named in the scene headings, with its scenes and runtime, and the set changes. A setting is named after the scene's number (`SCENE TWO - THE GARDEN`) or in an `INT.`/`EXT.` heading; a scene that names none is where the scene before was.
+  - **Pacing:** a chart of each scene's runtime split into dialogue and stage directions, and of who's on stage when, from the entrances and exits, with tables of the same figures.
   - **Who's in each scene:** a chart of characters against scenes. A character is in a scene if they speak there or are named in a stage direction or parenthetical.
   - **Doubling:** characters who never share a scene, so one actor could play both.
   - **Smallest cast:** the fewest actors who can play every part, and one way to share the parts out. Type a cast size to see whether it can play the script, and which scenes have too many characters for it.
@@ -511,6 +512,8 @@ Layout:
 | `src/reportView.ts`, `src/fountain/report.ts`, `src/fountain/reportMarkdown.ts` | The script report: the tab, working out the report, and the Markdown note |
 | `src/fountain/interval.ts`, `src/fountain/sets.ts` | The report's interval finder, and settings and set changes from scene headings |
 | `src/fountain/reportCsv.ts`, `src/pdf/note.ts` | The report as CSV files, and a note laid out on its own in a house style (for the report's PDF) |
+| `src/fountain/pacing.ts` | The report's pacing: each scene's time split between dialogue and stage directions, and each character's time on stage |
+| `src/charts/` | Charts as plain data, built once and drawn as SVG in a tab (`svg.ts`) or on a PDF page (`src/pdf/chartBlock.ts`); the pacing chart, and the report's charts by name |
 | `src/fountain/rename.ts`, `src/renameCharacterModal.ts` | Renaming a character: finding every place to change, and the dialog |
 | `src/fountain/titlePage.ts`, `src/freezeDraft.ts` | Freezing drafts: reading and rewriting title-page keys, and the freeze dialog |
 | `src/fountain/cuts.ts`, `src/cutsCommands.ts`, `src/editor/cutHistory.ts` | Cuts: the cuts file's format and order, the commands, and keeping the cuts file (and line bank) in step with undo |

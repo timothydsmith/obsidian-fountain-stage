@@ -2,6 +2,7 @@
 
 import { type CastPlan, castFits } from "./cast";
 import type { IntervalBreak } from "./interval";
+import type { Pacing } from "./pacing";
 import type { CharacterReport, SceneReport, ScriptReport } from "./report";
 import type { SetsReport } from "./sets";
 import { formatDuration } from "./runtime";
@@ -163,7 +164,31 @@ export function stretchRows(sets: SetsReport, scenes: SceneReport[]): string[][]
   return sets.stretches.map((s, i) => [String(i + 1), s.setting, sceneNumbers(s.scenes, scenes), formatRuntime(s.seconds)]);
 }
 
-const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+/** How the runtime divides between dialogue and stage directions. */
+export function pacingSummary(pacing: Pacing): string {
+  if (pacing.dialogue === undefined) return "There's nothing yet to time.";
+  return `Dialogue is ${Math.round(pacing.dialogue * 100)}% of the runtime, and stage directions ${100 - Math.round(pacing.dialogue * 100)}%.`;
+}
+
+/** Each scene's runtime and its split, as #, scene, runtime, dialogue and stage directions. */
+export function pacingRows(pacing: Pacing, scenes: SceneReport[]): string[][] {
+  return pacing.scenes.map((pace, i) => {
+    const d = pace.dialogue;
+    const said = d === undefined ? "–" : `${Math.round(d * 100)}%`;
+    const done = d === undefined ? "–" : `${100 - Math.round(d * 100)}%`;
+    return [String(scenes[i]?.number ?? i + 1), scenes[i]?.title ?? "", formatDuration(pace.seconds), said, done];
+  });
+}
+
+/** Each character's time on stage, as character, time and share of the runtime. */
+export function presenceRows(pacing: Pacing): string[][] {
+  return pacing.presence.map((p) => [p.name, formatDuration(p.seconds), formatShare(pacing.total > 0 ? p.seconds / pacing.total : 0)]);
+}
+
+/** The fenced block that stands for a chart in a report laid out as a PDF. */
+export const chartFence = (name: string) => ["```fountain-stage-chart", name, "```"].join("\n");
+
+const cell = (text: string) =>text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
 
 function table(header: string[], rows: string[][], align?: ("left" | "right" | "center")[]): string {
   const rule = header.map((_, i) => (align?.[i] === "right" ? "---:" : align?.[i] === "center" ? ":---:" : "---"));
@@ -179,6 +204,8 @@ export interface ReportNoteOptions {
   method: string;
   /** The cast size to check the play against, if any. */
   castSize?: number;
+  /** Charts, as fenced blocks for the PDF to draw (`chartFence`), rather than tables alone. */
+  charts?: boolean;
 }
 
 export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions): string {
@@ -249,6 +276,17 @@ export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions)
     if (showStretches(report.sets)) {
       out.push("Each stretch in one setting, up to a set change:", "");
       out.push(table(["#", "Setting", "Scenes", "Runtime"], stretchRows(report.sets, scenes), ["right", "left", "left", "right"]), "");
+    }
+  }
+
+  if (report.pacing) {
+    const { pacing } = report;
+    out.push("## Pacing", "", pacingSummary(pacing), "");
+    if (options.charts) out.push(chartFence("pacing"), "");
+    out.push(table(["#", "Scene", "Runtime", "Dialogue", "Stage directions"], pacingRows(pacing, scenes), ["right", "left", "right", "right", "right"]), "");
+    if (pacing.presence.length > 0) {
+      out.push("Time on stage, from the entrances and exits:", "");
+      out.push(table(["Character", "On stage", "Of the runtime"], presenceRows(pacing), ["left", "right", "right"]), "");
     }
   }
 

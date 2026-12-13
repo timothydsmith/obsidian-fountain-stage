@@ -15,7 +15,9 @@ import { addToLineBank, dropFromLineBank } from "./lineBankCommands";
 import { jumpToScene, jumpToSpeech, mergeWithPreviousScene, moveBeatToLine, moveSceneBy, moveSceneToLine, renumber, splitSceneAtCursor } from "./sceneCommands";
 import { DEFAULT_SETTINGS, Library, type FountainStageSettings, readSettings } from "./library";
 import { buildOutline } from "./fountain/outline";
-import { buildReport, type ScriptReport } from "./fountain/report";
+import { buildReport, scriptScenes, type ScriptReport } from "./fountain/report";
+import { stagePlot } from "./fountain/stage";
+import { reportCharts } from "./charts/reportCharts";
 import { castingMarkdown, castList } from "./fountain/castingBreakdown";
 import { buildStoryOutline, hasBeats } from "./fountain/storyOutline";
 import { synopsisMarkdown } from "./fountain/synopsis";
@@ -677,12 +679,15 @@ export default class FountainStagePlugin extends Plugin {
   /** The script's report, with lengths by the runtime method in settings. */
   private reportOf(view: FountainView): ScriptReport {
     const pages = view.scriptPages();
-    return buildReport(view.script(), buildOutline(view.getViewData(), view.isAct()), {
+    const script = view.script();
+    const outline = buildOutline(view.getViewData(), view.isAct());
+    return buildReport(script, outline, {
       wordsPerMinute: this.settings.wordsPerMinute,
       timeline: this.timelineOf(view),
       positions: pages ? pagePositions(pages.placements) : undefined,
       pageCount: pages?.pageCount,
       pauses: this.settings.pauseWords,
+      plot: stagePlot(script, scriptScenes(script, outline)),
     });
   }
 
@@ -835,11 +840,11 @@ export default class FountainStagePlugin extends Plugin {
     });
   }
 
-  /** The report on a script as Markdown. */
-  private reportText(view: FountainView, title: string): string {
+  /** The report on a script as Markdown, with charts' places marked if it's for a PDF. */
+  private reportText(view: FountainView, title: string, report = this.reportOf(view), charts = false): string {
     const date = longDate(new Date());
     const method = this.settings.runtimeMethod === "words" ? "the words spoken" : "the number of pages";
-    return reportMarkdown(this.reportOf(view), { title, date, method, castSize: this.settings.castSize || undefined });
+    return reportMarkdown(report, { title, date, method, castSize: this.settings.castSize || undefined, charts });
   }
 
   /** Saves the report on a script as a Markdown note beside it, replacing an earlier one, and opens it. */
@@ -916,7 +921,9 @@ export default class FountainStagePlugin extends Plugin {
   private async exportReportPdf(view: FountainView): Promise<void> {
     const file = view.file;
     if (!file) return;
-    await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Report`, this.reportText(view, file.basename));
+    const report = this.reportOf(view);
+    const charts = reportCharts(report);
+    await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Report`, this.reportText(view, file.basename, report, true), charts);
   }
 
   /** Shows the Search scripts panel, opening it in the left sidebar if it isn't open yet, with the cursor in its search box. Text selected on one line of a script becomes the search. */

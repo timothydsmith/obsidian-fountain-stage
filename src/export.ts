@@ -12,6 +12,7 @@ import { appendableNotes, buildAppendix, notesToAppend } from "./linkedNotes";
 import type { LayoutOptions } from "./pdf/layout";
 import { parseMarkdown } from "./pdf/markdown";
 import { layoutNote, titledNote } from "./pdf/note";
+import type { ChartMaker } from "./pdf/chartBlock";
 import { buildPdf, drawPdf } from "./pdf/render";
 import type { PlayStyle } from "./pdf/style";
 import { findStyle } from "./pdf/styles";
@@ -176,7 +177,16 @@ function houseStyle(styles: readonly PlayStyle[], script: ParsedScript, remember
  * (`name`.pdf, replacing one there) in the script's house style, and shows it.
  * The note's first `#` heading is its title.
  */
-export async function exportNotePdf(app: App, library: Library, file: TFile, source: string, rememberedStyle: string, name: string, markdown: string): Promise<void> {
+export async function exportNotePdf(
+  app: App,
+  library: Library,
+  file: TFile,
+  source: string,
+  rememberedStyle: string,
+  name: string,
+  markdown: string,
+  charts: Record<string, ChartMaker> = {},
+): Promise<void> {
   try {
     const script = parseFountain(source);
     const { style } = houseStyle(await loadStyles(library), script, rememberedStyle);
@@ -185,7 +195,7 @@ export async function exportNotePdf(app: App, library: Library, file: TFile, sou
     const values = script.titleValues;
     const playTitle = (values.title ?? []).join(" ").trim() || file.basename;
     const note = titledNote(parseMarkdown(markdown), name);
-    const { bytes, layout } = await drawPdf(choice, (fonts) => layoutNote(note, style, fonts, playTitle, (values.author ?? []).join(" ").trim()));
+    const { bytes, layout } = await drawPdf(choice, (fonts) => layoutNote(note, style, fonts, playTitle, (values.author ?? []).join(" ").trim(), charts));
     const pdf = await savePdf(app, file, name, bytes);
     new Notice(`Exported ${pdf.name} (${style.name}, ${layout.pages.length} ${layout.pages.length === 1 ? "page" : "pages"})`);
   } catch (error) {

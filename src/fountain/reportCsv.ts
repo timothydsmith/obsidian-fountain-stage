@@ -35,22 +35,30 @@ const pages = (n: number | undefined) => (n === undefined ? undefined : Math.rou
 const list = (names: string[]) => names.join("; ");
 
 export function reportCsvFiles(report: ScriptReport): CsvFile[] {
-  const { scenes, characters, sets, cast } = report;
+  const { scenes, characters, sets, cast, pacing } = report;
 
   const settingOf = new Map<number, string>();
   for (const setting of sets.settings) for (const i of setting.scenes) settingOf.set(i, setting.name);
-  const sceneRows = scenes.map((s, i) => [
-    s.number,
-    s.title,
-    s.act,
-    settingOf.get(i),
-    pages(s.pages),
-    clockTime(s.seconds),
-    clockTime(s.silence),
-    s.speeches,
-    s.words,
-    list(s.characters),
-  ]);
+  const percent = (share: number | undefined) => (share === undefined ? undefined : Math.round(share * 1000) / 10);
+  const sceneRows = scenes.map((s, i) => {
+    const dialogue = pacing?.scenes[i]?.dialogue;
+    return [
+      s.number,
+      s.title,
+      s.act,
+      settingOf.get(i),
+      pages(s.pages),
+      clockTime(s.seconds),
+      clockTime(s.silence),
+      s.speeches,
+      s.words,
+      list(s.characters),
+      percent(dialogue),
+      percent(dialogue === undefined ? undefined : 1 - dialogue),
+    ];
+  });
+
+  const onStage = new Map((pacing?.presence ?? []).map((p) => [p.name, p.seconds]));
 
   const label = (i: number | undefined) => (i === undefined ? undefined : `${scenes[i].number}. ${scenes[i].title}`);
   const characterRows = characters.map((c) => [
@@ -62,6 +70,7 @@ export function reportCsvFiles(report: ScriptReport): CsvFile[] {
     c.scenes.length,
     label(c.scenes[0]),
     label(c.scenes[c.scenes.length - 1]),
+    clockTime(onStage.get(c.name)),
   ]);
 
   const actorOf = new Map<string, number>();
@@ -73,11 +82,11 @@ export function reportCsvFiles(report: ScriptReport): CsvFile[] {
   return [
     {
       table: "Scenes",
-      text: csv([["#", "Scene", "Act", "Setting", "Pages", "Runtime", "Silence", "Speeches", "Words", "Characters"], ...sceneRows]),
+      text: csv([["#", "Scene", "Act", "Setting", "Pages", "Runtime", "Silence", "Speeches", "Words", "Characters", "Dialogue (%)", "Stage directions (%)"], ...sceneRows]),
     },
     {
       table: "Characters",
-      text: csv([["Character", "Speeches", "Words", "Share (%)", "Speaking", "Scenes", "First scene", "Last scene"], ...characterRows]),
+      text: csv([["Character", "Speeches", "Words", "Share (%)", "Speaking", "Scenes", "First scene", "Last scene", "On stage"], ...characterRows]),
     },
     {
       table: "Doubling",

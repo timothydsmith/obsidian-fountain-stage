@@ -47,7 +47,7 @@ export function wordChange(words: number): string {
 }
 
 /** Seconds one element takes on stage, going by words spoken. */
-function elementSeconds(el: ScriptElement, wordsPerMinute: number, pauses: readonly PauseWord[]): number {
+export function elementSeconds(el: ScriptElement, wordsPerMinute: number, pauses: readonly PauseWord[]): number {
   const perWord = 60 / wordsPerMinute;
   switch (el.type) {
     case "dialogue":

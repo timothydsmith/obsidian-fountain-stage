@@ -6,6 +6,7 @@
 
 import { targetName } from "../fountain/links";
 import { KeepWithNext, PAGE_BREAK, Spacer, TableRow, type Block, type Cell, type StoryItem } from "./blocks";
+import { ChartBlock, type ChartMaker } from "./chartBlock";
 import type { FontSet } from "./fonts";
 import type { MdAlign, MdBlock, MdSpan } from "./markdown";
 import type { ImageData, LayoutPage } from "./model";
@@ -22,7 +23,12 @@ export interface Appendix {
   notes: AppendixNote[];
   /** Pictures by the `src` their image blocks have. */
   images: Record<string, ImageData>;
+  /** Charts by name, drawn where a note has a `fountain-stage-chart` fence naming one. Only notes Fountain Stage writes, such as the report, have them. */
+  charts?: Record<string, ChartMaker>;
 }
+
+/** The info string of a fenced block that stands for a chart. */
+export const CHART_FENCE = "fountain-stage-chart";
 
 const LINK_COLOR: Rgb = [0, 0, 1];
 const MUTED: Rgb = [0.35, 0.35, 0.35];
@@ -144,6 +150,7 @@ class AppendixBuilder {
     /** The width blocks are laid out at. */
     private readonly width: number,
     private readonly maxHeight: number,
+    private readonly charts: Record<string, ChartMaker>,
   ) {
     this.size = style.text.size;
     this.leading = style.text.leading;
@@ -186,9 +193,11 @@ class AppendixBuilder {
     md.forEach((block, i) => {
       // A list item's marker goes on its first paragraph.
       const marker = i === 0 ? bullet : undefined;
-      // Headings, and a paragraph introducing a table, stay with what follows.
+      // Headings, and a paragraph introducing a table or chart, stay with what follows.
       const start = out.length;
-      const keep = block.kind === "heading" || (block.kind === "paragraph" && md[i + 1]?.kind === "table");
+      const next = md[i + 1];
+      const introduces = next?.kind === "table" || (next?.kind === "code" && next.lang === CHART_FENCE && this.charts[next.lines.join("").trim()] !== undefined);
+      const keep = block.kind === "heading" || (block.kind === "paragraph" && introduces);
       switch (block.kind) {
         case "heading": {
           const size = this.size + HEADING_STEPS[block.level - 1];
@@ -219,7 +228,12 @@ class AppendixBuilder {
         case "rule":
           out.push(new RuleBlock(indent, this.leading, 4));
           break;
-        case "code":
+        case "code": {
+          const chart = block.lang === CHART_FENCE ? this.charts[block.lines.join("").trim()] : undefined;
+          if (chart) {
+            out.push(new ChartBlock(chart, this.fonts, this.size, indent));
+            break;
+          }
           block.lines.forEach((line, n) => {
             if (line.trim() === "") {
               out.push(new Spacer(this.leading));
@@ -230,6 +244,7 @@ class AppendixBuilder {
             out.push(Paragraph.of([{ text: line.trim() }], style, this.fonts));
           });
           break;
+        }
         case "table":
           out.push(...this.table(block.align, block.header, block.rows, indent));
           break;
@@ -326,7 +341,7 @@ class AppendixBuilder {
  * frame's width, and pictures are kept below `maxHeight`.
  */
 export function appendixStory(appendix: Appendix, style: PlayStyle, fonts: FontSet, width: number, maxHeight: number): StoryItem[] {
-  const builder = new AppendixBuilder(style, fonts, appendix.images, width, maxHeight);
+  const builder = new AppendixBuilder(style, fonts, appendix.images, width, maxHeight, appendix.charts ?? {});
   const story: StoryItem[] = [];
   appendix.notes.forEach((note, i) => {
     if (i > 0) {

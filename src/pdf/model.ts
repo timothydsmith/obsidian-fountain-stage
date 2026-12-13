@@ -63,6 +63,11 @@ export interface DrawnLine {
   baselines: number[];
 }
 
+/** A filled rectangle or a stroked line, for charts. Drawn under the text. */
+export type ShapeItem =
+  | { kind: "rect"; x: number; y: number; width: number; height: number; color: Rgb }
+  | { kind: "line"; x1: number; y1: number; x2: number; y2: number; width: number; color: Rgb; dashed?: boolean };
+
 export interface LayoutPage {
   texts: TextItem[];
   rules: RuleItem[];
@@ -70,6 +75,8 @@ export interface LayoutPage {
   drawn: DrawnLine[];
   /** Pictures, only on pages of appended notes. */
   images?: ImageItem[];
+  /** Shapes, only on pages with charts. */
+  shapes?: ShapeItem[];
 }
 
 /** Where a block from a script line landed. */
