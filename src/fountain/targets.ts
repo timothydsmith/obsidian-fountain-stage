@@ -14,7 +14,8 @@
 
 import { eolOf, lineStarts } from "./lines";
 import type { ParsedScript } from "./parser";
-import { type TextEdit, titleKeyEdits } from "./titlePage";
+import { type TextEdit, type TitleKeyChange, titleKeyEdits } from "./titlePage";
+import { dayLabel } from "./writingLog";
 
 const TARGET_NOTE_RE = /^\s*\[\[\s*target\s*:([^\]]*)\]\]\s*$/i;
 
@@ -134,9 +135,14 @@ export function headingTargetEdits(source: string, script: ParsedScript, heading
   return [{ from: textEnd(after), to: textEnd(after), insert: `${eol}[[target: ${formatTarget(seconds)}]]` }];
 }
 
-/** Edits that set the play's target, or take it out with null. */
-export function playTargetEdits(source: string, script: ParsedScript, seconds: number | null, title: string): TextEdit[] {
-  return titleKeyEdits(source, script, [["Target", seconds === null ? null : formatTarget(seconds)]], title);
+/**
+ * Edits that set the play's target, or take it out with null, and with
+ * `date` (an ISO date, or null for none) its `Target date:` too.
+ */
+export function playTargetEdits(source: string, script: ParsedScript, seconds: number | null, title: string, date?: string | null): TextEdit[] {
+  const changes: TitleKeyChange[] = [["Target", seconds === null ? null : formatTarget(seconds)]];
+  if (date !== undefined) changes.push(["Target date", date === null ? null : dayLabel(date)]);
+  return titleKeyEdits(source, script, changes, title);
 }
 
 /** How a runtime compares with its target: "2 min over", "3 min under" or "on target" (within 15 seconds, or 5 % of a long one). */

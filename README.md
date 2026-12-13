@@ -79,7 +79,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - Checks on the draft: names written two ways, stage directions an actor can't play, overlap slashes with no one to come in, repeated phrases, scenes thick with pauses, entrances and exits that don't add up, each character's voice, filler words and a map of speech lengths, in a Checks tab and, if you like, underlined in the script. See [Checks](#checks).
 - Table read: the script read aloud, a voice for each character, leaving the parts you read to you. See [Table read](#table-read).
 - Typewriter mode, which keeps the line you're writing in the middle of the screen and fades the rest, and timed writing sprints with a word count. See [Focus](#focus).
-- A writing log, kept as you go: the words you add and the time you spend typing, day by day, in a note beside the script and, if you like, in the daily note. See [Writing log](#writing-log).
+- A writing log, kept as you go: the words you add and the time you spend typing, day by day, in a note beside the script and, if you like, in the daily note, with a daily word goal and the pace to a runtime target by a date. See [Writing log and goals](#writing-log-and-goals).
 - A story outline: story beats and action beats as sections, planned in the outline, from a framework such as Save the Cat if you like, and a beat map of the play as a timeline. See [Story outline](#story-outline).
 - Links to notes in your vault, `[[>Note]]`, which open the note, show its preview, follow it when it's renamed, and can add it to the end of the PDF. See [Linked notes](#linked-notes).
 - Rehearsal pages: lock a draft's page numbers for rehearsal, then issue only the pages that change, numbered to fit around the others (23A, 23B) and marked in the margin. See [Rehearsal pages](#rehearsal-pages).
@@ -281,9 +281,11 @@ The lines being read are highlighted and kept in view. When it comes to a part y
 
 Right-click an act, scene or section in the outline (press and hold, on a phone) and choose **Set runtime target**, or **Set runtime target for the play**. The commands **Set runtime target for this scene** (the act, scene or section the cursor is in) and **Set runtime target for the play** do the same. Write the target as `10 min`, `1 h 30 min`, `45 s`, `12:30` (minutes and seconds) or a number of minutes. Leave it blank to take it off.
 
+The play's target can have a date to reach it by, such as `1 March 2027`, in the dialog's **By** box. The status bar then gives the pace when you hover over the runtime or today's words: the runtime still to write each day, today included, and about how many words (or pages, if runtime comes from pages) that is, such as "3 min a day (about 450 words)". If the play runs over its target, it's what to cut a day instead. The date goes on the title page as `Target date: 1 March 2027`, which never prints. Taking the target off takes the date with it.
+
 The outline shows how far over or under its target each one runs, beside its runtime: "2 min over" in red, "3 min under" or "on target" (within 15 seconds, or 5 % of a long target). With a target for the play, a row at the top of the outline shows the whole play's runtime against it, and so does the status bar.
 
-Targets live in the script, so they move with a scene and survive a renamed heading. The play's is a title-page key, `Target: 1 h 30 min`. A heading's is a note on the line under it (after any synopsis), `[[target: 10 min]]`. Neither prints, even with notes included, and neither counts as a change since a draft.
+Targets live in the script, so they move with a scene and survive a renamed heading. The play's is a title-page key, `Target: 1 h 30 min`, with its date in another, `Target date: 1 March 2027`. A heading's is a note on the line under it (after any synopsis), `[[target: 10 min]]`. Neither prints, even with notes included, and neither counts as a change since a draft.
 
 ### Read-throughs
 
@@ -296,11 +298,13 @@ At the end, the times go in a note beside the script, `Play - Readings.md`, one 
 - **Typewriter mode**, from the command palette (**Toggle typewriter mode**) or a script's **More options** menu, keeps the cursor's line in the middle of the screen as you type and move with the keys, and fades everything but the paragraph you're in. Clicking doesn't scroll, so the text stays under the pointer. It stays on, in every script, until you turn it off.
 - **Start sprint** asks how many minutes to write for, then counts down in a strip at the top of the script, with the words you've added since it started. When the time's up it says how many words you wrote. **Stop sprint** ends it early.
 
-## Writing log
+## Writing log and goals
 
-Fountain Stage keeps a writing log as you go, with nothing to start or stop: a note beside the script, `Script - Writing log.md`, with a row for each day you write, giving the words added to the script (less those taken out, as a sprint counts them) and the minutes spent typing in it. A pause of up to 5 minutes between keystrokes counts as writing; a longer one stops the clock. Edits made by commands, such as a rename, count as words but not as time. Only the working script counts, not frozen drafts, cuts files or the line bank.
+Fountain Stage keeps a writing log as you go, with nothing to start or stop: a note beside the script, `Script - Writing log.md`, with a row for each day you write, giving the words added to the script (less those taken out, as a sprint counts them) and the minutes spent typing in it. A pause of up to 5 minutes between keystrokes counts as writing; a longer one stops the clock. Edits made by commands, such as a rename, count as words but not as time. Only the play counts: not the title page, frozen drafts, cuts files or the line bank.
 
 The note is kept up to date about once a minute while you write, and syncs like any note: a phone and a computer each add their own words and minutes to the day's row. Turn on **Add to the daily note** in settings to keep a line for the script in today's daily note too (`- [[Still - Writing log|Still]]: 312 words, 45 min`), updated in place through the day. It uses the Daily notes core plugin's folder and date format, and only writes to a daily note that's already there.
+
+Set a **Daily word goal** in settings and the status bar shows today's words against it ("312 / 500 words today"), as does a sprint's strip. Give the play's [runtime target](#targets) a date to reach it by, and hovering over the runtime or today's words gives the pace: the runtime still to write each day, today included, and about how many words that is ("14 s a day (about 35 words)"), or what to cut a day if the play runs over.
 
 ## Rehearsal pages
 
@@ -556,6 +560,7 @@ Layout:
 | `src/fountain/readings.ts`, `src/readThrough.ts` | Read-throughs: the readings note and calibrating the estimate, and timing a reading |
 | `src/editor/typewriter.ts`, `src/sprint.ts` | Typewriter mode and sprints |
 | `src/writingLog.ts`, `src/fountain/writingLog.ts`, `src/editor/writtenBy.ts` | The writing log: counting what each edit wrote, keeping the counts until they're logged, and the log note and daily note line |
+| `src/fountain/goals.ts` | Goals: the target date and the pace to the runtime target |
 | `src/fountain/stage.ts`, `src/onStage.ts`, `src/fountain/checks/entrances.ts` | Who's on stage: finding entrances and exits, the status bar and command, and the Entrances and exits check |
 | `src/fountain/cast.ts` | The smallest cast and sharing out the parts |
 | `src/fountain/breakdown.ts`, `src/breakdownCommand.ts` | Writing the cast list and scene breakdown, and the command |

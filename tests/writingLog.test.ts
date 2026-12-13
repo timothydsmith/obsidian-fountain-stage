@@ -104,6 +104,20 @@ describe("writtenBy", () => {
     expect(writtenBy(renamed)).toEqual({ words: 1, typing: false });
   });
 
+  it("leaves the title page out", () => {
+    const titled = EditorState.create({ doc: "Title: Still\nTarget: 90 min\n\nANNA\nOne." });
+    const key = titled.update({ changes: { from: 26, insert: "\nTarget date: 1 March 2027" }, userEvent: "edit.target" });
+    expect(writtenBy(key)).toEqual({ words: 0, typing: false });
+    const typed = titled.update({ changes: { from: 7, insert: "Still " }, userEvent: "input.type" });
+    expect(writtenBy(typed)).toEqual({ words: 0, typing: true });
+    // An edit across the title page and the play counts only the play's words.
+    const across = titled.update({ changes: { from: 0, to: titled.doc.length, insert: "Title: Still\n\nANNA\nOne two." } });
+    expect(writtenBy(across)?.words).toBe(1);
+    // Without a title page, a line with a colon is the play.
+    const plain = EditorState.create({ doc: "INT. ROOM\n\nNote: this." });
+    expect(writtenBy(plain.update({ changes: { from: 22, insert: " Here" } }))?.words).toBe(1);
+  });
+
   it("ignores a transaction that leaves the text alone", () => {
     expect(writtenBy(state.update({ selection: { anchor: 3 } }))).toBeUndefined();
   });

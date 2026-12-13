@@ -8,7 +8,9 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 ## [Unreleased]
 
 ### Added
-- A **writing log** keeps a record of your writing as you go: a note beside the script, `Script - Writing log.md`, with a row a day giving the words added to the script, less those taken out, and the minutes spent typing in it. A pause of up to 5 minutes between keystrokes counts as writing. Turn on **Add to the daily note** in settings to keep a line for the script, linked to the log, in today's daily note too.
+- A **writing log** keeps a record of your writing as you go: a note beside the script, `Script - Writing log.md`, with a row a day giving the words added to the script, less those taken out, and the minutes spent typing in it. The title page doesn't count. A pause of up to 5 minutes between keystrokes counts as writing. Turn on **Add to the daily note** in settings to keep a line for the script, linked to the log, in today's daily note too.
+- A **daily word goal**, in settings: the status bar shows today's words in the script against it, and so does a sprint's strip.
+- The play's runtime target can have a date to reach it by (**Set runtime target for the play** asks for both), kept in a `Target date:` title-page key that never prints. Hovering over the runtime or today's words in the status bar gives the pace: the runtime still to write, or cut, each day, and about how many words that is.
 
 ## [1.2.0] - 2026-12-13
 

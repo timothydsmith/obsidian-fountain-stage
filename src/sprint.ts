@@ -29,6 +29,8 @@ export class Sprints {
     private readonly lastMinutes: () => number,
     private readonly rememberMinutes: (minutes: number) => void,
     private readonly scriptViews: () => FountainView[],
+    /** Words written in a script today, against the daily goal, for the strip: "312 / 500 words today". */
+    private readonly today: (view: FountainView) => string | undefined = () => undefined,
   ) {}
 
   running(): boolean {
@@ -97,9 +99,10 @@ export class Sprints {
       }
       const el = view.strip(STRIP, true)!;
       el.createSpan({ cls: "fountain-stage-strip-label", text: "Sprint" });
+      const today = this.today(view);
       el.createSpan({
         cls: "fountain-stage-strip-text",
-        text: `${clockTime(Math.max(0, Math.ceil(left / 1000)))} left · ${wordChange(countWords(view.getViewData()) - sprint.startWords)}`,
+        text: `${clockTime(Math.max(0, Math.ceil(left / 1000)))} left · ${wordChange(countWords(view.getViewData()) - sprint.startWords)}${today ? ` · ${today}` : ""}`,
       });
       el.createEl("button", { text: "Stop" }).addEventListener("click", () => void this.stop());
     }

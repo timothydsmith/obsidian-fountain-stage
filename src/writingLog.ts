@@ -9,7 +9,7 @@ import { type App, moment, normalizePath, TFile } from "obsidian";
 import type { FountainView } from "./editor/FountainView";
 import { dailyNotesSettings } from "./obsidianConfig";
 import { isoDate, plainTitle } from "./fountain/titlePage";
-import { TYPING_GAP_MS, type WritingDay, addToLog, dailyLine, setDailyLine, writingLogName } from "./fountain/writingLog";
+import { TYPING_GAP_MS, type WritingDay, addToLog, dailyLine, parseWritingLog, setDailyLine, writingLogName } from "./fountain/writingLog";
 
 /** What's been written in a script on a day and not yet added to its log. */
 interface Pending {
@@ -43,11 +43,68 @@ export class WritingLog {
   /** When each script was last typed in. */
   private readonly lastTyped = new Map<string, number>();
   private flushing: Promise<void> = Promise.resolve();
+  /** What each log note says for a day, by the note's path, as last read or written. */
+  private readonly logged = new Map<string, WritingDay>();
+  /** Log notes being read. */
+  private readonly reading = new Set<string>();
+  private readonly listeners = new Set<() => void>();
 
   constructor(
     private readonly app: App,
     private readonly host: WritingLogHost,
   ) {}
+
+  /** Calls `listener` when a log note has been read or changed, so today's count may differ. Returns a function that stops it. */
+  onChange(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** The script's log note: its path and name, and the play's title. */
+  private logOf(view: FountainView, file: TFile): { logPath: string; logName: string; play: string } {
+    const play = plainTitle(view.script()) || file.basename;
+    const logName = writingLogName(play);
+    const folder = file.parent && !file.parent.isRoot() ? `${file.parent.path}/` : "";
+    return { logPath: normalizePath(`${folder}${logName}.md`), logName, play };
+  }
+
+  /**
+   * Words and minutes written in the script today: what its log says, and
+   * what's not yet in it. Undefined for a script that doesn't count. Until
+   * the log has been read, only what's not yet in it.
+   */
+  today(view: FountainView): { words: number; minutes: number } | undefined {
+    const file = view.file;
+    if (!file || !this.host.counts(file)) return undefined;
+    const date = isoDate(new Date());
+    const { logPath } = this.logOf(view, file);
+    const logged = this.logged.get(logPath);
+    if (!logged) this.readLog(logPath);
+    const fromLog = logged?.date === date ? logged : { words: 0, minutes: 0 };
+    const pending = this.pending.get(`${file.path}\n${date}`);
+    return { words: fromLog.words + (pending?.words ?? 0), minutes: fromLog.minutes + Math.floor((pending?.typed ?? 0) / 60_000) };
+  }
+
+  /** A note changed: if it's a log note, today's figures are read from it again. */
+  fileChanged(file: TFile): void {
+    if (this.logged.has(file.path)) this.readLog(file.path);
+  }
+
+  /** Reads today's row of a log note, then tells the listeners. */
+  private readLog(logPath: string): void {
+    if (this.reading.has(logPath)) return;
+    this.reading.add(logPath);
+    const date = isoDate(new Date());
+    const file = this.app.vault.getAbstractFileByPath(logPath);
+    const text = file instanceof TFile ? this.app.vault.cachedRead(file) : Promise.resolve("");
+    void text
+      .then((t) => {
+        this.logged.set(logPath, parseWritingLog(t).find((d) => d.date === date) ?? { date, words: 0, minutes: 0 });
+        for (const listener of this.listeners) listener();
+      })
+      .catch((error) => console.error("[fountain-stage] couldn't read the writing log", error))
+      .finally(() => this.reading.delete(logPath));
+  }
 
   /** An edit in a script added or took away words; `typing` if it was typed. */
   wrote(view: FountainView, words: number, typing: boolean): void {
@@ -58,10 +115,7 @@ export class WritingLog {
     const key = `${file.path}\n${date}`;
     let entry = this.pending.get(key);
     if (!entry) {
-      const play = plainTitle(view.script()) || file.basename;
-      const logName = writingLogName(play);
-      const folder = file.parent && !file.parent.isRoot() ? `${file.parent.path}/` : "";
-      entry = { path: file.path, logPath: normalizePath(`${folder}${logName}.md`), logName, play, date, words: 0, typed: 0 };
+      entry = { path: file.path, ...this.logOf(view, file), date, words: 0, typed: 0 };
       this.pending.set(key, entry);
     }
     entry.words += words;
@@ -91,6 +145,7 @@ export class WritingLog {
       entry.typed -= minutes * 60_000;
       try {
         const day = await this.addToLog(entry, add);
+        this.logged.set(entry.logPath, day);
         if (this.host.dailyNoteLine() && entry.date === isoDate(new Date())) await this.updateDailyNote(entry, day);
       } catch (error) {
         console.error("[fountain-stage] couldn't update the writing log", error);
