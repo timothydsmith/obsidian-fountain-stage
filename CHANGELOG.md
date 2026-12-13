@@ -8,6 +8,7 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 ## [Unreleased]
 
 ### Added
+- **Save casting breakdown as note** and **Export casting breakdown to PDF** write a casting breakdown beside the script: each character's description from the Characters list, the size of their part, their scenes, who they could double with and their actor in the smallest cast, with the list's notes first.
 - The script report can be exported. **Export script report to CSV** saves its tables as spreadsheet files beside the script, one per table (`Script - Scenes.csv`, `Script - Characters.csv`, `Script - Doubling.csv`), and **Export script report to PDF** saves it as `Script - Report.pdf` in the script's house style. Both are also buttons at the top of the report, and replace earlier exports.
 - The script report has two new sections. **Interval** finds the scene break nearest halfway by runtime and compares the two halves, with the act break nearest halfway too in a play with acts. **Settings** lists each setting named in the scene headings, with its scenes and runtime, and counts the set changes.
 - **Import PDF as script** makes a Fountain script of a play's PDF, beside the PDF, and opens it. It works out the layout from the script itself (names centred over speeches, beside them, or run in), and brings over the title page, cast list, setting and scene breakdown, leaving out page numbers, headers and footers. It's in the command palette, and in a PDF's file menu as **Import as script**.

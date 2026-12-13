@@ -86,6 +86,8 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Rename character | Cast |
 | Merge characters | Cast |
 | Write cast list and scene breakdown | Cast |
+| Save casting breakdown as note | Cast |
+| Export casting breakdown to PDF | – |
 | Show who's on stage | Cast |
 
 ## Panels

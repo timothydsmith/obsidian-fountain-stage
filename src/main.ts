@@ -16,6 +16,7 @@ import { jumpToScene, jumpToSpeech, mergeWithPreviousScene, moveBeatToLine, move
 import { DEFAULT_SETTINGS, Library, type FountainStageSettings, readSettings } from "./library";
 import { buildOutline } from "./fountain/outline";
 import { buildReport, type ScriptReport } from "./fountain/report";
+import { castingMarkdown, castList } from "./fountain/castingBreakdown";
 import { reportCsvFiles } from "./fountain/reportCsv";
 import { reportMarkdown } from "./fountain/reportMarkdown";
 import { formatDuration, pagePositions, type Timeline, timeline } from "./fountain/runtime";
@@ -431,6 +432,8 @@ export default class FountainStagePlugin extends Plugin {
         { id: "save-report", name: "Save script report as note", icon: "file-text", run: (view) => void this.saveReport(view) },
         { id: "export-report-csv", name: "Export script report to CSV", icon: "file-spreadsheet", run: (view) => void this.exportReportCsv(view) },
         { id: "export-report-pdf", name: "Export script report to PDF", icon: "file-down", run: (view) => void this.exportReportPdf(view) },
+        { id: "save-casting-breakdown", name: "Save casting breakdown as note", icon: "contact", menu: "cast", run: (view) => void this.saveCastingBreakdown(view) },
+        { id: "export-casting-breakdown-pdf", name: "Export casting breakdown to PDF", icon: "file-down", run: (view) => void this.exportCastingBreakdownPdf(view) },
         { id: "show-checks", name: "Show checks", icon: "list-checks", menu: "panels", appliesTo: comparable, run: (view) => void this.showScriptTab(VIEW_TYPE_CHECKS, view) },
         { id: "mark-check-findings", name: "Toggle check marks", icon: "underline", isOn: () => this.settings.showCheckMarks, run: () => this.setCheckMarks(!this.settings.showCheckMarks, true) },
         { id: "show-beat-map", name: "Show beat map", icon: "gantt-chart", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_BEAT_MAP, view) },
@@ -837,15 +840,36 @@ export default class FountainStagePlugin extends Plugin {
 
   /** Saves the report on a script as a Markdown note beside it, replacing an earlier one, and opens it. */
   private async saveReport(view: FountainView): Promise<void> {
+    await this.saveNote(view, "Report", "the report", (title) => this.reportText(view, title));
+  }
+
+  /** The casting breakdown of a script as Markdown. */
+  private castingText(view: FountainView, title: string): string {
+    return castingMarkdown(this.reportOf(view), castList(view.script()), { title, date: longDate(new Date()) });
+  }
+
+  private async saveCastingBreakdown(view: FountainView): Promise<void> {
+    await this.saveNote(view, "Casting breakdown", "the casting breakdown", (title) => this.castingText(view, title));
+  }
+
+  /** Saves the casting breakdown as a PDF beside the script, in its house style. */
+  private async exportCastingBreakdownPdf(view: FountainView): Promise<void> {
+    const file = view.file;
+    if (!file) return;
+    await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Casting breakdown`, this.castingText(view, file.basename));
+  }
+
+  /** Saves a note made from a script beside it, as `Script - kind.md`, replacing an earlier one, and opens it. */
+  private async saveNote(view: FountainView, kind: string, what: string, text: (title: string) => string): Promise<void> {
     const file = view.file;
     if (!file) return;
     try {
-      const note = await saveTextBeside(this.app, file, `${file.basename} - Report.md`, this.reportText(view, file.basename));
+      const note = await saveTextBeside(this.app, file, `${file.basename} - ${kind}.md`, text(file.basename));
       await this.app.workspace.getLeaf("tab").openFile(note);
-      new Notice(`Saved the report as ${note.name}`);
+      new Notice(`Saved ${what} as ${note.name}`);
     } catch (error) {
-      console.error("[fountain-stage] couldn't save the report", error);
-      new Notice(`Couldn't save the report: ${error instanceof Error ? error.message : String(error)}`);
+      console.error(`[fountain-stage] couldn't save ${what}`, error);
+      new Notice(`Couldn't save ${what}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 

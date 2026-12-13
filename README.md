@@ -33,6 +33,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - **Rename character**, from the command palette or a script's **More options** menu, renames a character throughout the script: its cues, its Characters list entry, and its name in stage directions, headings, notes and dialogue. Each is written in the case the old name was, so MARGARET becomes JANE and Margaret's becomes Jane's. A name all in lower case is left alone, so renaming WILL doesn't touch "will". The character is the one at the cursor, or one you choose. Before anything changes you see how many places of each kind will change, and where, and can leave any kind out. It's one step to undo.
 - **Merge characters** folds one character into another, as a rename to the other's name, and first lists the scenes they're both in, which need rewriting by hand. See [Cast](#cast).
 - **Write cast list and scene breakdown** writes the Characters list and Scene Breakdown from the script, keeping what's already written in them. See [Cast](#cast).
+- **Save casting breakdown as note** and **Export casting breakdown to PDF** give each character's description from the Characters list, the size of their part, their scenes and who they could double with. See [Cast](#cast).
 - The status bar shows what the line you're on is: Character, Dialogue, Stage direction, Scene heading and so on, as Fountain Stage reads it. A cue with no dialogue under it yet reads as a stage direction. Beside it is who's on stage at the cursor, going by the entrances and exits. See [Cast](#cast).
 - A script outline in the sidebar, since Obsidian's own outline only reads notes. It shows the script **by act** (acts, then scenes, then action beats) or **by beat** (story beats, then scenes, then action beats), with any synopsis (`= …`) under its heading and how long each runs. Click one to go there, or drag a scene or beat to move it. On a phone, or anywhere, right-click a scene or press and hold it for **Move scene up** and **Move scene down**. The part you're in is highlighted, and the outline updates as you type. It opens in the right sidebar the first time you open a script in the vault (on a phone, it's added to the right sidebar without opening it). If you close it, bring it back with **Show script outline**. See [Story outline](#story-outline) for planning a play in it.
 - Page breaks: a rule across the script where each page of its PDF starts, labelled with the page's number, in Live Preview and reading view. Pages break as they would in the style the script's `Style:` key names (otherwise the **Style for page breaks** setting), with the same fonts. They catch up a moment after you stop typing. A page that starts partway through a long paragraph gets its rule after the paragraph, saying so. The status bar shows the page you're on and the page count.
@@ -234,6 +235,19 @@ The report's **Smallest cast** finds the fewest actors who can play every part, 
 - **Scene Breakdown:** every scene heading, numbered, under its act. An entry that starts with the scene's title keeps what follows it ("3. The Kitchen, the next morning"), and an entry that names no scene keeps your own words for the scene with its number. Notes in the section stay.
 
 Each goes where the script already has it, as a title-page key or a section such as `***Characters***`. A script with neither gets sections just before the play starts. Run it again whenever the script changes; it only changes what's out of date, and it's one step to undo.
+
+### Casting breakdown
+
+**Save casting breakdown as note**, from the command palette or a script's **More options** menu, writes a casting breakdown to send to a director or casting agent, as a note beside the script (`Script - Casting breakdown.md`), replacing an earlier one. **Export casting breakdown to PDF** saves it as `Script - Casting breakdown.pdf` instead, in the script's house style, as the report's PDF is.
+
+It gives each character in the Characters list's order, then anyone else who speaks or is named in a stage direction, with:
+
+- their description from the Characters list, or a note that they aren't in it;
+- the size of the part: speeches, words, share of the dialogue and time speaking;
+- their scenes, by number, with a table of the scenes' names at the end;
+- who they could double with, and which actor plays them in the smallest cast.
+
+Lines in the Characters list that aren't characters, such as "KARIM and DR ABEL are played by the same actor.", come first, under Notes. Characters can be listed one to a line or all on one (`Characters: ANNA, TOM, MRS PIKE`).
 
 ## Table read
 
@@ -515,6 +529,7 @@ Layout:
 | `src/fountain/stage.ts`, `src/onStage.ts`, `src/fountain/checks/entrances.ts` | Who's on stage: finding entrances and exits, the status bar and command, and the Entrances and exits check |
 | `src/fountain/cast.ts` | The smallest cast and sharing out the parts |
 | `src/fountain/breakdown.ts`, `src/breakdownCommand.ts` | Writing the cast list and scene breakdown, and the command |
+| `src/fountain/castingBreakdown.ts` | The casting breakdown: reading the Characters list, and writing the note |
 | `src/export.ts` | Export to PDF in Obsidian: the export dialog and saving the PDF |
 | `src/pdf/style.ts` | The `PlayStyle` type: every setting a house style controls |
 | `src/pdf/styles/` | The built-in styles |
