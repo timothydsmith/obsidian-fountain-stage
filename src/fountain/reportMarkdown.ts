@@ -1,7 +1,9 @@
 /** A script's report as a Markdown note: a snapshot with tables, to keep, share or print. */
 
 import { type CastPlan, castFits } from "./cast";
+import type { IntervalBreak } from "./interval";
 import type { CharacterReport, SceneReport, ScriptReport } from "./report";
+import type { SetsReport } from "./sets";
 import { formatDuration } from "./runtime";
 
 /** "1,234". */
@@ -80,6 +82,87 @@ export function fitSummary(plan: CastPlan, scenes: SceneReport[], actors: number
   return `A cast of ${actors} can't play every part. No scene has more than ${actors} characters, but the way they share scenes needs ${plan.size}.`;
 }
 
+/** Scene numbers, with runs of them joined: "1–3, 5". */
+export function sceneNumbers(indexes: number[], scenes: SceneReport[]): string {
+  const numbers = indexes.map((i) => scenes[i].number).sort((a, b) => a - b);
+  const runs: string[] = [];
+  for (let i = 0; i < numbers.length; ) {
+    let j = i;
+    while (j + 1 < numbers.length && numbers[j + 1] === numbers[j] + 1) j++;
+    runs.push(j === i ? String(numbers[i]) : `${numbers[i]}–${numbers[j]}`);
+    i = j + 1;
+  }
+  return runs.join(", ");
+}
+
+/** "1 setting", "3 settings", "no set changes". */
+const plural = (n: number, one: string, many: string) => (n === 0 ? `no ${many}` : `${formatCount(n)} ${n === 1 ? one : many}`);
+
+/** Where a break falls: "after 3. Scene Two, between Act One and Act Two". */
+function breakPlace(b: IntervalBreak, scenes: SceneReport[]): string {
+  const before = scenes[b.after];
+  const next = scenes[b.after + 1];
+  const acts = before.act && next?.act && before.act !== next.act ? `, between ${before.act} and ${next.act}` : "";
+  return `after ${sceneLabel(before)}${acts}`;
+}
+
+/** Where the interval would go, as sentences: the nearest break, and the nearest act break if it's another. */
+export function intervalSummary({ interval, scenes }: ScriptReport): string[] {
+  if (!interval) return [];
+  const at = (b: IntervalBreak) => {
+    const total = b.first.seconds + b.second.seconds;
+    return `at ${formatDuration(b.first.seconds)} of ${formatDuration(total)} (${Math.round((b.first.seconds / total) * 100)}%)`;
+  };
+  const lines = [`The scene break nearest halfway is ${breakPlace(interval.nearest, scenes)}, ${at(interval.nearest)}.`];
+  if (interval.act) lines.push(`The act break nearest halfway is ${breakPlace(interval.act, scenes)}, ${at(interval.act)}.`);
+  return lines;
+}
+
+/** The two halves a break makes, side by side: label, first half, second half. */
+export function halvesRows(b: IntervalBreak): string[][] {
+  return [
+    ["Runtime", formatDuration(b.first.seconds), formatDuration(b.second.seconds)],
+    ["Scenes", formatCount(b.first.scenes), formatCount(b.second.scenes)],
+    ["Words spoken", formatCount(b.first.words), formatCount(b.second.words)],
+    ["Characters", formatCount(b.first.characters.length), formatCount(b.second.characters.length)],
+  ];
+}
+
+/** Who's in only one half. */
+export function oneHalfOnly(b: IntervalBreak): string {
+  if (b.onlyFirst.length === 0 && b.onlySecond.length === 0) return "Every character is in both halves.";
+  const parts: string[] = [];
+  if (b.onlyFirst.length > 0) parts.push(`Only in the first half: ${b.onlyFirst.join(", ")}.`);
+  if (b.onlySecond.length > 0) parts.push(`Only in the second half: ${b.onlySecond.join(", ")}.`);
+  return parts.join(" ");
+}
+
+/** How many settings and set changes, or how to name settings when no heading does. */
+export function setsSummary(sets: SetsReport, scenes: SceneReport[]): string {
+  if (sets.settings.length === 0) {
+    return "No scene heading names a setting. Name one after the scene's number, as in SCENE TWO - THE GARDEN, or in an INT. or EXT. heading, to see the settings here.";
+  }
+  const summary = `${plural(sets.settings.length, "setting", "settings")}, with ${plural(sets.changes, "set change", "set changes")}.`;
+  if (sets.unplaced.length === 0) return summary;
+  const which = sets.unplaced.length === 1 ? `Scene ${sceneNumbers(sets.unplaced, scenes)} comes` : `Scenes ${sceneNumbers(sets.unplaced, scenes)} come`;
+  return `${summary} ${which} before any heading names a setting.`;
+}
+
+/** Each setting: name, scenes, runtime. */
+export function settingsRows(sets: SetsReport, scenes: SceneReport[]): string[][] {
+  return sets.settings.map((s) => [s.name, sceneNumbers(s.scenes, scenes), formatRuntime(s.seconds)]);
+}
+
+/** Whether the stretches say more than the settings do: only when the play goes back to a setting. */
+export function showStretches(sets: SetsReport): boolean {
+  return sets.stretches.length > sets.settings.length;
+}
+
+/** Each stretch in one setting before a set change: number, setting, scenes, runtime. */
+export function stretchRows(sets: SetsReport, scenes: SceneReport[]): string[][] {
+  return sets.stretches.map((s, i) => [String(i + 1), s.setting, sceneNumbers(s.scenes, scenes), formatRuntime(s.seconds)]);
+}
+
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
 
 function table(header: string[], rows: string[][], align?: ("left" | "right" | "center")[]): string {
@@ -148,6 +231,26 @@ export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions)
     ),
     "",
   );
+
+  if (report.interval) {
+    out.push("## Interval", "", ...intervalSummary(report).flatMap((line) => [line, ""]));
+    for (const b of [report.interval.nearest, report.interval.act]) {
+      if (!b) continue;
+      if (report.interval.act) out.push(`Halves with the break ${breakPlace(b, scenes)}:`, "");
+      out.push(table(["", "First half", "Second half"], halvesRows(b), ["left", "right", "right"]), "", oneHalfOnly(b), "");
+    }
+  }
+
+  if (scenes.length > 0) {
+    out.push("## Settings", "", setsSummary(report.sets, scenes), "");
+    if (report.sets.settings.length > 0) {
+      out.push(table(["Setting", "Scenes", "Runtime"], settingsRows(report.sets, scenes), ["left", "left", "right"]), "");
+    }
+    if (showStretches(report.sets)) {
+      out.push("Each stretch in one setting, up to a set change:", "");
+      out.push(table(["#", "Setting", "Scenes", "Runtime"], stretchRows(report.sets, scenes), ["right", "left", "left", "right"]), "");
+    }
+  }
 
   const cast = characters.filter((c) => c.scenes.length > 0);
   if (cast.length > 0 && scenes.length > 0) {

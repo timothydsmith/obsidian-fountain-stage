@@ -34,6 +34,42 @@ Made 18 November 2026. Runtimes are estimated from the words spoken.
 | 2 | SCENE TWO | ACT ONE | – | 2 s | – | 1 | 2 | ANNIE |
 | 3 | INT. KITCHEN | ACT TWO | – | 1 s | – | 1 | 1 | MARGARET |
 
+## Interval
+
+The scene break nearest halfway is after 1. SCENE ONE, at 10 s of 13 s (76%).
+
+The act break nearest halfway is after 2. SCENE TWO, between ACT ONE and ACT TWO, at 12 s of 13 s (92%).
+
+Halves with the break after 1. SCENE ONE:
+
+|  | First half | Second half |
+| --- | ---: | ---: |
+| Runtime | 10 s | 3 s |
+| Scenes | 1 | 2 |
+| Words spoken | 6 | 3 |
+| Characters | 2 | 2 |
+
+Only in the first half: DAVID. Only in the second half: ANNIE.
+
+Halves with the break after 2. SCENE TWO, between ACT ONE and ACT TWO:
+
+|  | First half | Second half |
+| --- | ---: | ---: |
+| Runtime | 12 s | 1 s |
+| Scenes | 2 | 1 |
+| Words spoken | 8 | 1 |
+| Characters | 3 | 1 |
+
+Only in the first half: ANNIE, DAVID.
+
+## Settings
+
+1 setting, with no set changes. Scenes 1–2 come before any heading names a setting.
+
+| Setting | Scenes | Runtime |
+| --- | --- | ---: |
+| KITCHEN | 3 | 1 s |
+
 ## Who's in each scene
 
 Scenes are numbered as in the table above.

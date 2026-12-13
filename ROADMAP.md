@@ -1,10 +1,10 @@
 # Fountain Stage roadmap
 
-Last updated 25 November 2026.
+Last updated 13 December 2026.
 
 ## Where things stand
 
-Version 1.0.0 shipped on 25 November 2026, after a review of the whole codebase: commands renamed and grouped, four refactors, a read-through that found only small fixes, and a documentation site. Next come reporting and project management, between 1.0 and 2.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.0.0 shipped on 25 November 2026, after a review of the whole codebase: commands renamed and grouped, four refactors, a read-through that found only small fixes, and a documentation site. Since then, PDF import is on `dev`, unreleased. Now: reports, for 1.1.0 (see [Reports](#reports-110)). After it, the rest of reporting and project management, between 1.0 and 2.0. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -408,6 +408,17 @@ Checked and fine: no TODOs, stray logging, `any` or lint suppressions; every exp
 
 - **An area-by-area read-through** for correctness: the editor, the PDF export, drafts and comparison, checks and cast, planning. Bugs found go out as fixes; anything bigger comes back here first. Done 25 November 2026, giving the code without tests the closest reading (the PDF layout is held by its snapshot and parity tests). It found no bugs bigger than a fix: a font file whose tables can't be read now counts as unreadable instead of failing the fonts folder, a failed unlock now says so, the frozen-draft notice names **Unfreeze draft**, and `cuts.ts` uses the shared line helpers.
 - **Documentation** (done 25 November 2026): the README's command names after the renames, this roadmap's "Where things stand" and release table (which missed Find and search, from 0.9.1), and CLAUDE.md.
+
+## Reports (1.1.0)
+
+Decided 13 December 2026. The five features are built on `dev` in this order, each committed when it's done, and released together as 1.1.0.
+
+1. **Interval and settings**, as new sections of the script report: in the report tab, the saved note, and the exports that follow.
+   - **Interval.** The scene break nearest halfway by runtime, with the two halves compared: runtime, scenes, words, characters, and who's in only one half. In a script with acts, the act break nearest halfway too, when it's a different break. No section without a runtime or with only one scene.
+   - **Settings.** A scene's setting is in its heading: an `INT.`/`EXT.` heading without its time of day (`INT. KITCHEN - NIGHT` is the kitchen), or a play's heading after the scene's number (`SCENE TWO - THE GARDEN`). A scene whose heading names none is taken to be where the scene before it was, since a play often names a setting only when it changes. The section lists each setting with its scenes and runtime, counts the set changes, and gives each stretch before a change with its runtime.
+2. **Report export.** CSV, one file per table: `Script - Scenes.csv`, `Script - Characters.csv` and `Script - Doubling.csv`, beside the script, replacing earlier exports. And the report as a PDF in the script's house style.
+3. **Casting breakdown.** Each character's description from the Characters list, with their scenes, size of role and doubling options. A note beside the script, and a PDF in the house style.
+4. **Synopsis export.** The `=` synopses gathered scene by scene. A note beside the script, and a PDF in the house style.
 
 ## After 1.0: project management, alongside reporting
 

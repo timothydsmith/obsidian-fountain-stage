@@ -11,10 +11,12 @@
 
 import { type CastPlan, castPlan } from "./cast";
 import { characterNames, cueName } from "./characters";
+import { findInterval, type IntervalReport } from "./interval";
 import type { OutlineItem } from "./outline";
 import type { ParsedScript } from "./parser";
 import { DEFAULT_PAUSE_WORDS, type PauseWord, pauseSeconds } from "./pauses";
 import { countWords, isPreface, type PagePositions, type Timeline } from "./runtime";
+import { buildSets, type SetsReport } from "./sets";
 import { escapeRe, wholeWordRe, wholeWords } from "./wholeWords";
 
 export interface SceneReport {
@@ -25,6 +27,8 @@ export interface SceneReport {
   sceneNumber?: string;
   /** The act it's in. */
   act?: string;
+  /** Text before the first heading, made a scene of its own. */
+  opening?: boolean;
   line: number;
   /** Where the next heading starts, or undefined for the last scene. */
   endLine?: number;
@@ -74,6 +78,10 @@ export interface ScriptReport {
   scenes: SceneReport[];
   /** The smallest cast that can play it, with who doubles what. */
   cast: CastPlan;
+  /** Where an interval would split it evenly, once there's a runtime. */
+  interval?: IntervalReport;
+  /** Settings from the scene headings, and the set changes between them. */
+  sets: SetsReport;
 }
 
 export interface ReportOptions {
@@ -134,7 +142,7 @@ function nameFinder(names: string[]): (text: string) => string[] {
 }
 
 /** A scene's place in the script, before anything is counted. */
-export type SceneRange = Pick<SceneReport, "number" | "title" | "sceneNumber" | "act" | "line" | "endLine">;
+export type SceneRange = Pick<SceneReport, "number" | "title" | "sceneNumber" | "act" | "opening" | "line" | "endLine">;
 
 /**
  * The script's scenes, in order: scene headings, and acts with none
@@ -161,6 +169,7 @@ export function scriptScenes(script: ParsedScript, outline: OutlineItem[]): Scen
     scenes.unshift({
       number: 0,
       title: scenes.length === 0 ? "The whole script" : "Before the first scene",
+      opening: true,
       line: opening.line,
       endLine: units[0]?.item.line,
     });
@@ -265,5 +274,10 @@ export function buildReport(script: ParsedScript, outline: OutlineItem[], option
     characters: list,
     scenes,
     cast: castPlan(list, scenes),
+    interval: findInterval(
+      scenes,
+      list.map((c) => c.name),
+    ),
+    sets: buildSets(scenes),
   };
 }
