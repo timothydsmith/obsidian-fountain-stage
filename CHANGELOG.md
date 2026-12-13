@@ -7,6 +7,9 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+### Added
+- A **writing log** keeps a record of your writing as you go: a note beside the script, `Script - Writing log.md`, with a row a day giving the words added to the script, less those taken out, and the minutes spent typing in it. A pause of up to 5 minutes between keystrokes counts as writing. Turn on **Add to the daily note** in settings to keep a line for the script, linked to the log, in today's daily note too.
+
 ## [1.2.0] - 2026-12-13
 
 Charts: the script report gains Pacing, Relationships and Draft history sections, drawn in its PDF too, and a Character journey tab follows one character through the script.

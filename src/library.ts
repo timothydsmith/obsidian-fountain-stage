@@ -42,6 +42,8 @@ export interface FountainStageSettings {
   dismissedFindings: string[];
   /** Typewriter mode: the cursor's line stays in the middle, and the rest fades. */
   typewriter: boolean;
+  /** Keep a line for the script in the daily note, with the words and time written that day. */
+  dailyNoteLine: boolean;
   /** How long the last sprint was, in minutes. */
   sprintMinutes: number;
   /** What the table read dialog was last given. */
@@ -93,6 +95,7 @@ export const DEFAULT_SETTINGS: FountainStageSettings = {
   directionPhrases: [],
   dismissedFindings: [],
   typewriter: false,
+  dailyNoteLine: false,
   sprintMinutes: 25,
   tableRead: DEFAULT_TABLE_READ,
   castSize: 0,
@@ -134,6 +137,7 @@ export function readSettings(saved: unknown): FountainStageSettings {
     directionPhrases: strings(s.directionPhrases),
     dismissedFindings: strings(s.dismissedFindings),
     typewriter: s.typewriter === true,
+    dailyNoteLine: s.dailyNoteLine === true,
     sprintMinutes: positive("sprintMinutes", d.sprintMinutes),
     tableRead: readTableRead(s.tableRead),
     castSize: typeof s.castSize === "number" && Number.isInteger(s.castSize) && s.castSize > 0 ? s.castSize : 0,

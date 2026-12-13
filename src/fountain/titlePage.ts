@@ -15,7 +15,7 @@ export interface TextEdit {
 /** A title-page key to set, or to remove with `null`. Keys match in any case. */
 export type TitleKeyChange = [key: string, value: string | null];
 
-const MONTHS = [
+export const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
@@ -37,7 +37,7 @@ export function longDate(date: Date): string {
 }
 
 /** A date as it goes in a file name, such as "2026-11-21". */
-function isoDate(date: Date): string {
+export function isoDate(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }

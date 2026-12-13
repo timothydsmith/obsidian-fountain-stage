@@ -42,6 +42,7 @@ import { Passes } from "./passes";
 import { Rehearsal } from "./rehearsal";
 import { SideBySide } from "./sideBySide";
 import { Sprints } from "./sprint";
+import { WRITING_LOG_FLUSH_MS, WritingLog } from "./writingLog";
 import { ReadThroughs } from "./readThrough";
 import { TableReads, warmUpVoices } from "./tableRead";
 import { calibrate } from "./fountain/readings";
@@ -82,6 +83,7 @@ export default class FountainStagePlugin extends Plugin {
   private checks!: Checks;
   private rehearsal!: Rehearsal;
   private sprints!: Sprints;
+  private writingLog!: WritingLog;
   private readonly onStage = new OnStage();
   private readThroughs!: ReadThroughs;
   private tableReads!: TableReads;
@@ -108,6 +110,15 @@ export default class FountainStagePlugin extends Plugin {
       () => this.scriptViews(),
     );
     this.register(() => this.sprints.cancel());
+    this.writingLog = new WritingLog(this.app, {
+      counts: (file) => !this.cuts.inDraftsFolder(file) && !this.cuts.isLineBank(file),
+      dailyNoteLine: () => this.settings.dailyNoteLine,
+    });
+    this.registerInterval(window.setInterval(() => void this.writingLog.flush(), WRITING_LOG_FLUSH_MS));
+    // A phone may stop the app once it's in the background, so what's written goes to the log first.
+    this.registerDomEvent(activeDocument, "visibilitychange", () => {
+      if (activeDocument.visibilityState === "hidden") void this.writingLog.flush();
+    });
     this.readThroughs = new ReadThroughs(
       this.app,
       {
@@ -205,6 +216,7 @@ export default class FountainStagePlugin extends Plugin {
             const from = view.file?.path ?? "";
             return this.app.vault.getMarkdownFiles().map((file) => this.app.metadataCache.fileToLinktext(file, from, true));
           },
+          wrote: (view, words, typing) => this.writingLog.wrote(view, words, typing),
         }),
     );
     this.watchLinkedNotes();
@@ -1030,6 +1042,7 @@ export default class FountainStagePlugin extends Plugin {
 
   onunload(): void {
     this.positions.flush();
+    void this.writingLog.flush();
   }
 
   /** Creates an untitled script in the folder Obsidian uses for new notes, and opens it. */

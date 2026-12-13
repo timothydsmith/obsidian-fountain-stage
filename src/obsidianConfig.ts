@@ -2,8 +2,9 @@ import type { App, EventRef, Hotkey } from "obsidian";
 
 /**
  * Obsidian's own editor settings (Settings → Editor) and link updating, which live in the
- * vault config, and the hotkeys of Obsidian's own commands. `getConfig`,
- * the `config-changed` event and the hotkey manager aren't in Obsidian's
+ * vault config, the hotkeys of Obsidian's own commands, and the Daily notes
+ * core plugin's settings. `getConfig`, the `config-changed` event, the hotkey
+ * manager and the core plugins aren't in Obsidian's
  * public typings, so all access goes through this file. Obsidian's
  * markdown editor reads and listens to them the same way.
  */
@@ -55,4 +56,25 @@ export function hotkeysOf(app: App, commandId: string): Hotkey[] {
 /** Obsidian's "Automatically update internal links" setting (Settings → Files and links). Off, Obsidian asks first. */
 export function alwaysUpdateLinks(app: App): boolean {
   return vaultConfig(app).getConfig("alwaysUpdateLinks") === true;
+}
+
+interface DailyNotesOptions {
+  folder?: string;
+  format?: string;
+}
+
+interface InternalPlugins {
+  getEnabledPluginById?(id: string): { options?: DailyNotesOptions } | null | undefined;
+}
+
+/**
+ * The Daily notes core plugin's folder and date format, or undefined if it's
+ * off. Its format is a moment.js format, "YYYY-MM-DD" when it's left blank.
+ */
+export function dailyNotesSettings(app: App): { folder: string; format: string } | undefined {
+  const plugins = (app as unknown as { internalPlugins?: InternalPlugins }).internalPlugins;
+  const daily = plugins?.getEnabledPluginById?.("daily-notes");
+  if (!daily) return undefined;
+  const options = daily.options ?? {};
+  return { folder: (options.folder ?? "").trim(), format: (options.format ?? "").trim() || "YYYY-MM-DD" };
 }

@@ -1,5 +1,5 @@
 import { Annotation, Compartment, EditorSelection, EditorState, type Extension, type StateEffect, type TransactionSpec } from "@codemirror/state";
-import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers } from "@codemirror/view";
+import { drawSelection, EditorView, highlightActiveLine, keymap, lineNumbers, type ViewUpdate } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, redo } from "@codemirror/commands";
 import { type HoverPopover, type Menu, Notice, Platform, Scope, setIcon, TextFileView, type TFile, type ViewStateResult, type WorkspaceLeaf } from "obsidian";
 import { defaultViewMode, hotkeysOf, livePreview, onConfigChanged, readableLineLength, showLineNumbers } from "../obsidianConfig";
@@ -21,6 +21,7 @@ import { type CheckMark, checkMarks, setCheckMarks } from "./checkMarks";
 import { cutHistory, cutsFileEffect, type CutsFileChange } from "./cutHistory";
 import { typewriter } from "./typewriter";
 import { readMark, setReadLines } from "./readMark";
+import { writtenBy } from "./writtenBy";
 
 export const VIEW_TYPE_FOUNTAIN = "fountain-stage-script";
 
@@ -93,6 +94,8 @@ export interface FountainHost {
   links(view: FountainView): LinkHost;
   /** The names to complete a link's target with, as links from the script would write them. */
   noteNames(view: FountainView): string[];
+  /** An edit added or took away words; `typing` if it was typed, not made by a command. */
+  wrote(view: FountainView, words: number, typing: boolean): void;
 }
 
 /** Obsidian's commands for switching modes, whose hotkeys switch a script's mode too. */
@@ -778,6 +781,14 @@ export class FountainView extends TextFileView {
     this.rememberTimer = null;
   }
 
+  /** Tells the host what each edit wrote, for the writing log. */
+  private countWriting(update: ViewUpdate): void {
+    for (const tr of update.transactions) {
+      const written = writtenBy(tr);
+      if (written) this.host.wrote(this, written.words, written.typing);
+    }
+  }
+
   private createState(doc: string): EditorState {
     return EditorState.create({
       doc,
@@ -801,7 +812,10 @@ export class FountainView extends TextFileView {
         keymap.of([...defaultKeymap, ...historyKeymap, { key: "Mod-Shift-z", run: redo, preventDefault: true }]),
         EditorView.updateListener.of((update) => {
           const external = update.transactions.some((tr) => tr.annotation(fromFile));
-          if (update.docChanged && !external) this.requestSave();
+          if (update.docChanged && !external) {
+            this.requestSave();
+            this.countWriting(update);
+          }
           if (update.selectionSet) this.rememberPositionSoon();
           if (update.docChanged) {
             this.paginateSoon(PAGINATE_DELAY_MS);

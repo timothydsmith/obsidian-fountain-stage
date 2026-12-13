@@ -18,7 +18,7 @@ const ACTION_DEPTHS = { "2": "## and deeper", "3": "### and deeper", "4": "#### 
 
 /** The settings the tab's controls read and write, each by its own key. */
 const FOLDER_KEYS = ["stylesFolder", "fontsFolder", "draftsFolder", "beatNotesFolder", "frameworksFolder"] as const;
-const CONTROL_KEYS = [...FOLDER_KEYS, "showPageBreaks", "showCheckMarks", "runtimeMethod", "wordsPerMinute", "minutesPerPage", "actionDepth"] as const;
+const CONTROL_KEYS = [...FOLDER_KEYS, "showPageBreaks", "showCheckMarks", "dailyNoteLine", "runtimeMethod", "wordsPerMinute", "minutesPerPage", "actionDepth"] as const;
 type ControlKey = (typeof CONTROL_KEYS)[number];
 const isControlKey = (key: string): key is ControlKey => (CONTROL_KEYS as readonly string[]).includes(key);
 const isFolderKey = (key: string): key is (typeof FOLDER_KEYS)[number] => (FOLDER_KEYS as readonly string[]).includes(key);
@@ -100,6 +100,18 @@ export class FountainStageSettingTab extends PluginSettingTab {
             desc: "Freeze draft saves a copy of the script here. Scripts in this folder open read-only, in reading view.",
             aliases: ["Freeze draft", "Frozen drafts"],
             control: { type: "folder", key: "draftsFolder", placeholder: FOLDER_PLACEHOLDER },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Writing log",
+        items: [
+          {
+            name: "Add to the daily note",
+            desc: "Keep a line for the script in today's daily note, with the words written and time spent typing, linked to the writing log beside the script. Needs the Daily notes core plugin, and only writes to a daily note that's already there.",
+            aliases: ["Daily notes", "Writing time", "Word count"],
+            control: { type: "toggle", key: "dailyNoteLine" },
           },
         ],
       },
@@ -209,7 +221,7 @@ export class FountainStageSettingTab extends PluginSettingTab {
     } else if (key === "actionDepth") {
       const depth = Number(value);
       settings.actionDepth = [2, 3, 4].includes(depth) ? depth : 2;
-    } else if (key === "showPageBreaks" || key === "showCheckMarks") {
+    } else if (key === "showPageBreaks" || key === "showCheckMarks" || key === "dailyNoteLine") {
       settings[key] = value === true;
     } else {
       // Words per minute and minutes per page, already checked as positive.
