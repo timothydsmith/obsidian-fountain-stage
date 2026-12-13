@@ -5,7 +5,7 @@
  */
 
 import { targetName } from "../fountain/links";
-import { PAGE_BREAK, Spacer, TableRow, type Block, type Cell, type StoryItem } from "./blocks";
+import { KeepWithNext, PAGE_BREAK, Spacer, TableRow, type Block, type Cell, type StoryItem } from "./blocks";
 import type { FontSet } from "./fonts";
 import type { MdAlign, MdBlock, MdSpan } from "./markdown";
 import type { ImageData, LayoutPage } from "./model";
@@ -31,8 +31,15 @@ const RULE_COLOR: Rgb = [0.6, 0.6, 0.6];
 const INDENT = 18;
 /** Heading sizes over the body size, for `#` to `######`. */
 const HEADING_STEPS = [4, 3, 2, 1, 0, 0];
-/** Space either side of a table cell's text. */
+/** Space either side of a table cell's text, at the body size. */
 const CELL_PADDING = 6;
+/** How small a wide table's type may get, over the body size, and in points. */
+const MIN_TABLE_SCALE = 0.75;
+const MIN_TABLE_SIZE = 7;
+/** How much of a squeezed table's width its longest words may take, so the columns that wrap have room to. */
+const TIGHT_TABLE = 0.8;
+/** Points added to a column's longest word, so measuring and wrapping never disagree over a hair. */
+const WORD_SLACK = 1;
 /** Points per pixel, taking pictures as 96 pixels to the inch. */
 const POINTS_PER_PIXEL = 0.75;
 
@@ -104,6 +111,28 @@ class ImageBlock implements Block {
 
 const plainText = (spans: MdSpan[]) => spans.map((s) => s.text).join("");
 
+/** Blocks to keep on the same page as the block after them. */
+const keepers = new WeakSet<Block>();
+
+/** Joins each block marked to keep with the next to it, so a heading never ends a page. */
+function keepTogether(blocks: Block[]): Block[] {
+  const out: Block[] = [];
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const block = blocks[i];
+    if (keepers.has(block) && out.length > 0) out[0] = new KeepWithNext(block, out[0]);
+    else out.unshift(block);
+  }
+  return out;
+}
+const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
+
+/** A table's columns measured at one size: each as wide as its widest cell, and as narrow as its longest word, padding included. */
+interface ColumnWidths {
+  size: number;
+  natural: number[];
+  least: number[];
+}
+
 class AppendixBuilder {
   private readonly size: number;
   private readonly leading: number;
@@ -157,6 +186,9 @@ class AppendixBuilder {
     md.forEach((block, i) => {
       // A list item's marker goes on its first paragraph.
       const marker = i === 0 ? bullet : undefined;
+      // Headings, and a paragraph introducing a table, stay with what follows.
+      const start = out.length;
+      const keep = block.kind === "heading" || (block.kind === "paragraph" && md[i + 1]?.kind === "table");
       switch (block.kind) {
         case "heading": {
           const size = this.size + HEADING_STEPS[block.level - 1];
@@ -211,8 +243,9 @@ class AppendixBuilder {
           out.push(this.missing(targetName(block.target), indent));
           break;
       }
+      if (keep && out.length > start) keepers.add(out[out.length - 1]);
     });
-    return out;
+    return keepTogether(out);
   }
 
   /** A stand-in for a picture or note that couldn't be included. */
@@ -220,29 +253,68 @@ class AppendixBuilder {
     return Paragraph.of([{ text: `[${name}]`, italic: true }], this.body({ leftIndent: indent, color: MUTED, spaceAfter: 6 }), this.fonts);
   }
 
+  private measure(columns: MdSpan[][][], size: number): ColumnWidths {
+    const padding = 2 * CELL_PADDING * (size / this.size) + WORD_SLACK;
+    const widths = (column: MdSpan[][], part: (text: string) => string[]) =>
+      Math.max(0, ...column.flatMap((cell, n) => part(this.fonts.clean(plainText(cell))).map((t) => this.fonts.width(t, n === 0 ? "bold" : "regular", size)))) + padding;
+    return {
+      size,
+      natural: columns.map((column) => widths(column, (text) => [text])),
+      least: columns.map((column) => widths(column, (text) => text.split(/\s+/))),
+    };
+  }
+
+  /**
+   * A table, its columns as wide as their widest cell, or squeezed toward
+   * their longest word if that's too wide. A table too wide even so is set
+   * smaller, down to a floor, and then split into tables of the columns
+   * that fit, each starting with the first column.
+   */
   private table(align: MdAlign[], header: MdSpan[][], rows: MdSpan[][][], indent: number): Block[] {
     const room = this.width - indent;
-    const natural = align.map((_, c) => {
-      const cells = [header[c], ...rows.map((r) => r[c])];
-      return Math.max(
-        ...cells.map((cell, n) => this.fonts.width(this.fonts.clean(plainText(cell ?? [])), n === 0 ? "bold" : "regular", this.size)),
-      ) + 2 * CELL_PADDING;
+    const columns = align.map((_, c) => [header[c] ?? [], ...rows.map((r) => r[c] ?? [])]);
+    const floor = Math.max(MIN_TABLE_SIZE, this.size * MIN_TABLE_SCALE);
+    const tooWide = ({ natural, least }: ColumnWidths) => sum(least) > room || (sum(natural) > room && sum(least) > room * TIGHT_TABLE);
+    let fit = this.measure(columns, this.size);
+    while (tooWide(fit) && fit.size > floor) fit = this.measure(columns, Math.max(floor, fit.size - 0.5));
+
+    const groups: number[][] = [[]];
+    columns.forEach((_, c) => {
+      const group = groups[groups.length - 1];
+      if (c > 0 && group.length > 1 && sum([...group, c].map((i) => fit.least[i])) > room) groups.push([0, c]);
+      else group.push(c);
     });
-    const total = natural.reduce((a, b) => a + b, 0);
-    // Columns as wide as their widest cell, squeezed in proportion if the table is too wide.
-    const widths = total <= room ? natural : natural.map((w) => (w * room) / total);
+    return groups.flatMap((group) => this.tableOf(group, fit, align, header, rows, indent));
+  }
+
+  private tableOf(columns: number[], fit: ColumnWidths, align: MdAlign[], header: MdSpan[][], rows: MdSpan[][][], indent: number): Block[] {
+    const room = this.width - indent;
+    const natural = columns.map((c) => fit.natural[c]);
+    const least = columns.map((c) => fit.least[c]);
+    const spare = room - sum(least);
+    const widths =
+      sum(natural) <= room
+        ? natural
+        : spare <= 0
+          ? least.map((w) => (w * room) / sum(least))
+          : least.map((w, i) => w + ((natural[i] - w) * spare) / (sum(natural) - sum(least)));
+    const { size } = fit;
+    const padding = CELL_PADDING * (size / this.size);
+    const leading = this.leading * (size / this.size);
     const row = (cells: MdSpan[][], bold: boolean) => {
       const content: Cell[] = indent > 0 ? [{ content: Paragraph.of([], this.body(), this.fonts), width: indent, paddingLeft: 0 }] : [];
-      cells.forEach((cell, c) => {
-        const style = this.body({ alignment: align[c], rightIndent: CELL_PADDING });
-        content.push({ content: Paragraph.of(this.spans(cell, { bold }), style, this.fonts), width: widths[c], paddingLeft: CELL_PADDING });
+      columns.forEach((c, i) => {
+        const style = this.body({ size, leading, alignment: align[c], rightIndent: padding });
+        content.push({ content: Paragraph.of(this.spans(cells[c] ?? [], { bold }), style, this.fonts), width: widths[i], paddingLeft: padding });
       });
-      return new TableRow(content, 4);
+      return new TableRow(content, 4 * (size / this.size));
     };
-    const out: Block[] = [row(header, true), new RuleBlock(indent, 4, 0, widths.reduce((a, b) => a + b, 0))];
+    const out: Block[] = [row(header, true), new RuleBlock(indent, 4, 0, sum(widths))];
+    // The header stays with the first row.
+    keepers.add(out[0]);
+    keepers.add(out[1]);
     for (const r of rows) out.push(row(r, false));
-    const last = out[out.length - 1];
-    last.spaceAfter = 8;
+    out[out.length - 1].spaceAfter = 8;
     out[0].spaceBefore = 6;
     return out;
   }
@@ -261,7 +333,9 @@ export function appendixStory(appendix: Appendix, style: PlayStyle, fonts: FontS
       if (style.appendix.pagePerNote) story.push(PAGE_BREAK);
       else story.push(new Spacer(2 * style.text.leading, true));
     }
-    story.push(builder.title(note.title), ...builder.blocks(note.blocks, 0));
+    const [first, ...rest] = builder.blocks(note.blocks, 0);
+    const title = builder.title(note.title);
+    story.push(...(first ? [new KeepWithNext(title, first), ...rest] : [title]));
   });
   return story;
 }

@@ -60,7 +60,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
   - **Doubling:** characters who never share a scene, so one actor could play both.
   - **Smallest cast:** the fewest actors who can play every part, and one way to share the parts out. Type a cast size to see whether it can play the script, and which scenes have too many characters for it.
 
-  The button at the top of the report, or **Save script report as note**, saves it as a Markdown note beside the script (`Script - Report.md`), replacing an earlier one.
+  The buttons at the top of the report save it beside the script, replacing earlier copies: as a Markdown note (`Script - Report.md`, or **Save script report as note**), as CSV files for a spreadsheet, one per table (**Export script report to CSV**), or as a PDF in the script's house style (**Export script report to PDF**).
 - Each script reopens where you left it.
 - Find and replace in a script, with the same hotkeys as notes (Ctrl/Cmd+F to find, Ctrl/Cmd+H to replace) or **Find in script**. A bar at the top of the script finds text, with options to match case, use a regular expression or match whole words. Enter or F3 goes to the next match, Shift+Enter or Shift+F3 to the one before, and Escape closes the bar. In reading view, and so in frozen drafts, it only finds.
 - **Search scripts** finds text in every script in the vault, since Obsidian's own search doesn't look inside .fountain files. It opens in the left sidebar and lists each line that matches, grouped by script, and catches up as scripts change. Click a line to go there, with the match selected (Ctrl/Cmd-click opens it in a new tab). Frozen drafts are left out unless you tick **Include drafts**. Text you've selected on one line of a script becomes the search.
@@ -492,6 +492,7 @@ Layout:
 | `src/fountain/runtime.ts` | The runtime estimate, from words spoken or pages |
 | `src/reportView.ts`, `src/fountain/report.ts`, `src/fountain/reportMarkdown.ts` | The script report: the tab, working out the report, and the Markdown note |
 | `src/fountain/interval.ts`, `src/fountain/sets.ts` | The report's interval finder, and settings and set changes from scene headings |
+| `src/fountain/reportCsv.ts`, `src/pdf/note.ts` | The report as CSV files, and a note laid out on its own in a house style (for the report's PDF) |
 | `src/fountain/rename.ts`, `src/renameCharacterModal.ts` | Renaming a character: finding every place to change, and the dialog |
 | `src/fountain/titlePage.ts`, `src/freezeDraft.ts` | Freezing drafts: reading and rewriting title-page keys, and the freeze dialog |
 | `src/fountain/cuts.ts`, `src/cutsCommands.ts`, `src/editor/cutHistory.ts` | Cuts: the cuts file's format and order, the commands, and keeping the cuts file (and line bank) in step with undo |

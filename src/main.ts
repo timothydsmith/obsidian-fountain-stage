@@ -1,7 +1,7 @@
 import { Keymap, normalizePath, Notice, Platform, Plugin, TFile } from "obsidian";
 import { FountainView, type ScriptChange, VIEW_TYPE_FOUNTAIN } from "./editor/FountainView";
 import { PositionStore } from "./editor/positions";
-import { exportScript } from "./export";
+import { exportNotePdf, exportScript, saveTextBeside } from "./export";
 import { FOUNTAIN_EXTENSION, untitledScriptPath } from "./files";
 import { freezeDraft } from "./freezeDraft";
 import { chooseAlternate, keepAsAlternate, nextAlternate } from "./alternateCommands";
@@ -16,6 +16,7 @@ import { jumpToScene, jumpToSpeech, mergeWithPreviousScene, moveBeatToLine, move
 import { DEFAULT_SETTINGS, Library, type FountainStageSettings, readSettings } from "./library";
 import { buildOutline } from "./fountain/outline";
 import { buildReport, type ScriptReport } from "./fountain/report";
+import { reportCsvFiles } from "./fountain/reportCsv";
 import { reportMarkdown } from "./fountain/reportMarkdown";
 import { formatDuration, pagePositions, type Timeline, timeline } from "./fountain/runtime";
 import { OutlineView, VIEW_TYPE_OUTLINE } from "./outlineView";
@@ -233,6 +234,8 @@ export default class FountainStagePlugin extends Plugin {
         new ReportView(leaf, {
           reportOf: (view) => this.reportOf(view),
           saveReport: (view) => void this.saveReport(view),
+          exportReportCsv: (view) => void this.exportReportCsv(view),
+          exportReportPdf: (view) => void this.exportReportPdf(view),
           castSize: () => this.settings.castSize,
           setCastSize: (actors) => {
             this.settings.castSize = actors;
@@ -426,6 +429,8 @@ export default class FountainStagePlugin extends Plugin {
         // Panels.
         { id: "show-report", name: "Show script report", icon: "table", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_REPORT, view) },
         { id: "save-report", name: "Save script report as note", icon: "file-text", run: (view) => void this.saveReport(view) },
+        { id: "export-report-csv", name: "Export script report to CSV", icon: "file-spreadsheet", run: (view) => void this.exportReportCsv(view) },
+        { id: "export-report-pdf", name: "Export script report to PDF", icon: "file-down", run: (view) => void this.exportReportPdf(view) },
         { id: "show-checks", name: "Show checks", icon: "list-checks", menu: "panels", appliesTo: comparable, run: (view) => void this.showScriptTab(VIEW_TYPE_CHECKS, view) },
         { id: "mark-check-findings", name: "Toggle check marks", icon: "underline", isOn: () => this.settings.showCheckMarks, run: () => this.setCheckMarks(!this.settings.showCheckMarks, true) },
         { id: "show-beat-map", name: "Show beat map", icon: "gantt-chart", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_BEAT_MAP, view) },
@@ -823,33 +828,48 @@ export default class FountainStagePlugin extends Plugin {
     });
   }
 
+  /** The report on a script as Markdown. */
+  private reportText(view: FountainView, title: string): string {
+    const date = longDate(new Date());
+    const method = this.settings.runtimeMethod === "words" ? "the words spoken" : "the number of pages";
+    return reportMarkdown(this.reportOf(view), { title, date, method, castSize: this.settings.castSize || undefined });
+  }
+
   /** Saves the report on a script as a Markdown note beside it, replacing an earlier one, and opens it. */
   private async saveReport(view: FountainView): Promise<void> {
     const file = view.file;
     if (!file) return;
-    const date = longDate(new Date());
-    const method = this.settings.runtimeMethod === "words" ? "the words spoken" : "the number of pages";
-    const text = reportMarkdown(this.reportOf(view), { title: file.basename, date, method, castSize: this.settings.castSize || undefined });
-    const folder = file.parent && !file.parent.isRoot() ? `${file.parent.path}/` : "";
-    const path = normalizePath(`${folder}${file.basename} - Report.md`);
     try {
-      const { vault, workspace } = this.app;
-      const existing = vault.getAbstractFileByPath(path);
-      let note: TFile;
-      if (existing instanceof TFile) {
-        await vault.process(existing, () => text);
-        note = existing;
-      } else if (existing) {
-        throw new Error(`${path} is a folder`);
-      } else {
-        note = await vault.create(path, text);
-      }
-      await workspace.getLeaf("tab").openFile(note);
+      const note = await saveTextBeside(this.app, file, `${file.basename} - Report.md`, this.reportText(view, file.basename));
+      await this.app.workspace.getLeaf("tab").openFile(note);
       new Notice(`Saved the report as ${note.name}`);
     } catch (error) {
       console.error("[fountain-stage] couldn't save the report", error);
       new Notice(`Couldn't save the report: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+
+  /** Saves the report's tables as CSV files beside the script, one per table, replacing earlier ones. */
+  private async exportReportCsv(view: FountainView): Promise<void> {
+    const file = view.file;
+    if (!file) return;
+    try {
+      const saved: string[] = [];
+      for (const { table, text } of reportCsvFiles(this.reportOf(view))) {
+        saved.push((await saveTextBeside(this.app, file, `${file.basename} - ${table}.csv`, text)).name);
+      }
+      new Notice(`Saved ${saved.slice(0, -1).join(", ")} and ${saved[saved.length - 1]}`);
+    } catch (error) {
+      console.error("[fountain-stage] couldn't export the report", error);
+      new Notice(`Couldn't export the report: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  /** Saves the report as a PDF beside the script, in its house style. */
+  private async exportReportPdf(view: FountainView): Promise<void> {
+    const file = view.file;
+    if (!file) return;
+    await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Report`, this.reportText(view, file.basename));
   }
 
   /** Shows the Search scripts panel, opening it in the left sidebar if it isn't open yet, with the cursor in its search box. Text selected on one line of a script becomes the search. */

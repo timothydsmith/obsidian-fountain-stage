@@ -9,8 +9,8 @@ export interface FontSet {
   clean(text: string): string;
 }
 
-/** Characters outside WinAnsi that have a close WinAnsi equivalent. */
-const SUBSTITUTES: Record<string, string> = {
+/** Characters outside WinAnsi that have a close WinAnsi equivalent, also used for characters a font file lacks. */
+export const SUBSTITUTES: Record<string, string> = {
   "‐": "-",
   "‑": "-",
   "‒": "–",
@@ -23,6 +23,7 @@ const SUBSTITUTES: Record<string, string> = {
   "≥": ">=",
   "→": "->",
   "←": "<-",
+  "●": "•",
 };
 
 const fontCache = new Map<StandardFont, Font>();

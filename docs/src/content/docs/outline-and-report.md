@@ -20,4 +20,8 @@ Fountain Stage has a script outline of its own in the sidebar, since Obsidian's 
 - **Doubling:** characters who never share a scene, so one actor could play both.
 - **Smallest cast:** the fewest actors who can play every part, and one way to share the parts out. Type a cast size to see whether it can play the script, and which scenes have too many characters for it.
 
-The button at the top of the report, or **Save script report as note**, saves it as a Markdown note beside the script (`Script - Report.md`), replacing an earlier one.
+The buttons at the top of the report save it beside the script, replacing earlier copies:
+
+- **Save as a note** (**Save script report as note**): a Markdown note, `Script - Report.md`.
+- **Export to CSV** (**Export script report to CSV**): its tables as spreadsheet files, one per table. `Script - Scenes.csv` has a row for each scene, with its setting; `Script - Characters.csv` a row for each character; and `Script - Doubling.csv` each character's actor in the smallest cast and who else they could play. Runtimes are written as hours, minutes and seconds (`0:03:07`), which spreadsheets read as durations. Obsidian doesn't list CSV files unless **Detect all file extensions** is on in its Files and links settings.
+- **Export to PDF** (**Export script report to PDF**): `Script - Report.pdf`, in the script's house style: the style its `Style:` key names, or else the one you last exported in. The report is set in the style's font, with its page numbers and running header. Wide tables are set smaller, and a table too wide even so is split, each part starting with its first column.
