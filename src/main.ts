@@ -36,6 +36,8 @@ import type { ParsedScript } from "./fountain/parser";
 import { pageAtLine, pageLabel } from "./pdf/pageBreaks";
 import { mergeCharacters, renameCharacter } from "./renameCharacterModal";
 import { ReportView, VIEW_TYPE_REPORT } from "./reportView";
+import { JourneyView, VIEW_TYPE_JOURNEY } from "./journeyView";
+import { speakerAt } from "./fountain/journey";
 import { Passes } from "./passes";
 import { Rehearsal } from "./rehearsal";
 import { SideBySide } from "./sideBySide";
@@ -264,6 +266,7 @@ export default class FountainStagePlugin extends Plugin {
           showSideBySide: (view) => void this.sideBySide.open(view),
         }),
     );
+    this.registerView(VIEW_TYPE_JOURNEY, (leaf) => new JourneyView(leaf, { reportOf: (view) => this.reportOf(view) }));
     this.registerView(
       VIEW_TYPE_CHECKS,
       (leaf) => new ChecksView(leaf, { checks: this.checks, settings: () => this.settings, setMarks: (on) => this.setCheckMarks(on) }),
@@ -438,6 +441,7 @@ export default class FountainStagePlugin extends Plugin {
 
         // Panels.
         { id: "show-report", name: "Show script report", icon: "table", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_REPORT, view) },
+        { id: "show-character-journey", name: "Show character journey", icon: "footprints", menu: "panels", run: (view) => void this.showJourney(view) },
         { id: "save-report", name: "Save script report as note", icon: "file-text", run: (view) => void this.saveReport(view) },
         { id: "export-report-csv", name: "Export script report to CSV", icon: "file-spreadsheet", run: (view) => void this.exportReportCsv(view) },
         { id: "export-report-pdf", name: "Export script report to PDF", icon: "file-down", run: (view) => void this.exportReportPdf(view) },
@@ -577,6 +581,14 @@ export default class FountainStagePlugin extends Plugin {
     }
     if (leaf.view instanceof ScriptTabView) leaf.view.setScript(view);
     await workspace.revealLeaf(leaf);
+  }
+
+  /** Shows the character journey tab, following whoever's speaking at the cursor, if anyone is. */
+  private async showJourney(view: FountainView): Promise<void> {
+    const speaker = speakerAt(view.script(), view.currentLine());
+    await this.showScriptTab(VIEW_TYPE_JOURNEY, view);
+    const tab = this.app.workspace.getLeavesOfType(VIEW_TYPE_JOURNEY)[0]?.view;
+    if (speaker && tab instanceof JourneyView) tab.choose(view, speaker);
   }
 
   /** The script's runtime, line by line, by the method in settings. Undefined by pages until they're laid out. */

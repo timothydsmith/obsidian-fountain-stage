@@ -34,6 +34,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - **Merge characters** folds one character into another, as a rename to the other's name, and first lists the scenes they're both in, which need rewriting by hand. See [Cast](#cast).
 - **Write cast list and scene breakdown** writes the Characters list and Scene Breakdown from the script, keeping what's already written in them. See [Cast](#cast).
 - **Save casting breakdown as note** and **Export casting breakdown to PDF** give each character's description from the Characters list, the size of their part, their scenes and who they could double with. See [Cast](#cast).
+- **Show character journey** follows one character through the script in a tab: their share of the dialogue act by act or scene by scene, the scenes they're in, and every line they speak, each linked to its place. See [Cast](#character-journey).
 - The status bar shows what the line you're on is: Character, Dialogue, Stage direction, Scene heading and so on, as Fountain Stage reads it. A cue with no dialogue under it yet reads as a stage direction. Beside it is who's on stage at the cursor, going by the entrances and exits. See [Cast](#cast).
 - A script outline in the sidebar, since Obsidian's own outline only reads notes. It shows the script **by act** (acts, then scenes, then action beats) or **by beat** (story beats, then scenes, then action beats), with any synopsis (`= …`) under its heading and how long each runs. Click one to go there, or drag a scene or beat to move it. On a phone, or anywhere, right-click a scene or press and hold it for **Move scene up** and **Move scene down**. The part you're in is highlighted, and the outline updates as you type. It opens in the right sidebar the first time you open a script in the vault (on a phone, it's added to the right sidebar without opening it). If you close it, bring it back with **Show script outline**. See [Story outline](#story-outline) for planning a play in it.
 - **Save synopsis as note** and **Export synopsis to PDF** gather the script's synopses, scene by scene. See [Story outline](#story-outline).
@@ -252,6 +253,15 @@ It gives each character in the Characters list's order, then anyone else who spe
 - who they could double with, and which actor plays them in the smallest cast.
 
 Lines in the Characters list that aren't characters, such as "KARIM and DR ABEL are played by the same actor.", come first, under Notes. Characters can be listed one to a line or all on one (`Characters: ANNA, TOM, MRS PIKE`).
+
+### Character journey
+
+**Show character journey**, from the command palette or a script's **More options** menu, opens a tab beside the script that follows one character through it: the writer's version of sides. Run it with the cursor in a speech to follow whoever is speaking; otherwise pick a character from the list at the top of the tab, which remembers your pick for each script. The tab follows the script you're in and updates as you write.
+
+- **A summary:** how often they speak, how many words, their share of the dialogue, and the scenes they're in, first to last.
+- **Act by act** (or **Scene by scene** in a play without acts): a column for each act or scene, as tall as their share of the words spoken in it, with a mark under each one they're in, so a scene where they're on but silent shows. Hover for the figures, and click to go there.
+- **Scenes:** each scene they're in, with their speeches and words there. Click a scene to go to it.
+- **Lines:** every speech they have, in order, under the scene it's in, with its parentheticals. Click a speech to go to it in the script.
 
 ## Table read
 
@@ -512,6 +522,7 @@ Layout:
 | `src/pagination.ts`, `src/pdf/pageBreaks.ts`, `src/editor/pageRules.ts` | Page breaks in the editor: laying the script out in its style and fonts, where pages break, and the rules |
 | `src/fountain/runtime.ts` | The runtime estimate, from words spoken or pages |
 | `src/reportView.ts`, `src/fountain/report.ts`, `src/fountain/reportMarkdown.ts` | The script report: the tab, working out the report, and the Markdown note |
+| `src/journeyView.ts`, `src/fountain/journey.ts` | The character journey: the tab, and gathering a character's speeches and share of each act or scene |
 | `src/fountain/interval.ts`, `src/fountain/sets.ts` | The report's interval finder, and settings and set changes from scene headings |
 | `src/fountain/reportCsv.ts`, `src/pdf/note.ts` | The report as CSV files, and a note laid out on its own in a house style (for the report's PDF) |
 | `src/fountain/pacing.ts` | The report's pacing: each scene's time split between dialogue and stage directions, and each character's time on stage |

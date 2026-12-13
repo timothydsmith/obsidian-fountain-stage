@@ -49,3 +49,12 @@ It gives each character in the Characters list's order, then anyone else who spe
 - who they could double with, and which actor plays them in the smallest cast.
 
 Lines in the Characters list that aren't characters, such as "KARIM and DR ABEL are played by the same actor.", come first, under Notes. Characters can be listed one to a line or all on one (`Characters: ANNA, TOM, MRS PIKE`).
+
+## Character journey
+
+**Show character journey**, from the command palette or a script's **More options** menu, opens a tab beside the script that follows one character through it: the writer's version of sides. Run it with the cursor in a speech to follow whoever is speaking; otherwise pick a character from the list at the top of the tab, which remembers your pick for each script. The tab follows the script you're in and updates as you write.
+
+- **A summary:** how often they speak, how many words, their share of the dialogue, and the scenes they're in, first to last.
+- **Act by act** (or **Scene by scene** in a play without acts): a column for each act or scene, as tall as their share of the words spoken in it, with a mark under each one they're in, so a scene where they're on but silent shows. Hover for the figures, and click to go there.
+- **Scenes:** each scene they're in, with their speeches and words there. Click a scene to go to it.
+- **Lines:** every speech they have, in order, under the scene it's in, with its parentheticals. Click a speech to go to it in the script.

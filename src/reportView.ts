@@ -38,7 +38,7 @@ import { historyChart } from "./charts/historyChart";
 import { pacingChart } from "./charts/pacingChart";
 import type { DraftHistory } from "./fountain/draftHistory";
 import { relationshipChart } from "./charts/relationshipChart";
-import { chartHolder, drawChart, holderWidth, screenType } from "./charts/svg";
+import { TabCharts } from "./charts/tabCharts";
 
 export const VIEW_TYPE_REPORT = "fountain-stage-report";
 
@@ -56,8 +56,7 @@ export interface ReportHost {
 
 export class ReportView extends ScriptTabView {
   /** Draws each chart in the tab again, at the tab's width. */
-  private charts: (() => void)[] = [];
-  private resizeFrame: number | null = null;
+  private readonly charts = new TabCharts((line) => this.goTo(line));
   /** Counts the report's drawings, so a draft history read for an earlier one isn't added to a later. */
   private drawing = 0;
 
@@ -109,7 +108,7 @@ export class ReportView extends ScriptTabView {
       contentEl.createDiv({ cls: "pane-empty", text: "Open a Fountain script to see its report." });
       return;
     }
-    this.charts = [];
+    this.charts.clear();
     const report = this.host.reportOf(script);
     contentEl.createDiv({ cls: "fountain-stage-report-title", text: script.file.basename });
     if (report.scenes.length === 0 && report.totals.speeches === 0) {
@@ -170,31 +169,16 @@ export class ReportView extends ScriptTabView {
 
   /** A chart, drawn at the tab's width and again whenever that changes. */
   private chart(parent: HTMLElement, build: (width: number, type: ChartType) => Chart): void {
-    const holder = chartHolder(parent);
-    let drawnAt = 0;
-    // Obsidian calls onResize often, not only when the width changes; redrawing then would drop the hover.
-    const draw = () => {
-      const width = holderWidth(holder);
-      if (width === drawnAt) return;
-      drawnAt = width;
-      drawChart(holder, build(width, screenType(holder)), (line) => this.goTo(line));
-    };
-    this.charts.push(draw);
-    draw();
+    this.charts.add(parent, build);
   }
 
   async onClose(): Promise<void> {
-    if (this.resizeFrame !== null) window.cancelAnimationFrame(this.resizeFrame);
-    this.resizeFrame = null;
+    this.charts.close();
     await super.onClose();
   }
 
   onResize(): void {
-    if (this.resizeFrame !== null) return;
-    this.resizeFrame = window.requestAnimationFrame(() => {
-      this.resizeFrame = null;
-      for (const draw of this.charts) draw();
-    });
+    this.charts.resized();
   }
 
   /** How the time is spent, scene by scene, and who's on stage when. */

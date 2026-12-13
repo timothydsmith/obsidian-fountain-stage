@@ -680,6 +680,35 @@
   text-decoration: underline;
 }
 
+/* Character journey */
+.fountain-stage-journey-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  margin-bottom: var(--size-4-3);
+}
+
+.fountain-stage-journey-scene {
+  margin: var(--size-4-4) 0 var(--size-4-1);
+  font-weight: var(--font-semibold);
+}
+
+.fountain-stage-journey-speech {
+  padding: var(--size-2-2) var(--size-4-2);
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+
+.fountain-stage-journey-speech:hover,
+.fountain-stage-journey-speech:focus-visible {
+  background-color: var(--background-modifier-hover);
+}
+
+.fountain-stage-journey-parenthetical {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 /* Who's in each scene: names stay put while the scenes scroll. */
 .fountain-stage-report-chart {
   width: auto;

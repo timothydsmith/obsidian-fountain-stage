@@ -1,6 +1,6 @@
 /**
- * A tab about the script you're in: the report, changes, checks and beat
- * map. It follows you from script to script, and catches up soon after the
+ * A tab about the script you're in: the report, character journey,
+ * changes, checks and beat map. It follows you from script to script, and catches up soon after the
  * script changes.
  *
  * Going to another file clears it; a sidebar, or the tab itself, leaves it
