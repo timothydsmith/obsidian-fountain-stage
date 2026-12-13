@@ -188,7 +188,7 @@ function sourceLines(masked: string): SourceLine[] {
 }
 
 /** True if a non-blank line starts some element other than more of an action paragraph. */
-function startsNewElement(line: string): boolean {
+export function startsNewElement(line: string): boolean {
   if (!line) return false;
   if ("#!~>@".includes(line[0])) return true;
   if (line.startsWith(".") && !line.startsWith("..")) return true;

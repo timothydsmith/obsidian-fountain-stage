@@ -1,4 +1,4 @@
-/** The script report tab: totals, characters, scenes, who's in each scene, doubling and the smallest cast, for the script you're in. */
+/** The script report tab: totals, characters, scenes, the interval, settings, who's in each scene, doubling and the smallest cast, for the script you're in. */
 
 import type { WorkspaceLeaf } from "obsidian";
 import { FountainView, type ScriptChange } from "./editor/FountainView";
@@ -12,7 +12,14 @@ import {
   formatRuntime,
   formatShare,
   formatSilence,
+  halvesRows,
+  intervalSummary,
+  oneHalfOnly,
   sceneLabel,
+  settingsRows,
+  setsSummary,
+  showStretches,
+  stretchRows,
   totalsRows,
 } from "./fountain/reportMarkdown";
 import { formatDuration } from "./fountain/runtime";
@@ -23,6 +30,8 @@ export const VIEW_TYPE_REPORT = "fountain-stage-report";
 export interface ReportHost {
   reportOf(script: FountainView): ScriptReport;
   saveReport(script: FountainView): void;
+  exportReportCsv(script: FountainView): void;
+  exportReportPdf(script: FountainView): void;
   /** The cast size to check the play against, or 0 for none. */
   castSize(): number;
   setCastSize(actors: number): void;
@@ -34,6 +43,13 @@ export class ReportView extends ScriptTabView {
     private readonly host: ReportHost,
   ) {
     super(leaf);
+    // Actions are shown right to left, so this reads note, CSV, PDF.
+    this.addAction("file-down", "Export to PDF", () => {
+      if (this.script) this.host.exportReportPdf(this.script);
+    });
+    this.addAction("file-spreadsheet", "Export to CSV", () => {
+      if (this.script) this.host.exportReportCsv(this.script);
+    });
     this.addAction("file-text", "Save as a note", () => {
       if (this.script) this.host.saveReport(this.script);
     });
@@ -79,6 +95,8 @@ export class ReportView extends ScriptTabView {
     this.renderTotals(contentEl, report);
     this.renderCharacters(contentEl, report);
     this.renderScenes(contentEl, report);
+    this.renderInterval(contentEl, report);
+    this.renderSets(contentEl, report);
     this.renderChart(contentEl, report);
     this.renderDoubling(contentEl, report);
     this.renderCast(contentEl, report);
@@ -154,6 +172,40 @@ export class ReportView extends ScriptTabView {
       }
       row.createEl("td", { text: s.characters.join(", "), cls: "fountain-stage-report-cast" });
     }
+  }
+
+  /** A plain table of text, the first column a label unless `numeric` says otherwise. */
+  private textTable(el: HTMLElement, header: string[], rows: string[][], numeric: boolean[]): void {
+    const body = this.table(el, header, numeric);
+    for (const cells of rows) {
+      const row = body.createEl("tr");
+      cells.forEach((text, i) => row.createEl("td", { text, cls: numeric[i] ? "is-number" : undefined }));
+    }
+  }
+
+  /** Where an interval would split the play evenly, and the halves it makes. */
+  private renderInterval(el: HTMLElement, report: ScriptReport): void {
+    const { interval } = report;
+    if (!interval) return;
+    el.createEl("h4", { text: "Interval" });
+    const sentences = intervalSummary(report);
+    [interval.nearest, interval.act].forEach((b, i) => {
+      if (!b) return;
+      el.createEl("p", { cls: "fountain-stage-report-note", text: sentences[i] });
+      this.textTable(el, ["", "First half", "Second half"], halvesRows(b), [false, true, true]);
+      el.createEl("p", { cls: "fountain-stage-report-note", text: oneHalfOnly(b) });
+    });
+  }
+
+  /** Settings from the scene headings, and each stretch before a set change. */
+  private renderSets(el: HTMLElement, { sets, scenes }: ScriptReport): void {
+    if (scenes.length === 0) return;
+    el.createEl("h4", { text: "Settings" });
+    el.createEl("p", { cls: "fountain-stage-report-note", text: setsSummary(sets, scenes) });
+    if (sets.settings.length > 0) this.textTable(el, ["Setting", "Scenes", "Runtime"], settingsRows(sets, scenes), [false, false, true]);
+    if (!showStretches(sets)) return;
+    el.createEl("p", { cls: "fountain-stage-report-note", text: "Each stretch in one setting, up to a set change:" });
+    this.textTable(el, ["#", "Setting", "Scenes", "Runtime"], stretchRows(sets, scenes), [true, false, false, true]);
   }
 
   private renderChart(el: HTMLElement, { characters, scenes }: ScriptReport): void {

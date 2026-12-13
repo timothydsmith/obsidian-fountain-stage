@@ -12,6 +12,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 
 - **Set up a play** makes the folders Fountain Stage uses and, in a vault with no scripts, a first script. See [Setting up](#setting-up).
 - **New script**, from the command palette or the ribbon, makes an untitled script where Obsidian puts new notes, and opens it.
+- **Import PDF as script** makes a Fountain script of a play's PDF. See [Importing a PDF](#importing-a-pdf).
 - Formatting as you type, following the Fountain spec.
 - Line numbers for every line of the file, shown in the editor when Obsidian's **Show line number** setting is on.
 - Live Preview, source mode and reading view, as for notes. Scripts open in the mode set by Obsidian's **Default view for new tabs** and **Default editing mode** settings. Switch with the button at the top of a script, its **More options** menu, the same hotkeys as notes (Ctrl/Cmd+E for reading view), or **Toggle reading view** and **Toggle source mode** in the command palette.
@@ -32,8 +33,10 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - **Rename character**, from the command palette or a script's **More options** menu, renames a character throughout the script: its cues, its Characters list entry, and its name in stage directions, headings, notes and dialogue. Each is written in the case the old name was, so MARGARET becomes JANE and Margaret's becomes Jane's. A name all in lower case is left alone, so renaming WILL doesn't touch "will". The character is the one at the cursor, or one you choose. Before anything changes you see how many places of each kind will change, and where, and can leave any kind out. It's one step to undo.
 - **Merge characters** folds one character into another, as a rename to the other's name, and first lists the scenes they're both in, which need rewriting by hand. See [Cast](#cast).
 - **Write cast list and scene breakdown** writes the Characters list and Scene Breakdown from the script, keeping what's already written in them. See [Cast](#cast).
+- **Save casting breakdown as note** and **Export casting breakdown to PDF** give each character's description from the Characters list, the size of their part, their scenes and who they could double with. See [Cast](#cast).
 - The status bar shows what the line you're on is: Character, Dialogue, Stage direction, Scene heading and so on, as Fountain Stage reads it. A cue with no dialogue under it yet reads as a stage direction. Beside it is who's on stage at the cursor, going by the entrances and exits. See [Cast](#cast).
 - A script outline in the sidebar, since Obsidian's own outline only reads notes. It shows the script **by act** (acts, then scenes, then action beats) or **by beat** (story beats, then scenes, then action beats), with any synopsis (`= …`) under its heading and how long each runs. Click one to go there, or drag a scene or beat to move it. On a phone, or anywhere, right-click a scene or press and hold it for **Move scene up** and **Move scene down**. The part you're in is highlighted, and the outline updates as you type. It opens in the right sidebar the first time you open a script in the vault (on a phone, it's added to the right sidebar without opening it). If you close it, bring it back with **Show script outline**. See [Story outline](#story-outline) for planning a play in it.
+- **Save synopsis as note** and **Export synopsis to PDF** gather the script's synopses, scene by scene. See [Story outline](#story-outline).
 - Page breaks: a rule across the script where each page of its PDF starts, labelled with the page's number, in Live Preview and reading view. Pages break as they would in the style the script's `Style:` key names (otherwise the **Style for page breaks** setting), with the same fonts. They catch up a moment after you stop typing. A page that starts partway through a long paragraph gets its rule after the paragraph, saying so. The status bar shows the page you're on and the page count.
 - A runtime estimate, in the status bar for the whole script and in the outline for each act and scene. It goes by one of two methods, set in Fountain Stage's settings:
   - **Words spoken** (the default): dialogue at 150 words a minute, stage directions at half that, and the pauses the script asks for. A pause word (beat, moment, pause, silence) counts in any parenthetical, and in a stage direction where it stands on its own, as in "Beat.", "A long silence." or "After a pause, she sits", but not "A moment later". Each pause word has its own time, a short time (after short, brief, slight, tiny, little or quick) and a long time (after long, longer, lengthy, extended, endless or interminable). A number multiplies it, so "two beats" is twice a beat, and plurals count too. Change the times, or add words and phrases of your own (such as "lights fade"), under **Pause words** in Fountain Stage's settings.
@@ -53,11 +56,13 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
   - **Totals:** pages, runtime, silence (the pauses the script asks for, added up), words spoken, speeches, acts, scenes, characters and the smallest cast.
   - **Characters:** each one's speeches, words, share of the dialogue, time speaking, number of scenes, and first and last scene.
   - **Scenes:** each one's act, pages, runtime, silence, speeches, words and characters. Scenes are scene headings, and acts with no scenes in them. Sections never make a scene. Text before the first scene is a scene of its own.
+  - **Interval:** the scene break nearest halfway by runtime, with the two halves compared, and in a play with acts the act break nearest halfway too.
+  - **Settings:** each setting named in the scene headings, with its scenes and runtime, and the set changes. A setting is named after the scene's number (`SCENE TWO - THE GARDEN`) or in an `INT.`/`EXT.` heading; a scene that names none is where the scene before was.
   - **Who's in each scene:** a chart of characters against scenes. A character is in a scene if they speak there or are named in a stage direction or parenthetical.
   - **Doubling:** characters who never share a scene, so one actor could play both.
   - **Smallest cast:** the fewest actors who can play every part, and one way to share the parts out. Type a cast size to see whether it can play the script, and which scenes have too many characters for it.
 
-  The button at the top of the report, or **Save script report as note**, saves it as a Markdown note beside the script (`Script - Report.md`), replacing an earlier one.
+  The buttons at the top of the report save it beside the script, replacing earlier copies: as a Markdown note (`Script - Report.md`, or **Save script report as note**), as CSV files for a spreadsheet, one per table (**Export script report to CSV**), or as a PDF in the script's house style (**Export script report to PDF**).
 - Each script reopens where you left it.
 - Find and replace in a script, with the same hotkeys as notes (Ctrl/Cmd+F to find, Ctrl/Cmd+H to replace) or **Find in script**. A bar at the top of the script finds text, with options to match case, use a regular expression or match whole words. Enter or F3 goes to the next match, Shift+Enter or Shift+F3 to the one before, and Escape closes the bar. In reading view, and so in frozen drafts, it only finds.
 - **Search scripts** finds text in every script in the vault, since Obsidian's own search doesn't look inside .fountain files. It opens in the left sidebar and lists each line that matches, grouped by script, and catches up as scripts change. Click a line to go there, with the match selected (Ctrl/Cmd-click opens it in a new tab). Frozen drafts are left out unless you tick **Include drafts**. Text you've selected on one line of a script becomes the search.
@@ -90,6 +95,12 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 In a vault with no scripts, it also offers a first script: type a title, and an author if you like, and the script opens with a title page. It goes where Obsidian puts new notes.
 
 The first time Fountain Stage loads in a vault with no scripts, a notice offers to set up a play. It only asks once.
+
+## Importing a PDF
+
+**Import PDF as script**, from the command palette or a PDF's file menu (**Import as script**), makes a Fountain script of a play's PDF in your vault, beside the PDF with the same name, and opens it. Nothing is overwritten, and the PDF is left as it was.
+
+It works out the layout from the script itself: names centred over their speeches, at the margin beside them, or run in ("ANNA. Hello."). It reads the title page, a cast list, setting and scene breakdown, act and scene titles, speeches and parentheticals, and leaves out page numbers, running headers and footers, and (MORE) and (CONTINUED). Wrapped lines are joined; verse stays broken. Emphasis isn't brought over. When some of the layout was a guess, the notice says so, so check the script against the PDF. A scanned PDF has no text to import until it's been through text recognition.
 
 ## Drafts
 
@@ -226,6 +237,19 @@ The report's **Smallest cast** finds the fewest actors who can play every part, 
 
 Each goes where the script already has it, as a title-page key or a section such as `***Characters***`. A script with neither gets sections just before the play starts. Run it again whenever the script changes; it only changes what's out of date, and it's one step to undo.
 
+### Casting breakdown
+
+**Save casting breakdown as note**, from the command palette or a script's **More options** menu, writes a casting breakdown to send to a director or casting agent, as a note beside the script (`Script - Casting breakdown.md`), replacing an earlier one. **Export casting breakdown to PDF** saves it as `Script - Casting breakdown.pdf` instead, in the script's house style, as the report's PDF is.
+
+It gives each character in the Characters list's order, then anyone else who speaks or is named in a stage direction, with:
+
+- their description from the Characters list, or a note that they aren't in it;
+- the size of the part: speeches, words, share of the dialogue and time speaking;
+- their scenes, by number, with a table of the scenes' names at the end;
+- who they could double with, and which actor plays them in the smallest cast.
+
+Lines in the Characters list that aren't characters, such as "KARIM and DR ABEL are played by the same actor.", come first, under Notes. Characters can be listed one to a line or all on one (`Characters: ANNA, TOM, MRS PIKE`).
+
 ## Table read
 
 **Start table read** reads the script aloud from the cursor's line, with the device's built-in speech. It works on desktop and on most phones, with whatever voices the device has. A dialog first asks:
@@ -315,6 +339,8 @@ What happens at the turn.
 The `#` heading names the framework (otherwise the note does). Each `##` heading is a beat; `Position:` says where it usually falls, as a share of the runtime, and the rest is its description.
 
 **The beat map.** **Show beat map**, in the command palette or at the top of the outline, opens the script as a timeline, left to right, in a tab below it. Scenes are cards as wide as they run, with their synopsis and runtime and their action beats along the bottom. Story beats are bands above the scenes they hold, and acts are marked where they start. A beat with no scenes yet, or a scene with nothing written in it yet, gets a card of its own. Zoom in and out with the buttons, or tick **Equal widths** to make every scene the same width and use the map as a card board. **Mark beats of** marks where a framework's beats usually fall (the script's `Framework:` to start with); hover over a beat band to see where it starts against the framework. Drag cards and bands to move scenes and beats, and click one to go there. Drag and drop don't work on phones and tablets.
+
+**The synopsis.** **Save synopsis as note** gathers the script's synopses into a note beside it (`Script - Synopsis.md`), replacing an earlier one, to send to a director or theatre, or to plan from. It follows the outline: by act, or by story beat when the outline shows beats and the script has some. Each scene is numbered as in the report, with its synopsis under it, or *No synopsis yet*, and its action beats listed below. Acts and beats give their own synopses too. **Export synopsis to PDF** saves it as `Script - Synopsis.pdf` instead, in the script's house style.
 
 ## Linked notes
 
@@ -477,11 +503,14 @@ Layout:
 | `src/editor/cycling.ts`, `src/fountain/lineTypes.ts` | Tab and Shift+Tab: what they do to a line, and the keys |
 | `src/outlineView.ts`, `src/fountain/outline.ts` | The script outline sidebar, and building the outline |
 | `src/fountain/storyOutline.ts`, `src/fountain/planning.ts`, `src/planningCommands.ts` | The story outline: beats and action beats by act and by beat, the edits that plan them, and the commands and dialogs |
+| `src/fountain/synopsis.ts` | The synopsis note: the script's synopses, scene by scene, by act or by beat |
 | `src/fountain/frameworks.ts` | Story frameworks: the built-in ones, and reading your own from notes |
 | `src/fountain/beatMap.ts`, `src/beatMapView.ts` | The beat map: placing beats against a framework, and the tab |
 | `src/pagination.ts`, `src/pdf/pageBreaks.ts`, `src/editor/pageRules.ts` | Page breaks in the editor: laying the script out in its style and fonts, where pages break, and the rules |
 | `src/fountain/runtime.ts` | The runtime estimate, from words spoken or pages |
 | `src/reportView.ts`, `src/fountain/report.ts`, `src/fountain/reportMarkdown.ts` | The script report: the tab, working out the report, and the Markdown note |
+| `src/fountain/interval.ts`, `src/fountain/sets.ts` | The report's interval finder, and settings and set changes from scene headings |
+| `src/fountain/reportCsv.ts`, `src/pdf/note.ts` | The report as CSV files, and a note laid out on its own in a house style (for the report's PDF) |
 | `src/fountain/rename.ts`, `src/renameCharacterModal.ts` | Renaming a character: finding every place to change, and the dialog |
 | `src/fountain/titlePage.ts`, `src/freezeDraft.ts` | Freezing drafts: reading and rewriting title-page keys, and the freeze dialog |
 | `src/fountain/cuts.ts`, `src/cutsCommands.ts`, `src/editor/cutHistory.ts` | Cuts: the cuts file's format and order, the commands, and keeping the cuts file (and line bank) in step with undo |
@@ -504,6 +533,7 @@ Layout:
 | `src/fountain/stage.ts`, `src/onStage.ts`, `src/fountain/checks/entrances.ts` | Who's on stage: finding entrances and exits, the status bar and command, and the Entrances and exits check |
 | `src/fountain/cast.ts` | The smallest cast and sharing out the parts |
 | `src/fountain/breakdown.ts`, `src/breakdownCommand.ts` | Writing the cast list and scene breakdown, and the command |
+| `src/fountain/castingBreakdown.ts` | The casting breakdown: reading the Characters list, and writing the note |
 | `src/export.ts` | Export to PDF in Obsidian: the export dialog and saving the PDF |
 | `src/pdf/style.ts` | The `PlayStyle` type: every setting a house style controls |
 | `src/pdf/styles/` | The built-in styles |
@@ -517,6 +547,9 @@ Layout:
 | `src/pdf/model.ts` | The laid-out document: pages of positioned text, rules, links and pictures |
 | `src/pdf/fonts.ts`, `render.ts` | Font metrics, and drawing the pages with pdf-lib |
 | `src/files.ts` | File helpers, such as picking a name for a new script |
+| `src/import/pdfText.ts`, `model.ts` | PDF import: reading a PDF's runs of positioned text with Obsidian's PDF.js |
+| `src/import/textLines.ts` | PDF import: runs into printed lines and columns, and page furniture (page numbers, headers, (MORE)) taken out |
+| `src/import/fromPdf.ts`, `importPdf.ts` | PDF import: working out the layout and writing the Fountain, and the command |
 | `src/fountain/links.ts`, `src/editor/links.ts` | Links to notes: finding them, rename edits, and opening and previewing them in the editor |
 | `src/linkedNotes.ts` | Linked notes in the vault: following renames, the frozen draft's copy, and reading them for the PDF |
 | `src/pdf/markdown.ts`, `src/pdf/appendix.ts`, `src/pdf/images.ts` | The appendix of linked notes: reading Markdown, laying it out, and reading pictures' sizes |

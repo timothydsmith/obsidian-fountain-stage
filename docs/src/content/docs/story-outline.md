@@ -1,6 +1,6 @@
 ---
 title: "Story outline"
-description: "Planning a play in its outline: story beats, action beats, frameworks and the beat map."
+description: "Planning a play in its outline: story beats, action beats, frameworks, the beat map and the synopsis."
 ---
 
 Plan a play in its outline, and see its shape on a beat map. The structure lives in the script itself, as sections and scene headings, so the plan can't drift from what's written. Sections never print.
@@ -37,3 +37,5 @@ What happens at the turn.
 The `#` heading names the framework (otherwise the note does). Each `##` heading is a beat; `Position:` says where it usually falls, as a share of the runtime, and the rest is its description.
 
 **The beat map.** **Show beat map**, in the command palette or at the top of the outline, opens the script as a timeline, left to right, in a tab below it. Scenes are cards as wide as they run, with their synopsis and runtime and their action beats along the bottom. Story beats are bands above the scenes they hold, and acts are marked where they start. A beat with no scenes yet, or a scene with nothing written in it yet, gets a card of its own. Zoom in and out with the buttons, or tick **Equal widths** to make every scene the same width and use the map as a card board. **Mark beats of** marks where a framework's beats usually fall (the script's `Framework:` to start with); hover over a beat band to see where it starts against the framework. Drag cards and bands to move scenes and beats, and click one to go there. Drag and drop don't work on phones and tablets.
+
+**The synopsis.** **Save synopsis as note** gathers the script's synopses into a note beside it (`Script - Synopsis.md`), replacing an earlier one, to send to a director or theatre, or to plan from. It follows the outline: by act, or by story beat when the outline shows beats and the script has some. Each scene is numbered as in the report, with its synopsis under it, or *No synopsis yet*, and its action beats listed below. Acts and beats give their own synopses too. **Export synopsis to PDF** saves it as `Script - Synopsis.pdf` instead, in the script's house style.

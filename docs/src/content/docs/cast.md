@@ -1,6 +1,6 @@
 ---
 title: "Cast"
-description: "Renaming and merging characters, who's on stage, the smallest cast, and the cast list and scene breakdown."
+description: "Renaming and merging characters, who's on stage, the smallest cast, the cast list and scene breakdown, and the casting breakdown."
 ---
 
 ## Renaming a character
@@ -36,3 +36,16 @@ The report's **Smallest cast** finds the fewest actors who can play every part, 
 - **Scene Breakdown:** every scene heading, numbered, under its act. An entry that starts with the scene's title keeps what follows it ("3. The Kitchen, the next morning"), and an entry that names no scene keeps your own words for the scene with its number. Notes in the section stay.
 
 Each goes where the script already has it, as a title-page key or a section such as `***Characters***`. A script with neither gets sections just before the play starts. Run it again whenever the script changes; it only changes what's out of date, and it's one step to undo.
+
+## Casting breakdown
+
+**Save casting breakdown as note**, from the command palette or a script's **More options** menu, writes a casting breakdown to send to a director or casting agent, as a note beside the script (`Script - Casting breakdown.md`), replacing an earlier one. **Export casting breakdown to PDF** saves it as `Script - Casting breakdown.pdf` instead, in the script's house style, as the report's PDF is.
+
+It gives each character in the Characters list's order, then anyone else who speaks or is named in a stage direction, with:
+
+- their description from the Characters list, or a note that they aren't in it;
+- the size of the part: speeches, words, share of the dialogue and time speaking;
+- their scenes, by number, with a table of the scenes' names at the end;
+- who they could double with, and which actor plays them in the smallest cast.
+
+Lines in the Characters list that aren't characters, such as "KARIM and DR ABEL are played by the same actor.", come first, under Notes. Characters can be listed one to a line or all on one (`Characters: ANNA, TOM, MRS PIKE`).

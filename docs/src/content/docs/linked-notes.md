@@ -19,10 +19,10 @@ With **Append linked notes** on in the export dialog, each note the script links
 
 - headings, paragraphs (each line a line, as in Obsidian), bold and italic, and web links;
 - lists, nested, numbered and checklists;
-- block quotes and callouts, rules, tables and code blocks;
+- block quotes and callouts, rules, tables and code blocks. A table too wide for the page is set smaller, and if it's still too wide, split into tables that fit, each starting with its first column;
 - PNG and JPEG pictures (`![[plan.png]]`, `![[plan.png|300]]` for 300 pixels wide, or `![alt](plan.png)`), no wider than the page; other pictures print as their name;
 - notes embedded on a line of their own (`![[Other note]]`, or `![[Other note#Heading]]` for one section), written in where they're embedded. Notes embedded in an embedded note aren't followed, and print as their name.
 
-Frontmatter and `%%comments%%` are left out, and links to other notes print as their text. A style's `appendix` settings change the titles and whether each note starts a page.
+A heading never ends a page: it moves on with what follows it. Frontmatter and `%%comments%%` are left out, and links to other notes print as their text. A style's `appendix` settings change the titles and whether each note starts a page.
 
 A frozen draft appends the notes as they were when it was frozen, from the `- Linked notes.md` note beside it, so its PDF can be made again as it was. Each note is under a heading of its own there. A draft frozen before Fountain Stage kept these appends the notes as they are now.

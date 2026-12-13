@@ -1,7 +1,8 @@
 /**
  * Exporting a script to PDF from Obsidian: the export dialog (style,
  * watermark, notes, synopses and linked notes), laying out, and saving the
- * PDF beside the script.
+ * PDF beside the script. Also notes made from a script, such as its report,
+ * as PDFs in its house style.
  */
 
 import { type App, FileView, Modal, normalizePath, Notice, Setting, TFile } from "obsidian";
@@ -9,7 +10,9 @@ import { type ParsedScript, parseFountain } from "./fountain/parser";
 import type { ExportChoices, Library } from "./library";
 import { appendableNotes, buildAppendix, notesToAppend } from "./linkedNotes";
 import type { LayoutOptions } from "./pdf/layout";
-import { buildPdf } from "./pdf/render";
+import { parseMarkdown } from "./pdf/markdown";
+import { layoutNote, titledNote } from "./pdf/note";
+import { buildPdf, drawPdf } from "./pdf/render";
 import type { PlayStyle } from "./pdf/style";
 import { findStyle } from "./pdf/styles";
 
@@ -128,16 +131,9 @@ export async function exportScript(
   remembered: ExportChoices,
   remember: (choices: ExportChoices) => void,
 ): Promise<void> {
-  const { styles, problems } = await library.loadStyles();
-  if (problems.length > 0) {
-    const files = problems.length === 1 ? `${problems[0].path} has problems` : `${problems.length} style files have problems`;
-    new Notice(`${files}, so ${problems.length === 1 ? "it's" : "they're"} left out. See Fountain Stage's settings for details.`);
-  }
-
+  const styles = await loadStyles(library);
   const script = parseFountain(source);
-  const key = (script.titleValues.style ?? []).join(" ").trim();
-  const named = key ? findStyle(styles, key) : undefined;
-  const initial = named ?? findStyle(styles, remembered.style) ?? styles[0];
+  const { style: initial, named, key } = houseStyle(styles, script, remembered.style);
   const note = named
     ? "This script's Style key names this style."
     : key
@@ -156,6 +152,59 @@ export async function exportScript(
       new Notice(`Couldn't read the linked notes: ${error instanceof Error ? error.message : String(error)}`);
     });
   }).open();
+}
+
+/** The styles, with a notice about any style files left out for having problems. */
+async function loadStyles(library: Library): Promise<readonly PlayStyle[]> {
+  const { styles, problems } = await library.loadStyles();
+  if (problems.length > 0) {
+    const files = problems.length === 1 ? `${problems[0].path} has problems` : `${problems.length} style files have problems`;
+    new Notice(`${files}, so ${problems.length === 1 ? "it's" : "they're"} left out. See Fountain Stage's settings for details.`);
+  }
+  return styles;
+}
+
+/** A script's house style: the one its `Style:` key names, or else the one chosen last time, or else the first. */
+function houseStyle(styles: readonly PlayStyle[], script: ParsedScript, remembered: string): { style: PlayStyle; named: boolean; key: string } {
+  const key = (script.titleValues.style ?? []).join(" ").trim();
+  const named = key ? findStyle(styles, key) : undefined;
+  return { style: named ?? findStyle(styles, remembered) ?? styles[0], named: !!named, key };
+}
+
+/**
+ * Saves a note made from a script, such as its report, as a PDF beside it
+ * (`name`.pdf, replacing one there) in the script's house style, and shows it.
+ * The note's first `#` heading is its title.
+ */
+export async function exportNotePdf(app: App, library: Library, file: TFile, source: string, rememberedStyle: string, name: string, markdown: string): Promise<void> {
+  try {
+    const script = parseFountain(source);
+    const { style } = houseStyle(await loadStyles(library), script, rememberedStyle);
+    const { choice, notice } = await library.fontsFor(style);
+    if (notice) new Notice(notice);
+    const values = script.titleValues;
+    const playTitle = (values.title ?? []).join(" ").trim() || file.basename;
+    const note = titledNote(parseMarkdown(markdown), name);
+    const { bytes, layout } = await drawPdf(choice, (fonts) => layoutNote(note, style, fonts, playTitle, (values.author ?? []).join(" ").trim()));
+    const pdf = await savePdf(app, file, name, bytes);
+    new Notice(`Exported ${pdf.name} (${style.name}, ${layout.pages.length} ${layout.pages.length === 1 ? "page" : "pages"})`);
+  } catch (error) {
+    console.error("[fountain-stage] PDF export failed", error);
+    new Notice(`Couldn't export ${name}.pdf: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/** Saves text beside a script as `fileName`, replacing a file there. */
+export async function saveTextBeside(app: App, script: TFile, fileName: string, text: string): Promise<TFile> {
+  const folder = script.parent && !script.parent.isRoot() ? `${script.parent.path}/` : "";
+  const path = normalizePath(`${folder}${fileName}`);
+  const existing = app.vault.getAbstractFileByPath(path);
+  if (existing instanceof TFile) {
+    await app.vault.process(existing, () => text);
+    return existing;
+  }
+  if (existing) throw new Error(`${path} is a folder`);
+  return app.vault.create(path, text);
 }
 
 /** Saves a PDF beside a script, as `name`.pdf, replacing one there, and shows it. */

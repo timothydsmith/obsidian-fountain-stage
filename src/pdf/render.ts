@@ -3,7 +3,7 @@
 import fontkit from "@pdf-lib/fontkit";
 import { degrees, PDFDocument, type PDFFont, type PDFImage, PDFString, rgb } from "pdf-lib";
 import type { ParsedScript } from "../fountain/parser";
-import { type FontSet, standardFontSet } from "./fonts";
+import { type FontSet, standardFontSet, SUBSTITUTES } from "./fonts";
 import { type LayoutOptions, layoutScript } from "./layout";
 import type { LayoutDocument } from "./model";
 import { type Face, type PlayStyle, type Rgb, STANDARD_FAMILIES, type StandardFamily } from "./style";
@@ -32,12 +32,14 @@ function embeddedFontSet(fonts: Record<Face, PDFFont>): FontSet {
       return (w * size) / 1000;
     },
     clean(text) {
-      // Only characters every face can draw are kept.
-      supported ??= FACES.map((f) => new Set(fonts[f].getCharacterSet())).reduce((a, b) => new Set([...a].filter((c) => b.has(c))));
+      // Only characters every face can draw are kept, or a close substitute.
+      const faces = (supported ??= FACES.map((f) => new Set(fonts[f].getCharacterSet())).reduce((a, b) => new Set([...a].filter((c) => b.has(c)))));
+      const drawable = (s: string) => [...s].every((c) => faces.has(c.codePointAt(0)!));
       let out = "";
       for (const ch of text) {
         if (/\s/.test(ch)) out += " ";
-        else out += supported.has(ch.codePointAt(0)!) ? ch : "?";
+        else if (drawable(ch)) out += ch;
+        else out += SUBSTITUTES[ch] !== undefined && drawable(SUBSTITUTES[ch]) ? SUBSTITUTES[ch] : "?";
       }
       return out;
     },

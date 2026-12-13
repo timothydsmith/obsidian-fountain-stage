@@ -1,7 +1,7 @@
 import { Keymap, normalizePath, Notice, Platform, Plugin, TFile } from "obsidian";
 import { FountainView, type ScriptChange, VIEW_TYPE_FOUNTAIN } from "./editor/FountainView";
 import { PositionStore } from "./editor/positions";
-import { exportScript } from "./export";
+import { exportNotePdf, exportScript, saveTextBeside } from "./export";
 import { FOUNTAIN_EXTENSION, untitledScriptPath } from "./files";
 import { freezeDraft } from "./freezeDraft";
 import { chooseAlternate, keepAsAlternate, nextAlternate } from "./alternateCommands";
@@ -16,6 +16,10 @@ import { jumpToScene, jumpToSpeech, mergeWithPreviousScene, moveBeatToLine, move
 import { DEFAULT_SETTINGS, Library, type FountainStageSettings, readSettings } from "./library";
 import { buildOutline } from "./fountain/outline";
 import { buildReport, type ScriptReport } from "./fountain/report";
+import { castingMarkdown, castList } from "./fountain/castingBreakdown";
+import { buildStoryOutline, hasBeats } from "./fountain/storyOutline";
+import { synopsisMarkdown } from "./fountain/synopsis";
+import { reportCsvFiles } from "./fountain/reportCsv";
 import { reportMarkdown } from "./fountain/reportMarkdown";
 import { formatDuration, pagePositions, type Timeline, timeline } from "./fountain/runtime";
 import { OutlineView, VIEW_TYPE_OUTLINE } from "./outlineView";
@@ -45,6 +49,7 @@ import { generateBreakdown } from "./breakdownCommand";
 import type { LinkHost } from "./editor/links";
 import { followRename, resolveTarget } from "./linkedNotes";
 import { offerSetUp, setUpPlay } from "./setupCommand";
+import { chooseAndImportPdf, importPdf } from "./import/importPdf";
 
 /** How long after you stop typing the tint on changed lines catches up. */
 const CHANGE_TINT_DELAY_MS = 500;
@@ -232,6 +237,8 @@ export default class FountainStagePlugin extends Plugin {
         new ReportView(leaf, {
           reportOf: (view) => this.reportOf(view),
           saveReport: (view) => void this.saveReport(view),
+          exportReportCsv: (view) => void this.exportReportCsv(view),
+          exportReportPdf: (view) => void this.exportReportPdf(view),
           castSize: () => this.settings.castSize,
           setCastSize: (actors) => {
             this.settings.castSize = actors;
@@ -288,6 +295,15 @@ export default class FountainStagePlugin extends Plugin {
 
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, file) => {
+        if (file instanceof TFile && file.extension === "pdf") {
+          menu.addItem((item) =>
+            item
+              .setTitle("Import as script")
+              .setIcon("file-input")
+              .onClick(() => void importPdf(this.app, file, (f) => this.cuts.inDraftsFolder(f))),
+          );
+          return;
+        }
         if (!(file instanceof TFile) || file.extension !== FOUNTAIN_EXTENSION) return;
         menu.addItem((item) =>
           item
@@ -319,6 +335,7 @@ export default class FountainStagePlugin extends Plugin {
       app: [
         { id: "new-script", name: "New script", icon: "file-plus", run: () => void this.newScript() },
         { id: "set-up-play", name: "Set up a play", icon: "folder-plus", run: () => setUpPlay(app, this.settings) },
+        { id: "import-pdf", name: "Import PDF as script", icon: "file-input", run: () => chooseAndImportPdf(app, (file) => cuts.inDraftsFolder(file)) },
         { id: "show-outline", name: "Show script outline", icon: "list-tree", menu: "panels", run: () => void this.showOutline() },
         { id: "search-scripts", name: "Search scripts", icon: "search", run: () => void this.showSearch() },
         { id: "stop-sprint", name: "Stop sprint", icon: "square", available: () => this.sprints.running(), run: () => void this.sprints.stop() },
@@ -415,6 +432,12 @@ export default class FountainStagePlugin extends Plugin {
         // Panels.
         { id: "show-report", name: "Show script report", icon: "table", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_REPORT, view) },
         { id: "save-report", name: "Save script report as note", icon: "file-text", run: (view) => void this.saveReport(view) },
+        { id: "export-report-csv", name: "Export script report to CSV", icon: "file-spreadsheet", run: (view) => void this.exportReportCsv(view) },
+        { id: "export-report-pdf", name: "Export script report to PDF", icon: "file-down", run: (view) => void this.exportReportPdf(view) },
+        { id: "save-casting-breakdown", name: "Save casting breakdown as note", icon: "contact", menu: "cast", run: (view) => void this.saveCastingBreakdown(view) },
+        { id: "export-casting-breakdown-pdf", name: "Export casting breakdown to PDF", icon: "file-down", run: (view) => void this.exportCastingBreakdownPdf(view) },
+        { id: "save-synopsis", name: "Save synopsis as note", icon: "scroll-text", run: (view) => void this.saveSynopsis(view) },
+        { id: "export-synopsis-pdf", name: "Export synopsis to PDF", icon: "file-down", run: (view) => void this.exportSynopsisPdf(view) },
         { id: "show-checks", name: "Show checks", icon: "list-checks", menu: "panels", appliesTo: comparable, run: (view) => void this.showScriptTab(VIEW_TYPE_CHECKS, view) },
         { id: "mark-check-findings", name: "Toggle check marks", icon: "underline", isOn: () => this.settings.showCheckMarks, run: () => this.setCheckMarks(!this.settings.showCheckMarks, true) },
         { id: "show-beat-map", name: "Show beat map", icon: "gantt-chart", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_BEAT_MAP, view) },
@@ -812,33 +835,88 @@ export default class FountainStagePlugin extends Plugin {
     });
   }
 
-  /** Saves the report on a script as a Markdown note beside it, replacing an earlier one, and opens it. */
-  private async saveReport(view: FountainView): Promise<void> {
-    const file = view.file;
-    if (!file) return;
+  /** The report on a script as Markdown. */
+  private reportText(view: FountainView, title: string): string {
     const date = longDate(new Date());
     const method = this.settings.runtimeMethod === "words" ? "the words spoken" : "the number of pages";
-    const text = reportMarkdown(this.reportOf(view), { title: file.basename, date, method, castSize: this.settings.castSize || undefined });
-    const folder = file.parent && !file.parent.isRoot() ? `${file.parent.path}/` : "";
-    const path = normalizePath(`${folder}${file.basename} - Report.md`);
+    return reportMarkdown(this.reportOf(view), { title, date, method, castSize: this.settings.castSize || undefined });
+  }
+
+  /** Saves the report on a script as a Markdown note beside it, replacing an earlier one, and opens it. */
+  private async saveReport(view: FountainView): Promise<void> {
+    await this.saveNote(view, "Report", "the report", (title) => this.reportText(view, title));
+  }
+
+  /** The casting breakdown of a script as Markdown. */
+  private castingText(view: FountainView, title: string): string {
+    return castingMarkdown(this.reportOf(view), castList(view.script()), { title, date: longDate(new Date()) });
+  }
+
+  private async saveCastingBreakdown(view: FountainView): Promise<void> {
+    await this.saveNote(view, "Casting breakdown", "the casting breakdown", (title) => this.castingText(view, title));
+  }
+
+  /** Saves the casting breakdown as a PDF beside the script, in its house style. */
+  private async exportCastingBreakdownPdf(view: FountainView): Promise<void> {
+    const file = view.file;
+    if (!file) return;
+    await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Casting breakdown`, this.castingText(view, file.basename));
+  }
+
+  /** The synopses of a script as Markdown, following the outline: by story beat if it's showing beats and the script has some, else by act. */
+  private synopsisText(view: FountainView, title: string): string {
+    const depth = view.actionDepth();
+    const by = this.settings.outlineBy === "beat" && hasBeats(view.script(), depth) ? "beat" : "act";
+    const outline = buildStoryOutline(view.getViewData(), by, view.isAct(), depth);
+    return synopsisMarkdown(outline, this.reportOf(view).scenes, { title, date: longDate(new Date()), by });
+  }
+
+  private async saveSynopsis(view: FountainView): Promise<void> {
+    await this.saveNote(view, "Synopsis", "the synopsis", (title) => this.synopsisText(view, title));
+  }
+
+  /** Saves the synopsis as a PDF beside the script, in its house style. */
+  private async exportSynopsisPdf(view: FountainView): Promise<void> {
+    const file = view.file;
+    if (!file) return;
+    await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Synopsis`, this.synopsisText(view, file.basename));
+  }
+
+  /** Saves a note made from a script beside it, as `Script - kind.md`, replacing an earlier one, and opens it. */
+  private async saveNote(view: FountainView, kind: string, what: string, text: (title: string) => string): Promise<void> {
+    const file = view.file;
+    if (!file) return;
     try {
-      const { vault, workspace } = this.app;
-      const existing = vault.getAbstractFileByPath(path);
-      let note: TFile;
-      if (existing instanceof TFile) {
-        await vault.process(existing, () => text);
-        note = existing;
-      } else if (existing) {
-        throw new Error(`${path} is a folder`);
-      } else {
-        note = await vault.create(path, text);
-      }
-      await workspace.getLeaf("tab").openFile(note);
-      new Notice(`Saved the report as ${note.name}`);
+      const note = await saveTextBeside(this.app, file, `${file.basename} - ${kind}.md`, text(file.basename));
+      await this.app.workspace.getLeaf("tab").openFile(note);
+      new Notice(`Saved ${what} as ${note.name}`);
     } catch (error) {
-      console.error("[fountain-stage] couldn't save the report", error);
-      new Notice(`Couldn't save the report: ${error instanceof Error ? error.message : String(error)}`);
+      console.error(`[fountain-stage] couldn't save ${what}`, error);
+      new Notice(`Couldn't save ${what}: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+
+  /** Saves the report's tables as CSV files beside the script, one per table, replacing earlier ones. */
+  private async exportReportCsv(view: FountainView): Promise<void> {
+    const file = view.file;
+    if (!file) return;
+    try {
+      const saved: string[] = [];
+      for (const { table, text } of reportCsvFiles(this.reportOf(view))) {
+        saved.push((await saveTextBeside(this.app, file, `${file.basename} - ${table}.csv`, text)).name);
+      }
+      new Notice(`Saved ${saved.slice(0, -1).join(", ")} and ${saved[saved.length - 1]}`);
+    } catch (error) {
+      console.error("[fountain-stage] couldn't export the report", error);
+      new Notice(`Couldn't export the report: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  /** Saves the report as a PDF beside the script, in its house style. */
+  private async exportReportPdf(view: FountainView): Promise<void> {
+    const file = view.file;
+    if (!file) return;
+    await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Report`, this.reportText(view, file.basename));
   }
 
   /** Shows the Search scripts panel, opening it in the left sidebar if it isn't open yet, with the cursor in its search box. Text selected on one line of a script becomes the search. */

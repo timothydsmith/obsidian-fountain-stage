@@ -13,6 +13,7 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 |---|---|
 | New script | – |
 | Set up a play | – |
+| Import PDF as script | – |
 
 ## Modes and editing
 
@@ -77,6 +78,8 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Add scene | – |
 | Edit synopsis | – |
 | Create or open linked note | – |
+| Save synopsis as note | – |
+| Export synopsis to PDF | – |
 
 ## Cast
 
@@ -85,6 +88,8 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Rename character | Cast |
 | Merge characters | Cast |
 | Write cast list and scene breakdown | Cast |
+| Save casting breakdown as note | Cast |
+| Export casting breakdown to PDF | – |
 | Show who's on stage | Cast |
 
 ## Panels
@@ -94,6 +99,8 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Show script outline | Panels |
 | Show script report | Panels |
 | Save script report as note | – |
+| Export script report to CSV | – |
+| Export script report to PDF | – |
 | Show checks | Panels |
 | Toggle check marks | – |
 | Show beat map | Panels |

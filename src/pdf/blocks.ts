@@ -44,6 +44,51 @@ export interface Marks {
 export const PAGE_BREAK = Symbol("page break");
 export type StoryItem = Block | typeof PAGE_BREAK;
 
+/**
+ * A block kept on the same page as the start of the next, such as a heading
+ * and its first paragraph. If the two can't start together, both move on.
+ */
+export class KeepWithNext implements Block {
+  spaceBefore: number;
+  spaceAfter: number;
+  marks?: Marks;
+  private firstHeight = 0;
+  private nextHeight = 0;
+
+  constructor(
+    private readonly first: Block,
+    private readonly next: Block,
+  ) {
+    this.spaceBefore = first.spaceBefore;
+    this.spaceAfter = next.spaceAfter;
+    this.marks = first.marks ?? next.marks;
+  }
+
+  /** The space between the two, as the flow would leave it. */
+  private get gap(): number {
+    return Math.max(this.first.spaceAfter, this.next.spaceBefore);
+  }
+
+  wrap(availWidth: number, atTop: boolean): number {
+    this.firstHeight = this.first.wrap(availWidth, atTop);
+    this.nextHeight = this.next.wrap(availWidth, false);
+    return this.firstHeight + this.gap + this.nextHeight;
+  }
+
+  split(availWidth: number, availHeight: number): Block[] {
+    const left = availHeight - this.first.wrap(availWidth, false) - this.gap;
+    if (left <= 0) return [];
+    const [start, ...rest] = this.next.split(availWidth, left);
+    return start ? [new KeepWithNext(this.first, start), ...rest] : [];
+  }
+
+  draw(page: LayoutPage, x: number, y: number): void {
+    // Top down, so the page's text reads in order.
+    this.first.draw(page, x, y + this.nextHeight + this.gap);
+    this.next.draw(page, x, y);
+  }
+}
+
 /** Fixed vertical space. A collapsing spacer takes no space at the top of a page. */
 export class Spacer implements Block {
   spaceBefore = 0;

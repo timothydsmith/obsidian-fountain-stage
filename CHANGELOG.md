@@ -7,6 +7,20 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+Reports: the script report gains Interval and Settings sections and exports to CSV and PDF, and a casting breakdown and synopsis can be saved as notes or PDFs. Also PDF import.
+
+### Added
+- **Save synopsis as note** and **Export synopsis to PDF** gather the script's synopses, scene by scene, by act or by story beat as the outline shows them, with each scene's action beats.
+- **Save casting breakdown as note** and **Export casting breakdown to PDF** write a casting breakdown beside the script: each character's description from the Characters list, the size of their part, their scenes, who they could double with and their actor in the smallest cast, with the list's notes first.
+- The script report can be exported. **Export script report to CSV** saves its tables as spreadsheet files beside the script, one per table (`Script - Scenes.csv`, `Script - Characters.csv`, `Script - Doubling.csv`), and **Export script report to PDF** saves it as `Script - Report.pdf` in the script's house style. Both are also buttons at the top of the report, and replace earlier exports.
+- The script report has two new sections. **Interval** finds the scene break nearest halfway by runtime and compares the two halves, with the act break nearest halfway too in a play with acts. **Settings** lists each setting named in the scene headings, with its scenes and runtime, and counts the set changes.
+- **Import PDF as script** makes a Fountain script of a play's PDF, beside the PDF, and opens it. It works out the layout from the script itself (names centred over speeches, beside them, or run in), and brings over the title page, cast list, setting and scene breakdown, leaving out page numbers, headers and footers. It's in the command palette, and in a PDF's file menu as **Import as script**.
+
+### Changed
+- In linked notes appended to a PDF, a wide table is set smaller rather than having its words broken, and one too wide even so is split into tables that fit. A heading no longer ends a page.
+
 ## [1.0.0] - 2026-11-25
 
 The first stable release. It reviews the whole plugin rather than adding to it: commands are renamed and grouped consistently, the code is tidied, and the documentation moves to a site of its own.
@@ -193,7 +207,8 @@ The first release.
 - Settings for the styles and fonts folders, which also list the styles and font families Fountain Stage found and any problems with them.
 - Fountain Stage's settings appear in Obsidian's settings search, in Obsidian 1.13 and later.
 
-[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.11.0...1.0.0
 [0.11.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.9.1...0.10.0
