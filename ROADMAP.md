@@ -4,7 +4,7 @@ Last updated 13 December 2026.
 
 ## Where things stand
 
-Version 1.0.0 shipped on 25 November 2026, after a review of the whole codebase: commands renamed and grouped, four refactors, a read-through that found only small fixes, and a documentation site. Since then, PDF import is on `dev`, unreleased. Now: reports, for 1.1.0 (see [Reports](#reports-110)). After it, the rest of reporting and project management, between 1.0 and 2.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.1.0 shipped on 13 December 2026, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import. Version 1.0.0 shipped on 25 November 2026, after a review of the whole codebase. Next: the rest of reporting and project management, between 1.0 and 2.0, starting with charts for 1.2.0. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -409,7 +409,7 @@ Checked and fine: no TODOs, stray logging, `any` or lint suppressions; every exp
 - **An area-by-area read-through** for correctness: the editor, the PDF export, drafts and comparison, checks and cast, planning. Bugs found go out as fixes; anything bigger comes back here first. Done 25 November 2026, giving the code without tests the closest reading (the PDF layout is held by its snapshot and parity tests). It found no bugs bigger than a fix: a font file whose tables can't be read now counts as unreadable instead of failing the fonts folder, a failed unlock now says so, the frozen-draft notice names **Unfreeze draft**, and `cuts.ts` uses the shared line helpers.
 - **Documentation** (done 25 November 2026): the README's command names after the renames, this roadmap's "Where things stand" and release table (which missed Find and search, from 0.9.1), and CLAUDE.md.
 
-## Reports (1.1.0)
+## Reports (released in 1.1.0, 13 December 2026)
 
 Decided 13 December 2026. The five features are built on `dev` in this order, each committed when it's done, and released together as 1.1.0.
 

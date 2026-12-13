@@ -7,6 +7,10 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+Reports: the script report gains Interval and Settings sections and exports to CSV and PDF, and a casting breakdown and synopsis can be saved as notes or PDFs. Also PDF import.
+
 ### Added
 - **Save synopsis as note** and **Export synopsis to PDF** gather the script's synopses, scene by scene, by act or by story beat as the outline shows them, with each scene's action beats.
 - **Save casting breakdown as note** and **Export casting breakdown to PDF** write a casting breakdown beside the script: each character's description from the Characters list, the size of their part, their scenes, who they could double with and their actor in the smallest cast, with the list's notes first.
@@ -203,7 +207,8 @@ The first release.
 - Settings for the styles and fonts folders, which also list the styles and font families Fountain Stage found and any problems with them.
 - Fountain Stage's settings appear in Obsidian's settings search, in Obsidian 1.13 and later.
 
-[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.11.0...1.0.0
 [0.11.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.9.1...0.10.0
