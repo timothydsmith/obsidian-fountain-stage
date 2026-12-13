@@ -78,6 +78,8 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Add scene | – |
 | Edit synopsis | – |
 | Create or open linked note | – |
+| Save synopsis as note | – |
+| Export synopsis to PDF | – |
 
 ## Cast
 

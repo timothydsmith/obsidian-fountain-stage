@@ -17,6 +17,8 @@ import { DEFAULT_SETTINGS, Library, type FountainStageSettings, readSettings } f
 import { buildOutline } from "./fountain/outline";
 import { buildReport, type ScriptReport } from "./fountain/report";
 import { castingMarkdown, castList } from "./fountain/castingBreakdown";
+import { buildStoryOutline, hasBeats } from "./fountain/storyOutline";
+import { synopsisMarkdown } from "./fountain/synopsis";
 import { reportCsvFiles } from "./fountain/reportCsv";
 import { reportMarkdown } from "./fountain/reportMarkdown";
 import { formatDuration, pagePositions, type Timeline, timeline } from "./fountain/runtime";
@@ -434,6 +436,8 @@ export default class FountainStagePlugin extends Plugin {
         { id: "export-report-pdf", name: "Export script report to PDF", icon: "file-down", run: (view) => void this.exportReportPdf(view) },
         { id: "save-casting-breakdown", name: "Save casting breakdown as note", icon: "contact", menu: "cast", run: (view) => void this.saveCastingBreakdown(view) },
         { id: "export-casting-breakdown-pdf", name: "Export casting breakdown to PDF", icon: "file-down", run: (view) => void this.exportCastingBreakdownPdf(view) },
+        { id: "save-synopsis", name: "Save synopsis as note", icon: "scroll-text", run: (view) => void this.saveSynopsis(view) },
+        { id: "export-synopsis-pdf", name: "Export synopsis to PDF", icon: "file-down", run: (view) => void this.exportSynopsisPdf(view) },
         { id: "show-checks", name: "Show checks", icon: "list-checks", menu: "panels", appliesTo: comparable, run: (view) => void this.showScriptTab(VIEW_TYPE_CHECKS, view) },
         { id: "mark-check-findings", name: "Toggle check marks", icon: "underline", isOn: () => this.settings.showCheckMarks, run: () => this.setCheckMarks(!this.settings.showCheckMarks, true) },
         { id: "show-beat-map", name: "Show beat map", icon: "gantt-chart", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_BEAT_MAP, view) },
@@ -857,6 +861,25 @@ export default class FountainStagePlugin extends Plugin {
     const file = view.file;
     if (!file) return;
     await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Casting breakdown`, this.castingText(view, file.basename));
+  }
+
+  /** The synopses of a script as Markdown, following the outline: by story beat if it's showing beats and the script has some, else by act. */
+  private synopsisText(view: FountainView, title: string): string {
+    const depth = view.actionDepth();
+    const by = this.settings.outlineBy === "beat" && hasBeats(view.script(), depth) ? "beat" : "act";
+    const outline = buildStoryOutline(view.getViewData(), by, view.isAct(), depth);
+    return synopsisMarkdown(outline, this.reportOf(view).scenes, { title, date: longDate(new Date()), by });
+  }
+
+  private async saveSynopsis(view: FountainView): Promise<void> {
+    await this.saveNote(view, "Synopsis", "the synopsis", (title) => this.synopsisText(view, title));
+  }
+
+  /** Saves the synopsis as a PDF beside the script, in its house style. */
+  private async exportSynopsisPdf(view: FountainView): Promise<void> {
+    const file = view.file;
+    if (!file) return;
+    await exportNotePdf(this.app, this.library, file, view.getViewData(), this.settings.export.style, `${file.basename} - Synopsis`, this.synopsisText(view, file.basename));
   }
 
   /** Saves a note made from a script beside it, as `Script - kind.md`, replacing an earlier one, and opens it. */
