@@ -920,6 +920,12 @@
 .fountain-stage-chart {
   --fountain-stage-series-1: #257de0;
   --fountain-stage-series-2: #f47230;
+  /* A ramp of the first series colour, least to most; the dark theme's runs from near its background to brightest. */
+  --fountain-stage-shade-1: #84b9f3;
+  --fountain-stage-shade-2: #519ced;
+  --fountain-stage-shade-3: #257de0;
+  --fountain-stage-shade-4: #1b64be;
+  --fountain-stage-shade-5: #0f4a96;
   position: relative;
   margin: var(--size-4-3) 0 var(--size-4-4);
   font-family: var(--font-interface);
@@ -928,6 +934,11 @@
 .theme-dark .fountain-stage-chart {
   --fountain-stage-series-1: #338ced;
   --fountain-stage-series-2: #e76624;
+  --fountain-stage-shade-1: #1757ac;
+  --fountain-stage-shade-2: #2370cd;
+  --fountain-stage-shade-3: #338ced;
+  --fountain-stage-shade-4: #6aabf1;
+  --fountain-stage-shade-5: #9dc8f7;
 }
 
 .fountain-stage-chart svg {
@@ -951,6 +962,30 @@
 
 .fountain-stage-chart-mark.is-neutral {
   fill: var(--text-muted);
+}
+
+.fountain-stage-chart-mark.is-shade1 {
+  fill: var(--fountain-stage-shade-1);
+}
+
+.fountain-stage-chart-mark.is-shade2 {
+  fill: var(--fountain-stage-shade-2);
+}
+
+.fountain-stage-chart-mark.is-shade3 {
+  fill: var(--fountain-stage-shade-3);
+}
+
+.fountain-stage-chart-mark.is-shade4 {
+  fill: var(--fountain-stage-shade-4);
+}
+
+.fountain-stage-chart-mark.is-shade5 {
+  fill: var(--fountain-stage-shade-5);
+}
+
+.fountain-stage-chart-mark.is-empty {
+  fill: var(--background-modifier-border);
 }
 
 .fountain-stage-chart-mark.is-hovered {

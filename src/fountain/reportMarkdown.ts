@@ -3,6 +3,7 @@
 import { type CastPlan, castFits } from "./cast";
 import type { IntervalBreak } from "./interval";
 import type { Pacing } from "./pacing";
+import type { Relationships } from "./relationships";
 import type { CharacterReport, SceneReport, ScriptReport } from "./report";
 import type { SetsReport } from "./sets";
 import { formatDuration } from "./runtime";
@@ -185,6 +186,31 @@ export function presenceRows(pacing: Pacing): string[][] {
   return pacing.presence.map((p) => [p.name, formatDuration(p.seconds), formatShare(pacing.total > 0 ? p.seconds / pacing.total : 0)]);
 }
 
+const scenesCount = (n: number) => (n === 1 ? "1 scene" : `${formatCount(n)} scenes`);
+
+/** How many pairs of characters share a scene, and which share the most. */
+export function relationshipsSummary(relationships: Relationships): string {
+  const n = relationships.names.length;
+  const all = (n * (n - 1)) / 2;
+  const { pairs } = relationships;
+  const top = pairs[0];
+  if (!top) return "No two characters share a scene.";
+  if (all === 1) return `The two characters share ${scenesCount(top.scenes.length)}.`;
+  if (pairs.length === 1) return `Of the ${formatCount(all)} pairs of characters, only ${top.a} and ${top.b} share a scene.`;
+  const first = pairs.length === all ? `All ${formatCount(all)} pairs of characters share a scene.` : `Of the ${formatCount(all)} pairs of characters, ${formatCount(pairs.length)} share a scene.`;
+  const most = top.scenes.length;
+  const tied = pairs.filter((p) => p.scenes.length === most).length;
+  return tied === 1 ? `${first} ${top.a} and ${top.b} share the most: ${scenesCount(most)}.` : `${first} ${formatCount(tied)} pairs share the most, ${scenesCount(most)} each.`;
+}
+
+/** Each pair who share a scene, as characters, scenes together and replies both ways. */
+export function relationshipRows(relationships: Relationships): string[][] {
+  return relationships.pairs.map((p) => [`${p.a} and ${p.b}`, String(p.scenes.length), String(p.aThenB + p.bThenA)]);
+}
+
+/** What the replies column counts. */
+export const REPLIES_NOTE = "Replies count each time one of the pair speaks straight after the other, in the same scene.";
+
 /** The fenced block that stands for a chart in a report laid out as a PDF. */
 export const chartFence = (name: string) => ["```fountain-stage-chart", name, "```"].join("\n");
 
@@ -301,6 +327,15 @@ export function reportMarkdown(report: ScriptReport, options: ReportNoteOptions)
       ),
       "",
     );
+  }
+
+  if (report.relationships) {
+    const { relationships } = report;
+    out.push("## Relationships", "", relationshipsSummary(relationships), "");
+    if (options.charts) out.push(chartFence("relationships"), "");
+    if (relationships.pairs.length > 0) {
+      out.push(table(["Characters", "Scenes together", "Replies"], relationshipRows(relationships), ["left", "right", "right"]), "", REPLIES_NOTE, "");
+    }
   }
 
   const doubles = cast.filter((c) => c.couldDouble.length > 0);

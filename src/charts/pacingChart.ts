@@ -9,15 +9,7 @@
 import type { Pacing } from "../fountain/pacing";
 import type { SceneReport } from "../fountain/report";
 import { formatDuration } from "../fountain/runtime";
-import { type Chart, ChartBuilder, type ChartType, legend, tickLabel, timeTicks } from "./chart";
-
-/** Text cut to fit `room`, with an ellipsis. */
-function fit(text: string, room: number, type: ChartType): string {
-  if (type.measure(text) <= room) return text;
-  let cut = text;
-  while (cut.length > 1 && type.measure(`${cut}…`) > room) cut = cut.slice(0, -1);
-  return `${cut.trimEnd()}…`;
-}
+import { type Chart, ChartBuilder, type ChartType, fit, legend, tickLabel, timeTicks } from "./chart";
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 

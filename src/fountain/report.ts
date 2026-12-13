@@ -16,6 +16,7 @@ import type { OutlineItem } from "./outline";
 import { buildPacing, type Pacing } from "./pacing";
 import type { ParsedScript } from "./parser";
 import { DEFAULT_PAUSE_WORDS, type PauseWord, pauseSeconds } from "./pauses";
+import { buildRelationships, type Relationships, ReplyCounter } from "./relationships";
 import { countWords, isPreface, type PagePositions, type Timeline } from "./runtime";
 import { buildSets, type SetsReport } from "./sets";
 import type { StagePlot } from "./stage";
@@ -86,6 +87,8 @@ export interface ScriptReport {
   sets: SetsReport;
   /** How the time is spent, scene by scene, and who's on stage when: once there's a runtime and the entrances and exits. */
   pacing?: Pacing;
+  /** Who shares scenes with whom, once two characters are in a scene. */
+  relationships?: Relationships;
 }
 
 export interface ReportOptions {
@@ -222,6 +225,7 @@ export function buildReport(script: ParsedScript, outline: OutlineItem[], option
     if (!cast.includes(name)) cast.push(name);
   };
 
+  const replies = new ReplyCounter();
   let speaker: string | undefined;
   for (const el of body) {
     const sceneIndex = scenes.length > 0 ? sceneAt(el.line) : -1;
@@ -230,6 +234,7 @@ export function buildReport(script: ParsedScript, outline: OutlineItem[], option
       speaker = cueName(el.text).toUpperCase();
       appear(speaker, sceneIndex, el.line);
       character(speaker).speeches++;
+      replies.speech(speaker, sceneIndex);
       if (scene) scene.speeches++;
       continue;
     }
@@ -295,5 +300,6 @@ export function buildReport(script: ParsedScript, outline: OutlineItem[], option
             order: list.map((c) => c.name),
           })
         : undefined,
+    relationships: buildRelationships(list, replies),
   };
 }

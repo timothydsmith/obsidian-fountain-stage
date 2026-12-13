@@ -7,8 +7,15 @@
  * the theme's on screen, print colours in the PDF.
  */
 
-/** What a mark is drawn in. `series1` and `series2` are the first two categorical colours. */
-export type Ink = "series1" | "series2" | "neutral" | "grid" | "axis";
+/**
+ * What a mark is drawn in. `series1` and `series2` are the first two
+ * categorical colours; `shade1` to `shade5` a sequential ramp, from least to
+ * most; `empty` a cell with nothing in it.
+ */
+export type Ink = "series1" | "series2" | "shade1" | "shade2" | "shade3" | "shade4" | "shade5" | "empty" | "neutral" | "grid" | "axis";
+
+/** The ramp's inks, least to most. */
+export const SHADES: readonly Ink[] = ["shade1", "shade2", "shade3", "shade4", "shade5"];
 export type TextInk = "text" | "muted";
 
 export interface ChartRect {
@@ -105,18 +112,40 @@ export class ChartBuilder {
   }
 }
 
-/** A legend: a swatch and label for each series, in a row, starting at (x, y) as the top. Returns its height. */
-export function legend(b: ChartBuilder, type: ChartType, x: number, y: number, items: { ink: Ink; label: string }[]): number {
+/**
+ * A legend: a swatch and label for each item, in a row starting at (x, y) as
+ * the top, after a title if there is one, going onto another row where the
+ * chart is too narrow. Returns its height.
+ */
+export function legend(b: ChartBuilder, type: ChartType, x: number, y: number, items: { ink: Ink; label: string }[], title?: string): number {
   const swatch = type.size * 0.75;
   const height = type.size * 1.4;
+  const width = b.chart.width;
+  let row = y;
   let at = x;
-  for (const item of items) {
-    b.rect(at, y + (height - swatch) / 2, swatch, swatch, item.ink);
-    at += swatch + type.size * 0.4;
-    b.text(at, y + height / 2 + type.size * 0.35, item.label, "text");
-    at += type.measure(item.label) + type.size * 1.2;
+  if (title) {
+    b.text(at, row + height / 2 + type.size * 0.35, title, "text");
+    at += type.measure(title) + type.size * 0.8;
   }
-  return height;
+  for (const item of items) {
+    const room = swatch + type.size * 0.4 + type.measure(item.label);
+    if (at > x && at + room > width) {
+      row += height;
+      at = x;
+    }
+    b.rect(at, row + (height - swatch) / 2, swatch, swatch, item.ink);
+    b.text(at + swatch + type.size * 0.4, row + height / 2 + type.size * 0.35, item.label, "text");
+    at += room + type.size * 1.2;
+  }
+  return row - y + height;
+}
+
+/** Text cut to fit `room`, with an ellipsis. */
+export function fit(text: string, room: number, type: ChartType): string {
+  if (type.measure(text) <= room) return text;
+  let cut = text;
+  while (cut.length > 1 && type.measure(`${cut}…`) > room) cut = cut.slice(0, -1);
+  return `${cut.trimEnd()}…`;
 }
 
 /** Ticks for a time axis of `total` seconds across `width`, every so many minutes, no closer than `minGap`. */

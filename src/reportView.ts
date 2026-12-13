@@ -1,4 +1,4 @@
-/** The script report tab: totals, characters, scenes, the interval, settings, who's in each scene, doubling and the smallest cast, for the script you're in. */
+/** The script report tab: totals, characters, scenes, the interval, settings, pacing, who's in each scene, relationships, doubling and the smallest cast, for the script you're in. */
 
 import type { WorkspaceLeaf } from "obsidian";
 import { FountainView, type ScriptChange } from "./editor/FountainView";
@@ -18,6 +18,9 @@ import {
   pacingRows,
   pacingSummary,
   presenceRows,
+  REPLIES_NOTE,
+  relationshipRows,
+  relationshipsSummary,
   sceneLabel,
   settingsRows,
   setsSummary,
@@ -29,6 +32,7 @@ import { formatDuration } from "./fountain/runtime";
 import { ScriptTabView } from "./scriptTabView";
 import type { Chart, ChartType } from "./charts/chart";
 import { pacingChart } from "./charts/pacingChart";
+import { relationshipChart } from "./charts/relationshipChart";
 import { chartHolder, drawChart, holderWidth, screenType } from "./charts/svg";
 
 export const VIEW_TYPE_REPORT = "fountain-stage-report";
@@ -110,6 +114,7 @@ export class ReportView extends ScriptTabView {
     this.renderSets(contentEl, report);
     this.renderPacing(contentEl, report);
     this.renderChart(contentEl, report);
+    this.renderRelationships(contentEl, report);
     this.renderDoubling(contentEl, report);
     this.renderCast(contentEl, report);
     contentEl.scrollTop = scrollTop;
@@ -176,6 +181,20 @@ export class ReportView extends ScriptTabView {
     this.chart(el, (width, type) => pacingChart(pacing, scenes, width, type));
     this.textTable(el, ["#", "Scene", "Runtime", "Dialogue", "Stage directions"], pacingRows(pacing, scenes), [true, false, true, true, true]);
     if (pacing.presence.length > 0) this.textTable(el, ["Character", "On stage", "Of the runtime"], presenceRows(pacing), [false, true, true]);
+  }
+
+  /** Who shares scenes with whom, as a matrix and a table of the pairs. */
+  private renderRelationships(el: HTMLElement, { relationships, scenes }: ScriptReport): void {
+    if (!relationships) return;
+    el.createEl("h4", { text: "Relationships" });
+    el.createEl("p", {
+      cls: "fountain-stage-report-note",
+      text: `${relationshipsSummary(relationships)} Each cell is a pair, darker the more scenes they share; hover for who speaks straight after whom.`,
+    });
+    this.chart(el, (width, type) => relationshipChart(relationships, scenes, width, type));
+    if (relationships.pairs.length === 0) return;
+    this.textTable(el, ["Characters", "Scenes together", "Replies"], relationshipRows(relationships), [false, true, true]);
+    el.createEl("p", { cls: "fountain-stage-report-note", text: REPLIES_NOTE });
   }
 
   private table(parent: HTMLElement, header: string[], numeric: boolean[]): HTMLTableSectionElement {

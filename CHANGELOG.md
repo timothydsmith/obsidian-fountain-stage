@@ -9,6 +9,7 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ### Added
 - The script report has a **Pacing** section: a chart of each scene's runtime, split into dialogue and stage directions, and of when each character is on stage, from the entrances and exits, with tables of the same figures. Hover over the chart to see what's where, and click to go there. The report's PDF draws the chart too, and its CSV files gain each scene's split and each character's time on stage.
+- The script report has a **Relationships** section: a grid of every pair of characters, each cell shaded by the scenes the two share and empty where they never meet, with how often each speaks straight after the other when you hover. A table lists every pair who share a scene, the report's PDF draws the grid, and its CSV export adds `Script - Pairs.csv`.
 
 ## [1.1.0] - 2026-12-13
 

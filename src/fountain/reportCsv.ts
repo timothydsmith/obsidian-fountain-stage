@@ -1,6 +1,6 @@
 /**
- * The script report as CSV, one file per table: scenes, characters and
- * doubling, for a spreadsheet. Numbers are written plainly (no thousands
+ * The script report as CSV, one file per table: scenes, characters,
+ * doubling and the pairs who share scenes, for a spreadsheet. Numbers are written plainly (no thousands
  * separators) and runtimes as h:mm:ss, which spreadsheets read as durations.
  */
 
@@ -8,7 +8,7 @@ import type { ScriptReport } from "./report";
 
 /** A CSV file to save: the end of its name ("Scenes") and its text. */
 export interface CsvFile {
-  table: "Scenes" | "Characters" | "Doubling";
+  table: "Scenes" | "Characters" | "Doubling" | "Pairs";
   text: string;
 }
 
@@ -79,7 +79,7 @@ export function reportCsvFiles(report: ScriptReport): CsvFile[] {
     .filter((c) => c.scenes.length > 0)
     .map((c) => [c.name, actorOf.get(c.name), list(c.couldDouble)]);
 
-  return [
+  const files: CsvFile[] = [
     {
       table: "Scenes",
       text: csv([["#", "Scene", "Act", "Setting", "Pages", "Runtime", "Silence", "Speeches", "Words", "Characters", "Dialogue (%)", "Stage directions (%)"], ...sceneRows]),
@@ -93,4 +93,15 @@ export function reportCsvFiles(report: ScriptReport): CsvFile[] {
       text: csv([["Character", "Actor in the smallest cast", "Could double with"], ...doublingRows]),
     },
   ];
+  const pairs = report.relationships?.pairs ?? [];
+  if (pairs.length > 0) {
+    files.push({
+      table: "Pairs",
+      text: csv([
+        ["First", "Second", "Scenes together", "Scenes", "Second speaks after first", "First speaks after second"],
+        ...pairs.map((p) => [p.a, p.b, p.scenes.length, p.scenes.map((i) => scenes[i].number).join(", "), p.aThenB, p.bThenA]),
+      ]),
+    });
+  }
+  return files;
 }
