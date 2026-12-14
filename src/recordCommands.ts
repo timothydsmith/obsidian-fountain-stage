@@ -1,0 +1,51 @@
+/** The commands that add records of the play, each with its dialog. */
+
+import { type App, Notice } from "obsidian";
+import { type DraftChoice, SUBMISSION_STATUSES, submissionRecord } from "./fountain/records";
+import { RecordModal, type RecordValues, todayIso } from "./recordModal";
+import type { Records } from "./records";
+
+/** A text value from the dialog, or null. */
+const textOf = (values: RecordValues, key: string): string | null => {
+  const value = values[key];
+  return typeof value === "string" ? value : null;
+};
+
+/** Makes a record's note and opens it, or says why it couldn't. */
+async function addRecord(records: Records, kind: Parameters<Records["add"]>[0], record: { name: string; text: string }): Promise<void> {
+  try {
+    await records.add(kind, record.name, record.text);
+  } catch (error) {
+    console.error("[fountain-stage] couldn't add the record", error);
+    new Notice("Couldn't add the record. The console has the details.");
+  }
+}
+
+/** Asks for a submission's details, and makes its record. `drafts` are newest first; the newest is picked to start with. */
+export function addSubmission(app: App, records: Records, drafts: DraftChoice[]): void {
+  new RecordModal(
+    app,
+    "Add submission",
+    "A record of the play sent, or to send, to a theatre, company or competition. It's a note in the records folder, for anything else about it.",
+    [
+      { type: "text", key: "to", name: "To", desc: "The theatre, company or competition.", placeholder: "Bruntwood Prize", required: true },
+      { type: "choice", key: "status", name: "Status", options: SUBMISSION_STATUSES },
+      { type: "date", key: "deadline", name: "Deadline", desc: "Leave it blank if there's none." },
+      { type: "date", key: "sent", name: "Sent", desc: "Leave it blank until it's sent." },
+      { type: "draft", key: "draft", name: "Draft", desc: "The frozen draft sent, or to send.", drafts, value: drafts[0]?.path ?? "" },
+    ],
+    (values) => {
+      const record = submissionRecord(
+        {
+          to: textOf(values, "to") ?? "",
+          status: textOf(values, "status") ?? SUBMISSION_STATUSES[0],
+          deadline: textOf(values, "deadline"),
+          sent: textOf(values, "sent"),
+          draft: drafts.find((d) => d.path === textOf(values, "draft")),
+        },
+        todayIso(),
+      );
+      void addRecord(records, "submission", record);
+    },
+  ).open();
+}

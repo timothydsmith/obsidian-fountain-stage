@@ -129,6 +129,7 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Command | More options menu |
 |---|---|
 | Open records | – |
+| Add submission | – |
 
 ## Export
 

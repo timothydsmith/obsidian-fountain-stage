@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkTo, recordFileName, recordFolder, recordNote, recordsBase, recordsFolder } from "../src/fountain/records";
+import { linkTo, recordFileName, recordFolder, recordNote, recordsBase, recordsFolder, submissionRecord } from "../src/fountain/records";
 
 describe("records folder", () => {
   it("is the setting as a vault path, or Records when blank", () => {
@@ -54,6 +54,37 @@ describe("recordFileName", () => {
   it("joins parts, leaving out blanks and characters file names can't have", () => {
     expect(recordFileName(["Bruntwood: Prize", "", "2027"])).toBe("Bruntwood Prize - 2027");
     expect(recordFileName(["", " "])).toBe("Untitled");
+  });
+});
+
+describe("submissionRecord", () => {
+  const draft = { label: "Draft 2, 1 December 2026", path: "Drafts/Still - Draft 02 - 2026-12-01.fountain", pdf: "Drafts/Still - Draft 02 - 2026-12-01.pdf" };
+
+  it("writes the properties the base shows, linking the draft and its PDF", () => {
+    const { name, text } = submissionRecord({ to: "Bruntwood: Prize", status: "Planned", deadline: "2027-01-20", sent: null, draft }, "2026-12-14");
+    expect(name).toBe("Bruntwood Prize - 2027");
+    expect(text).toBe(
+      [
+        "---",
+        'to: "Bruntwood: Prize"',
+        'status: "Planned"',
+        "deadline: 2027-01-20",
+        "sent:",
+        'draft: "[[Drafts/Still - Draft 02 - 2026-12-01.fountain|Draft 2, 1 December 2026]]"',
+        'pdf: "[[Drafts/Still - Draft 02 - 2026-12-01.pdf|Draft 2, 1 December 2026 (PDF)]]"',
+        "---",
+        "",
+        "## Notes",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("takes the year from the sending, or today, without a deadline", () => {
+    expect(submissionRecord({ to: "Old Vic", status: "Sent", deadline: null, sent: "2025-06-01" }, "2026-12-14").name).toBe("Old Vic - 2025");
+    const bare = submissionRecord({ to: "Old Vic", status: "Planned", deadline: null, sent: null, draft: { label: "Draft 1", path: "d.fountain" } }, "2026-12-14");
+    expect(bare.name).toBe("Old Vic - 2026");
+    expect(bare.text).toContain("\npdf:\n");
   });
 });
 

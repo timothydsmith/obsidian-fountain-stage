@@ -39,6 +39,8 @@ import { ReportView, VIEW_TYPE_REPORT } from "./reportView";
 import { JourneyView, VIEW_TYPE_JOURNEY } from "./journeyView";
 import { VIEW_TYPE_WRITING, WritingView } from "./writingView";
 import { Records } from "./records";
+import { addSubmission } from "./recordCommands";
+import type { DraftChoice } from "./fountain/records";
 import { ScriptNotesView, VIEW_TYPE_SCRIPT_NOTES } from "./scriptNotesView";
 import { speakerAt } from "./fountain/journey";
 import { Passes } from "./passes";
@@ -392,6 +394,7 @@ export default class FountainStagePlugin extends Plugin {
         { id: "import-pdf", name: "Import PDF as script", icon: "file-input", run: () => chooseAndImportPdf(app, (file) => cuts.inDraftsFolder(file)) },
         { id: "show-outline", name: "Show script outline", icon: "list-tree", menu: "panels", run: () => void this.showOutline() },
         { id: "open-records", name: "Open records", icon: "archive", run: () => void this.records.open() },
+        { id: "add-submission", name: "Add submission", icon: "send", run: () => addSubmission(app, this.records, this.recordDrafts()) },
         { id: "search-scripts", name: "Search scripts", icon: "search", run: () => void this.showSearch() },
         { id: "stop-sprint", name: "Stop sprint", icon: "square", available: () => this.sprints.running(), run: () => void this.sprints.stop() },
         { id: "read-through-next-scene", name: "Go on to next scene in read-through", icon: "skip-forward", available: () => this.readThroughs.running(), run: () => this.readThroughs.next() },
@@ -815,6 +818,12 @@ export default class FountainStagePlugin extends Plugin {
     const own = this.changes.ownDraft(view);
     drafts.push(own ? draftPoint(report, String(own.draft), draftTitle(own), draftDate(own)) : draftPoint(report, "Now", "Working draft", longDate(new Date())));
     return { drafts };
+  }
+
+  /** The frozen drafts a record can name: the play in front's, or every one when no script is. */
+  private recordDrafts(): DraftChoice[] {
+    const view = this.app.workspace.getActiveViewOfType(FountainView);
+    return this.records.frozenDrafts(view ? this.changes.draftsOf(view) : undefined);
   }
 
   /** A frozen draft's measures, laid out in its house style for its pages, kept while the draft and the runtime settings are unchanged. */

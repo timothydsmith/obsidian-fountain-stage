@@ -5,7 +5,8 @@
 
 import { type App, Notice, TFile, TFolder, type WorkspaceLeaf } from "obsidian";
 import { FOUNTAIN_EXTENSION } from "./files";
-import { BASE_NAME, type RecordKind, recordFolder, recordsBase, recordsFolder } from "./fountain/records";
+import { draftLabel, type FrozenDraft } from "./changes";
+import { BASE_NAME, type DraftChoice, type RecordKind, recordFolder, recordsBase, recordsFolder } from "./fountain/records";
 import { compareFrozenDrafts, parseFrozenDraftName } from "./fountain/titlePage";
 import { basesEnabled } from "./obsidianConfig";
 import { foldersToMake } from "./setupPlan";
@@ -55,19 +56,33 @@ export class Records {
     return file;
   }
 
-  /** The play's frozen drafts, newest first, for a record's Draft. */
-  frozenDrafts(): { label: string; path: string; pdf?: string }[] {
+  /**
+   * Frozen drafts, newest first, for a record's Draft: those of the play
+   * given, or every one in the drafts folder. Where drafts of more than one
+   * title are listed, each label starts with its title.
+   */
+  frozenDrafts(of?: FrozenDraft[]): DraftChoice[] {
+    const drafts = of ?? this.allFrozenDrafts();
+    const titles = new Set(drafts.map((d) => d.name.title));
+    return [...drafts]
+      .sort((a, b) => compareFrozenDrafts(b.name, a.name) || a.name.title.localeCompare(b.name.title))
+      .map((d) => {
+        const pdf = this.app.vault.getAbstractFileByPath(`${d.file.path.slice(0, -d.file.extension.length)}pdf`);
+        const label = titles.size > 1 ? `${d.name.title}, ${draftLabel(d)}` : draftLabel(d);
+        return { label, path: d.file.path, pdf: pdf instanceof TFile ? pdf.path : undefined };
+      });
+  }
+
+  private allFrozenDrafts(): FrozenDraft[] {
     const folder = this.app.vault.getAbstractFileByPath(this.draftsFolder());
     if (!(folder instanceof TFolder)) return [];
-    const drafts = [];
+    const drafts: FrozenDraft[] = [];
     for (const child of folder.children) {
       if (!(child instanceof TFile) || child.extension !== FOUNTAIN_EXTENSION) continue;
       const name = parseFrozenDraftName(child.basename);
-      if (!name) continue;
-      const pdf = this.app.vault.getAbstractFileByPath(`${child.path.slice(0, -child.extension.length)}pdf`);
-      drafts.push({ name, label: child.basename, path: child.path, pdf: pdf instanceof TFile ? pdf.path : undefined });
+      if (name) drafts.push({ file: child, name });
     }
-    return drafts.sort((a, b) => compareFrozenDrafts(b.name, a.name)).map(({ label, path, pdf }) => ({ label, path, pdf }));
+    return drafts;
   }
 
   /** Says to turn Bases on, if it's off. True if it's on. */

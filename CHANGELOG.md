@@ -9,6 +9,7 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ### Added
 - **Records of the play**, kept as notes with properties in a new **Records folder** (`Records` by default, made by Set up a play). **Open records** opens `Records.base` there, made the first time, with tables of submissions, deadlines still to meet, readers and development history. Bases must be turned on.
+- **Add submission** records the play sent, or to send, to a theatre or competition: where to, its status, deadline, the date sent and the frozen draft sent, linked with its PDF. Planned submissions show in the base's Deadlines view until their deadline passes.
 
 ## [1.3.0] - 2026-12-14
 

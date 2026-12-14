@@ -83,7 +83,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - A writing log, kept as you go: the words you add and the time you spend typing, day by day, in a note beside the script and, if you like, in the daily note, with a daily word goal, the pace to a runtime target by a date, and a Writing progress tab with a calendar of writing days. See [Writing log and goals](#writing-log-and-goals).
 - A story outline: story beats and action beats as sections, planned in the outline, from a framework such as Save the Cat if you like, and a beat map of the play as a timeline. See [Story outline](#story-outline).
 - Links to notes in your vault, `[[>Note]]`, which open the note, show its preview, follow it when it's renamed, and can add it to the end of the PDF. See [Linked notes](#linked-notes).
-- Records of the play, as notes shown in a base: submissions and their deadlines, readers, and development history. See [Records of the play](#records-of-the-play).
+- Records of the play, as notes shown in a base: submissions and their deadlines (**Add submission**), readers, and development history. See [Records of the play](#records-of-the-play).
 - Rehearsal pages: lock a draft's page numbers for rehearsal, then issue only the pages that change, numbered to fit around the others (23A, 23B) and marked in the margin. See [Rehearsal pages](#rehearsal-pages).
 - PDF export in stage-play house styles, ported from fountain2pdf:
   - **modern:** Dramatists Guild Modern Play Format
@@ -437,6 +437,17 @@ Fountain Stage keeps the play's records as Markdown notes with properties: one n
 
 Records go in the **Records folder**, set in Fountain Stage's settings (`Records` by default, and made by [Set up a play](#setting-up)). Each kind has a subfolder: `Submissions`, `Readers` and `Development history`. With one play per vault, they're all the play's records. Anything a property doesn't hold, such as what a theatre asked for or how a workshop went, goes in the note itself.
 
+### Submissions
+
+**Add submission**, from the command palette, records the play sent, or to send, to a theatre, company or competition. It asks for:
+
+- **To:** the theatre, company or competition.
+- **Status:** Planned, Sent, Longlisted, Shortlisted, Accepted, Declined or Withdrawn. Change it in the base as things move on.
+- **Deadline** and **Sent:** dates, either left blank if there isn't one yet.
+- **Draft:** the frozen draft sent, the newest to start with. With a script open, it lists that play's drafts. The record links to the draft, and to its PDF if there's one beside it in the drafts folder.
+
+The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes.
+
 ### The records base
 
 **Open records**, from the command palette, opens `Records.base` in the records folder, making it the first time. It has a table for each kind of record:
@@ -607,7 +618,7 @@ Layout:
 | `src/fountain/alternates.ts`, `src/alternateCommands.ts` | Alternate lines: finding a speech's alternates and switching them, and the commands |
 | `src/fountain/passes.ts`, `src/passes.ts` | Pass checklists: the passes note's format, and ticking scenes from the outline and as they change |
 | `src/fountain/scriptNotes.ts`, `src/scriptNotesView.ts` | The Script notes tab: finding notes and their prefixes, ticking them off, and the tab |
-| `src/fountain/records.ts`, `src/records.ts`, `src/recordModal.ts` | Records of the play: record notes and `Records.base`, the records folder, and the dialog records are added with |
+| `src/fountain/records.ts`, `src/records.ts`, `src/recordModal.ts`, `src/recordCommands.ts` | Records of the play: record notes and `Records.base`, the records folder, and the commands and dialog records are added with |
 | `src/fountain/checks/`, `src/checks.ts`, `src/checksView.ts`, `src/editor/checkMarks.ts` | Checks: each check, running them and remembering dismissed findings, the Checks tab, and the marks in the editor |
 | `src/fountain/pauses.ts`, `src/pauseWordsModal.ts` | Pause words: finding them in a script and timing them, and the settings page for them |
 | `src/fountain/parser.ts` | Fountain parser, ported from fountain2pdf, with source positions |

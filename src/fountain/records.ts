@@ -171,3 +171,37 @@ export function recordsBase(folder: string): string {
   }
   return `${lines.join("\n")}\n`;
 }
+
+/** A frozen draft a record can name: its file, and its PDF beside it if there is one. */
+export interface DraftChoice {
+  /** "Draft 3, 21 November 2026", as the record's link shows it. */
+  label: string;
+  path: string;
+  pdf?: string;
+}
+
+export interface Submission {
+  /** The theatre, company or competition. */
+  to: string;
+  deadline: string | null;
+  sent: string | null;
+  status: string;
+  draft?: DraftChoice;
+}
+
+/** A submission's note and file name, `To - Year`, the year being the deadline's, or else the sending's, or else this one. */
+export function submissionRecord(s: Submission, today: string): { name: string; text: string } {
+  const year = (s.deadline ?? s.sent ?? today).slice(0, 4);
+  const text = recordNote(
+    [
+      ["to", s.to],
+      ["status", s.status],
+      ["deadline", s.deadline],
+      ["sent", s.sent],
+      ["draft", s.draft ? linkTo(s.draft.path, s.draft.label) : null],
+      ["pdf", s.draft?.pdf ? linkTo(s.draft.pdf, `${s.draft.label} (PDF)`) : null],
+    ],
+    "## Notes",
+  );
+  return { name: recordFileName([s.to, year]), text };
+}
