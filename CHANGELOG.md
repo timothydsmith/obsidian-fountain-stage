@@ -12,6 +12,7 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 - A **daily word goal**, in settings: the status bar shows today's words in the script against it, and so does a sprint's strip.
 - The play's runtime target can have a date to reach it by (**Set runtime target for the play** asks for both), kept in a `Target date:` title-page key that never prints. Hovering over the runtime or today's words in the status bar gives the pace: the runtime still to write, or cut, each day, and about how many words that is.
 - **Show writing progress** opens a tab of your writing from the log: today against the daily goal, the last seven days and everything logged; the runtime target and the pace to its date, with a button to set them; a calendar of writing days shaded by the words added, with a table of each month; and the writing that went into each draft.
+- **Show script notes** opens a tab listing every note in the script (`[[…]]`) by scene, apart from links, runtime targets and alternates. Show notes with one prefix, such as `[[TODO: …]]` or `[[Q: …]]`, and tick notes off as resolved: `TODO:` becomes `DONE:`, other prefixes gain DONE before them (`DONE Q:`), and unticking puts them back. Done notes can be hidden.
 
 ## [1.2.0] - 2026-12-13
 

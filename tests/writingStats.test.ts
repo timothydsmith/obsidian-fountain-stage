@@ -81,6 +81,13 @@ describe("calendarChart", () => {
     for (const r of chart.rects) expect(r.x + r.width).toBeLessThanOrEqual(400.001);
   });
 
+  it("shows only None in the legend for an empty log", () => {
+    const chart = calendarChart([], "2026-12-13", 400, type);
+    expect(chart.texts.map((t) => t.text)).toContain("None");
+    expect(chart.texts.map((t) => t.text)).not.toContain("1");
+    expect(chart.texts.map((t) => t.text)).not.toContain("No words added");
+  });
+
   it("fits as many weeks as there's room for, up to a year", () => {
     const narrow = calendarChart(days, "2026-12-13", 200, type).tips.length;
     const wide = calendarChart(days, "2026-12-13", 2000, type).tips.length;

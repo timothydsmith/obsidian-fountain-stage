@@ -22,7 +22,8 @@ export function calendarChart(days: WritingDay[], today: string, width: number, 
   const { size, smallSize } = type;
   const byDate = new Map(days.map((d) => [d.date, d]));
   const most = Math.max(1, ...days.map((d) => d.words));
-  const bins = shareBins(most);
+  // Shades only once a day has added words, so an empty log's legend reads None.
+  const bins = days.some((d) => d.words > 0) ? shareBins(most) : [];
   const inkOf = (day: WritingDay | undefined): Ink => {
     if (!day || (day.words === 0 && day.minutes <= 0)) return "empty";
     if (day.words <= 0) return "neutral";
@@ -32,7 +33,7 @@ export function calendarChart(days: WritingDay[], today: string, width: number, 
 
   let y = legend(b, type, 0, 0, [
     { ink: "empty", label: "None" },
-    { ink: "neutral", label: "No words added" },
+    ...(days.some((d) => d.words <= 0 && d.minutes > 0) ? [{ ink: "neutral" as const, label: "No words added" }] : []),
     ...bins.map((bin) => ({ ink: bin.ink, label: bin.from === bin.to ? count(bin.from) : `${count(bin.from)}–${count(bin.to)}` })),
   ], "Words a day");
   y += size * 0.6;

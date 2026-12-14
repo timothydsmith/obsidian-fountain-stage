@@ -24,7 +24,7 @@ export default defineConfig({
         },
         {
           label: "Rewriting",
-          items: ["drafts", "cuts", "line-bank", "changes", "alternates", "passes", "checks", "cast"],
+          items: ["drafts", "cuts", "line-bank", "changes", "alternates", "passes", "script-notes", "checks", "cast"],
         },
         { label: "Printing", items: ["export", "styles", "fonts", "rehearsal-pages"] },
         {

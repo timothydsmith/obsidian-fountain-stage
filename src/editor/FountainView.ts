@@ -21,7 +21,7 @@ import { type CheckMark, checkMarks, setCheckMarks } from "./checkMarks";
 import { cutHistory, cutsFileEffect, type CutsFileChange } from "./cutHistory";
 import { typewriter } from "./typewriter";
 import { readMark, setReadLines } from "./readMark";
-import { writtenBy } from "./writtenBy";
+import { NOTE_EDIT, writtenBy } from "./writtenBy";
 
 export const VIEW_TYPE_FOUNTAIN = "fountain-stage-script";
 
@@ -649,6 +649,16 @@ export class FountainView extends TextFileView {
       userEvent: "input",
     });
     if (!this.reading) this.editor.focus();
+    return true;
+  }
+
+  /**
+   * Changes notes in the script as one step to undo, unless it's frozen,
+   * leaving the cursor and the view where they are. Not counted as writing.
+   */
+  editNotes(changes: { from: number; to: number; insert: string }[]): boolean {
+    if (this.refuseIfFrozen() || changes.length === 0) return false;
+    this.editor.dispatch({ changes, userEvent: NOTE_EDIT, scrollIntoView: false });
     return true;
   }
 

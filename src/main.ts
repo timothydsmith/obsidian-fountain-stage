@@ -38,6 +38,7 @@ import { mergeCharacters, renameCharacter } from "./renameCharacterModal";
 import { ReportView, VIEW_TYPE_REPORT } from "./reportView";
 import { JourneyView, VIEW_TYPE_JOURNEY } from "./journeyView";
 import { VIEW_TYPE_WRITING, WritingView } from "./writingView";
+import { ScriptNotesView, VIEW_TYPE_SCRIPT_NOTES } from "./scriptNotesView";
 import { speakerAt } from "./fountain/journey";
 import { Passes } from "./passes";
 import { Rehearsal } from "./rehearsal";
@@ -305,6 +306,7 @@ export default class FountainStagePlugin extends Plugin {
           onLogChange: (listener) => this.writingLog.onChange(listener),
         }),
     );
+    this.registerView(VIEW_TYPE_SCRIPT_NOTES, (leaf) => new ScriptNotesView(leaf));
     this.registerView(VIEW_TYPE_JOURNEY, (leaf) => new JourneyView(leaf, { reportOf: (view) => this.reportOf(view) }));
     this.registerView(
       VIEW_TYPE_CHECKS,
@@ -480,6 +482,7 @@ export default class FountainStagePlugin extends Plugin {
 
         // Panels.
         { id: "show-report", name: "Show script report", icon: "table", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_REPORT, view) },
+        { id: "show-script-notes", name: "Show script notes", icon: "sticky-note", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_SCRIPT_NOTES, view) },
         { id: "show-writing-progress", name: "Show writing progress", icon: "pencil-line", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_WRITING, view) },
         { id: "show-character-journey", name: "Show character journey", icon: "footprints", menu: "panels", run: (view) => void this.showJourney(view) },
         { id: "save-report", name: "Save script report as note", icon: "file-text", run: (view) => void this.saveReport(view) },

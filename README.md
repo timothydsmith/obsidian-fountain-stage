@@ -76,6 +76,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - Comparing drafts: a Changes tab of what's changed since a frozen draft, a tint on changed lines, and a frozen draft side by side with the script, scrolling with it. See [Changes since a draft](#changes-since-a-draft).
 - Alternate lines: keep other versions of a speech in notes under it, and switch which is live. See [Alternate lines](#alternate-lines).
 - Pass checklists: name a rewrite pass and tick scenes off in the outline, or let the scenes you change tick themselves. See [Passes](#passes).
+- **Show script notes** lists every note in the script by scene, filtered by prefix (`[[TODO: …]]`, `[[Q: …]]`), and ticks them off as resolved, writing DONE into the note. See [Script notes](#script-notes).
 - Checks on the draft: names written two ways, stage directions an actor can't play, overlap slashes with no one to come in, repeated phrases, scenes thick with pauses, entrances and exits that don't add up, each character's voice, filler words and a map of speech lengths, in a Checks tab and, if you like, underlined in the script. See [Checks](#checks).
 - Table read: the script read aloud, a voice for each character, leaving the parts you read to you. See [Table read](#table-read).
 - Typewriter mode, which keeps the line you're writing in the middle of the screen and fades the rest, and timed writing sprints with a word count. See [Focus](#focus).
@@ -193,6 +194,32 @@ An alternate is of the whole speech, so its notes go after the speech's last lin
 A pass is a run through the play with one thing in mind, such as a dialogue pass. **Start pass** asks for its name, and adds a checklist of every scene to a Markdown note beside the script, `Play - Passes.md`, made the first time. Each pass is a heading in the note, and the last one is the current pass.
 
 The script outline shows the current pass at the top, with how many scenes are done, and a tick box beside each scene. Tick scenes there or in the note. A scene you change during the pass, so that it differs from the latest frozen draft, ticks itself. Scenes that already differed when the pass started don't, and neither does a scene you've unticked. A scene written since the pass started is added to its list when it's ticked. **Open passes note** opens the note.
+
+## Script notes
+
+Notes are Fountain's double brackets, `[[like this]]`, anywhere in the script: on a line of their own, in a stage direction or in dialogue. They never print, unless you export with **Include notes** (see [Exporting to PDF](#exporting-to-pdf)), and reading view hides them.
+
+**Show script notes**, from the command palette or a script's **More options** menu, opens a tab beside the script listing every note in it, under the scene it's in. It follows the script you're in and updates as you write. Click a note, or a scene, to go to it.
+
+Links to notes (`[[>…]]`), runtime targets (`[[target: 2 min]]`) and alternate lines (`[[alt: …]]`) aren't listed, since they do other jobs. Nor are notes in the boneyard.
+
+### Prefixes
+
+A word and a colon at the start of a note is its prefix: `[[TODO: tighten this]]`, `[[Q: who's at the door?]]`, `[[CUT: the whole speech?]]`. Use whichever words suit you. The tab shows each note's prefix beside it, and **Show** picks which notes to list: all of them, those with one prefix, or those without a prefix.
+
+### Ticking notes off
+
+Tick a note when it's resolved. The tab writes it into the script, so the note stays plain Fountain and other apps can read it:
+
+| The note | Ticked off |
+| --- | --- |
+| `[[TODO: tighten this]]` | `[[DONE: tighten this]]` |
+| `[[Q: who's at the door?]]` | `[[DONE Q: who's at the door?]]` |
+| `[[a note with no prefix]]` | `[[DONE: a note with no prefix]]` |
+
+Unticking puts DONE back to TODO, or takes it off another prefix, so `[[DONE Q: …]]` is `[[Q: …]]` again. A note that's DONE on its own is listed under TODO. You can also write DONE yourself; the tab reads it the same way.
+
+Done notes are hidden until you turn on **Show done**, when they're struck through. A note you tick stays in the list, struck through, until you change what's shown, so the list doesn't move under the pointer. Each tick is one step to undo in the script, and isn't counted as writing in the [writing log](#writing-log-and-goals). A frozen draft's notes can't be ticked until you unfreeze it.
 
 ## Checks
 
@@ -559,6 +586,7 @@ Layout:
 | `src/editor/changeTint.ts`, `src/sideBySide.ts` | The tint on changed lines, and scrolling a draft side by side with the script |
 | `src/fountain/alternates.ts`, `src/alternateCommands.ts` | Alternate lines: finding a speech's alternates and switching them, and the commands |
 | `src/fountain/passes.ts`, `src/passes.ts` | Pass checklists: the passes note's format, and ticking scenes from the outline and as they change |
+| `src/fountain/scriptNotes.ts`, `src/scriptNotesView.ts` | The Script notes tab: finding notes and their prefixes, ticking them off, and the tab |
 | `src/fountain/checks/`, `src/checks.ts`, `src/checksView.ts`, `src/editor/checkMarks.ts` | Checks: each check, running them and remembering dismissed findings, the Checks tab, and the marks in the editor |
 | `src/fountain/pauses.ts`, `src/pauseWordsModal.ts` | Pause words: finding them in a script and timing them, and the settings page for them |
 | `src/fountain/parser.ts` | Fountain parser, ported from fountain2pdf, with source positions |

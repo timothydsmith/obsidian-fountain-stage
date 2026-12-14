@@ -4,6 +4,9 @@ import type { Text, Transaction } from "@codemirror/state";
 import { TITLE_PAGE_KEY_RE } from "../fountain/parser";
 import { countWords } from "../fountain/runtime";
 
+/** The user event of ticking a note off in the Script notes tab, which isn't writing. */
+export const NOTE_EDIT = "edit.note";
+
 /** The user events that are typing (or undoing it), rather than a command such as a rename. */
 const TYPING_EVENTS = ["input", "delete", "undo", "redo", "move"];
 
@@ -34,10 +37,11 @@ function bodyWords(doc: Text, from: number, to: number): number {
  * The words an edit added (or, below 0, took away), and whether it was
  * typed. Only the lines it touched are counted, since words never cross a
  * line, and the title page isn't the play, so its words don't count.
- * Undefined for a transaction that doesn't change the text.
+ * Undefined for a transaction that doesn't change the text, or that ticks
+ * a note off.
  */
 export function writtenBy(tr: Transaction): { words: number; typing: boolean } | undefined {
-  if (!tr.docChanged) return undefined;
+  if (!tr.docChanged || tr.isUserEvent(NOTE_EDIT)) return undefined;
   let fromA = Infinity;
   let toA = -1;
   let fromB = Infinity;
