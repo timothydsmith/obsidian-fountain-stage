@@ -124,6 +124,12 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Time read-through | Focus |
 | Start table read | Focus |
 
+## Records
+
+| Command | More options menu |
+|---|---|
+| Open records | – |
+
 ## Export
 
 | Command | More options menu |

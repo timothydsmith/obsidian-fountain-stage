@@ -4,6 +4,7 @@
  * so it can be tested.
  */
 
+import { recordsFolder } from "./fountain/records";
 import type { FountainStageSettings } from "./library";
 
 /** A folder Fountain Stage uses, by the name of its setting. */
@@ -12,17 +13,19 @@ export interface SetupFolder {
   path: string;
 }
 
-type FolderSettings = Pick<FountainStageSettings, "draftsFolder" | "stylesFolder" | "fontsFolder" | "frameworksFolder" | "beatNotesFolder">;
+type FolderSettings = Pick<FountainStageSettings, "draftsFolder" | "recordsFolder" | "stylesFolder" | "fontsFolder" | "frameworksFolder" | "beatNotesFolder">;
 
 /** A vault path without slashes at either end, or "" for none or the vault root. */
 function trimPath(path: string): string {
   return path.trim().replace(/\\/g, "/").replace(/\/{2,}/g, "/").replace(/^\/+|\/+$/g, "");
 }
 
-/** The folders in settings, in the order settings show them. Blank ones are left out, and a folder named twice is listed once. */
+/** The folders in settings, in the order settings show them. Blank ones are left out (but for records), and a folder named twice is listed once. */
 export function setupFolders(settings: FolderSettings): SetupFolder[] {
   const all: SetupFolder[] = [
     { name: "Drafts folder", path: settings.draftsFolder },
+    // A blank records folder is Records, not none.
+    { name: "Records folder", path: recordsFolder(settings.recordsFolder) },
     { name: "Beat notes folder", path: settings.beatNotesFolder },
     { name: "Frameworks folder", path: settings.frameworksFolder },
     { name: "Styles folder", path: settings.stylesFolder },

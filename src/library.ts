@@ -28,6 +28,8 @@ export interface FountainStageSettings {
   pauseWords: PauseWord[];
   /** Folder that frozen drafts are saved in, where they open read-only. */
   draftsFolder: string;
+  /** Folder of records of the play (submissions, readers, development history) and their base. */
+  recordsFolder: string;
   /** Renumber scenes counts from 1 in each act, rather than straight through the play. */
   renumberRestart: boolean;
   /** The outline has been opened in the sidebar for the vault's first script, so it isn't opened again if you close it. */
@@ -90,6 +92,7 @@ export const DEFAULT_SETTINGS: FountainStageSettings = {
   minutesPerPage: 1,
   pauseWords: defaultPauseWords(),
   draftsFolder: "Drafts",
+  recordsFolder: "Records",
   renumberRestart: true,
   outlineAdded: false,
   showChanges: false,
@@ -133,6 +136,7 @@ export function readSettings(saved: unknown): FountainStageSettings {
     minutesPerPage: positive("minutesPerPage", d.minutesPerPage),
     pauseWords: s.pauseWords === undefined ? defaultPauseWords() : readPauseWords(s.pauseWords),
     draftsFolder: string("draftsFolder", d.draftsFolder),
+    recordsFolder: string("recordsFolder", d.recordsFolder),
     renumberRestart: typeof s.renumberRestart === "boolean" ? s.renumberRestart : d.renumberRestart,
     outlineAdded: s.outlineAdded === true,
     showChanges: s.showChanges === true,

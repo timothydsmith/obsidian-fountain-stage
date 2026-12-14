@@ -1,0 +1,173 @@
+/**
+ * Records of the play: submissions, readers and development events, each a
+ * Markdown note with properties in a subfolder of the records folder, and
+ * `Records.base`, which shows them as tables. Plain text in and out, so it
+ * can be tested; ../records.ts writes the files.
+ */
+
+export type RecordKind = "submission" | "reader" | "event";
+
+/** Each kind's subfolder of the records folder. */
+export const RECORD_FOLDERS: Record<RecordKind, string> = {
+  submission: "Submissions",
+  reader: "Readers",
+  event: "Development history",
+};
+
+export const SUBMISSION_STATUSES = ["Planned", "Sent", "Longlisted", "Shortlisted", "Accepted", "Declined", "Withdrawn"] as const;
+export const EVENT_KINDS = ["Reading", "Workshop", "Showing", "Production", "Other"] as const;
+
+export const BASE_NAME = "Records.base";
+export const DEFAULT_RECORDS_FOLDER = "Records";
+
+/** A property's value: text, a date (`YYYY-MM-DD`), a link (`[[…]]`), a list, or nothing yet. */
+export type RecordValue = string | string[] | null;
+
+/** The records folder from its setting: a vault path, or the default for a blank one. */
+export function recordsFolder(setting: string): string {
+  return setting.trim().replace(/\\/g, "/").replace(/\/{2,}/g, "/").replace(/^\/+|\/+$/g, "") || DEFAULT_RECORDS_FOLDER;
+}
+
+/** A kind's subfolder. */
+export function recordFolder(folder: string, kind: RecordKind): string {
+  return `${folder}/${RECORD_FOLDERS[kind]}`;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A value as YAML: dates bare, so Obsidian reads them as dates; text quoted. */
+function yamlScalar(value: string): string {
+  return DATE_RE.test(value) ? value : JSON.stringify(value);
+}
+
+/**
+ * A record's note: its properties as frontmatter, then its body. Empty text
+ * and lists are written with no value, so the property is there to fill in.
+ */
+export function recordNote(properties: [string, RecordValue][], body: string): string {
+  const lines = ["---"];
+  for (const [key, value] of properties) {
+    if (Array.isArray(value)) {
+      const items = value.map((v) => v.trim()).filter((v) => v !== "");
+      lines.push(items.length === 0 ? `${key}: []` : `${key}:`, ...items.map((v) => `  - ${yamlScalar(v)}`));
+    } else if (value === null || value.trim() === "") lines.push(`${key}:`);
+    else lines.push(`${key}: ${yamlScalar(value.trim())}`);
+  }
+  lines.push("---", "");
+  const text = body.trim();
+  return `${lines.join("\n")}${text ? `\n${text}\n` : ""}`;
+}
+
+/** A note's file name from parts such as a theatre and a year: joined with " - ", without the characters file names can't have. */
+export function recordFileName(parts: string[]): string {
+  const name = parts
+    .map((p) => p.replace(/[\\/:*?"<>|#^[\]]/g, " ").replace(/\s+/g, " ").trim())
+    .filter((p) => p !== "")
+    .join(" - ")
+    .replace(/^\.+/, "");
+  return name || "Untitled";
+}
+
+/** A wiki link to a vault file, with the text to show, for a property. */
+export function linkTo(path: string, display?: string): string {
+  return `[[${path}${display ? `|${display}` : ""}]]`;
+}
+
+/**
+ * An expression in a base, as Obsidian writes it: bare, unless something in
+ * it (from a folder's name) needs quoting in YAML.
+ */
+const expr = (text: string) => (/^[\w.]/.test(text) && !/: | #|:$|'/.test(text) ? text : `'${text.replace(/'/g, "''")}'`);
+const inFolder = (path: string) => expr(`file.inFolder(${JSON.stringify(path)})`);
+
+/** A note property's name without `note.`, as Obsidian writes columns and sorts. */
+const bare = (key: string) => key.replace(/^note\./, "");
+
+interface ViewSpec {
+  name: string;
+  folder: string;
+  filters?: string[];
+  columns: string[];
+  sort: [string, "ASC" | "DESC"];
+}
+
+/** Column headings, for the base's properties. */
+const DISPLAY_NAMES: [string, string][] = [
+  ["file.name", "Record"],
+  ["note.to", "To"],
+  ["note.status", "Status"],
+  ["note.deadline", "Deadline"],
+  ["note.sent", "Sent"],
+  ["note.draft", "Draft"],
+  ["note.pdf", "PDF"],
+  ["note.reader", "Reader"],
+  ["note.feedback", "Feedback in"],
+  ["note.kind", "Kind"],
+  ["note.date", "Date"],
+  ["note.venue", "Venue"],
+  ["note.people", "People"],
+];
+
+/**
+ * `Records.base`: a table of each kind of record, and of submissions still
+ * to send whose deadline hasn't passed, soonest first. Written as Obsidian
+ * writes a base, so it doesn't change when Obsidian saves it. Made once, so
+ * changes made to it in Obsidian stay. Columns and sorts name note
+ * properties bare (`deadline`), as Obsidian does; the properties
+ * section and filters use `note.`.
+ */
+export function recordsBase(folder: string): string {
+  const submissions = recordFolder(folder, "submission");
+  const views: ViewSpec[] = [
+    {
+      name: "Submissions",
+      folder: submissions,
+      columns: ["file.name", "note.to", "note.status", "note.deadline", "note.sent", "note.draft"],
+      sort: ["note.deadline", "DESC"],
+    },
+    {
+      name: "Deadlines",
+      folder: submissions,
+      filters: [expr(`note.status == "Planned"`), expr("note.deadline >= today()")],
+      columns: ["file.name", "note.to", "note.deadline", "note.draft"],
+      sort: ["note.deadline", "ASC"],
+    },
+    {
+      name: "Readers",
+      folder: recordFolder(folder, "reader"),
+      columns: ["file.name", "note.reader", "note.draft", "note.sent", "note.feedback"],
+      sort: ["note.sent", "DESC"],
+    },
+    {
+      name: "Development history",
+      folder: recordFolder(folder, "event"),
+      columns: ["file.name", "note.kind", "note.date", "note.venue", "note.people", "note.draft"],
+      sort: ["note.date", "DESC"],
+    },
+  ];
+  const lines = [
+    "filters:",
+    "  and:",
+    `    - ${inFolder(folder)}`,
+    `    - ${expr(`file.ext == "md"`)}`,
+    "properties:",
+    ...DISPLAY_NAMES.flatMap(([key, name]) => [`  ${key}:`, `    displayName: ${name}`]),
+    "views:",
+  ];
+  for (const view of views) {
+    lines.push(
+      "  - type: table",
+      `    name: ${view.name}`,
+      "    filters:",
+      "      and:",
+      `        - ${inFolder(view.folder)}`,
+      ...(view.filters ?? []).map((f) => `        - ${f}`),
+      "    order:",
+      ...view.columns.map((c) => `      - ${bare(c)}`),
+      "    sort:",
+      `      - property: ${bare(view.sort[0])}`,
+      `        direction: ${view.sort[1]}`,
+    );
+  }
+  return `${lines.join("\n")}\n`;
+}

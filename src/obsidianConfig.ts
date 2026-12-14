@@ -4,7 +4,7 @@ import type { App, EventRef, Hotkey } from "obsidian";
  * Obsidian's own editor settings (Settings → Editor) and link updating, which live in the
  * vault config, the hotkeys of Obsidian's own commands, and the Daily notes
  * core plugin's settings. `getConfig`, the `config-changed` event, the hotkey
- * manager and the core plugins aren't in Obsidian's
+ * manager and the core plugins (Daily notes, and whether Bases is on) aren't in Obsidian's
  * public typings, so all access goes through this file. Obsidian's
  * markdown editor reads and listens to them the same way.
  */
@@ -77,4 +77,10 @@ export function dailyNotesSettings(app: App): { folder: string; format: string }
   if (!daily) return undefined;
   const options = daily.options ?? {};
   return { folder: (options.folder ?? "").trim(), format: (options.format ?? "").trim() || "YYYY-MM-DD" };
+}
+
+/** Whether the Bases core plugin is on, which records open in. */
+export function basesEnabled(app: App): boolean {
+  const plugins = (app as unknown as { internalPlugins?: InternalPlugins }).internalPlugins;
+  return !!plugins?.getEnabledPluginById?.("bases");
 }

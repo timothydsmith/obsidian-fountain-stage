@@ -7,6 +7,9 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+### Added
+- **Records of the play**, kept as notes with properties in a new **Records folder** (`Records` by default, made by Set up a play). **Open records** opens `Records.base` there, made the first time, with tables of submissions, deadlines still to meet, readers and development history. Bases must be turned on.
+
 ## [1.3.0] - 2026-12-14
 
 Writing habits: a writing log of words and typing time, a daily word goal, a target date and the pace to it, a Writing progress tab, and a Script notes tab for ticking notes off.
