@@ -7,6 +7,10 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-14
+
+Writing habits: a writing log of words and typing time, a daily word goal, a target date and the pace to it, a Writing progress tab, and a Script notes tab for ticking notes off.
+
 ### Added
 - A **writing log** keeps a record of your writing as you go: a note beside the script, `Script - Writing log.md`, with a row a day giving the words added to the script, less those taken out, and the minutes spent typing in it. The title page doesn't count. A pause of up to 5 minutes between keystrokes counts as writing. Turn on **Add to the daily note** in settings to keep a line for the script, linked to the log, in today's daily note too.
 - A **daily word goal**, in settings: the status bar shows today's words in the script against it, and so does a sprint's strip.
@@ -224,7 +228,8 @@ The first release.
 - Settings for the styles and fonts folders, which also list the styles and font families Fountain Stage found and any problems with them.
 - Fountain Stage's settings appear in Obsidian's settings search, in Obsidian 1.13 and later.
 
-[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.2.0...HEAD
+[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.3.0...HEAD
+[1.3.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.2.0...1.3.0
 [1.2.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/0.11.0...1.0.0

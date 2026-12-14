@@ -4,7 +4,7 @@ Last updated 13 December 2026.
 
 ## Where things stand
 
-Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)). Version 1.1.0 shipped the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Now: writing habits, for 1.3.0 (see [Writing habits](#writing-habits-130)). After it, the rest of reporting and project management, between 1.0 and 2.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.3.0 shipped on 14 December 2026, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: records of the play, for 1.4.0, and the rest of reporting and project management, between 1.0 and 2.0. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -436,7 +436,7 @@ Decided 13 December 2026. One release, built on `dev` in this order, each piece 
 3. **Draft history.** Runtime, pages, cast size and words for every frozen draft of the script and the working draft, as small line charts, one per measure, with the drafts in order, evenly spaced: several drafts are often frozen the same day, so spacing by date would pile them up. Dates are in the readout and the table. Each chart has its own scale, at least a fifth of its largest value from top to bottom, so a small change looks small. No section without at least one frozen draft. Frozen drafts are read and laid out once, while unchanged, and the section fills in last.
 4. **Character journey**, a tab: for the character picked, every scene they're in, their share of the dialogue act by act (or scene by scene in a play without acts), and all their lines in order, each going to its place in the script.
 
-## Writing habits (1.3.0)
+## Writing habits (released in 1.3.0, 14 December 2026)
 
 Decided 13 December 2026. One release, built on `dev` in this order, each piece committed when it's done, and released together as 1.3.0.
 
