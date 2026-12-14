@@ -1,7 +1,7 @@
 /** The commands that add records of the play, each with its dialog. */
 
 import { type App, Notice } from "obsidian";
-import { type DraftChoice, SUBMISSION_STATUSES, submissionRecord } from "./fountain/records";
+import { type DraftChoice, readerRecord, SUBMISSION_STATUSES, submissionRecord } from "./fountain/records";
 import { RecordModal, type RecordValues, todayIso } from "./recordModal";
 import type { Records } from "./records";
 
@@ -46,6 +46,30 @@ export function addSubmission(app: App, records: Records, drafts: DraftChoice[])
         todayIso(),
       );
       void addRecord(records, "submission", record);
+    },
+  ).open();
+}
+
+/** Asks who a draft went to, and makes their record, with a Feedback heading for what they say. */
+export function addReader(app: App, records: Records, drafts: DraftChoice[]): void {
+  new RecordModal(
+    app,
+    "Add reader",
+    "A record of a draft sent to a reader for feedback. It's a note in the records folder, with a Feedback heading to write or paste what they say under.",
+    [
+      { type: "text", key: "reader", name: "Reader", desc: "Who it went to.", placeholder: "Jane Smith", required: true },
+      { type: "draft", key: "draft", name: "Draft", desc: "The frozen draft they have.", drafts, value: drafts[0]?.path ?? "" },
+      { type: "date", key: "sent", name: "Sent", desc: "When it went to them.", value: todayIso() },
+      { type: "date", key: "feedback", name: "Feedback in", desc: "When their feedback came in. Leave it blank until it does." },
+    ],
+    (values) => {
+      const record = readerRecord({
+        reader: textOf(values, "reader") ?? "",
+        draft: drafts.find((d) => d.path === textOf(values, "draft")),
+        sent: textOf(values, "sent"),
+        feedback: textOf(values, "feedback"),
+      });
+      void addRecord(records, "reader", record);
     },
   ).open();
 }

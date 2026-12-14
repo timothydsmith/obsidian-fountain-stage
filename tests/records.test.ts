@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkTo, recordFileName, recordFolder, recordNote, recordsBase, recordsFolder, submissionRecord } from "../src/fountain/records";
+import { linkTo, readerRecord, recordFileName, recordFolder, recordNote, recordsBase, recordsFolder, submissionRecord } from "../src/fountain/records";
 
 describe("records folder", () => {
   it("is the setting as a vault path, or Records when blank", () => {
@@ -58,7 +58,7 @@ describe("recordFileName", () => {
 });
 
 describe("submissionRecord", () => {
-  const draft = { label: "Draft 2, 1 December 2026", path: "Drafts/Still - Draft 02 - 2026-12-01.fountain", pdf: "Drafts/Still - Draft 02 - 2026-12-01.pdf" };
+  const draft = { label: "Draft 2, 1 December 2026", title: "Draft 2", path: "Drafts/Still - Draft 02 - 2026-12-01.fountain", pdf: "Drafts/Still - Draft 02 - 2026-12-01.pdf" };
 
   it("writes the properties the base shows, linking the draft and its PDF", () => {
     const { name, text } = submissionRecord({ to: "Bruntwood: Prize", status: "Planned", deadline: "2027-01-20", sent: null, draft }, "2026-12-14");
@@ -82,9 +82,34 @@ describe("submissionRecord", () => {
 
   it("takes the year from the sending, or today, without a deadline", () => {
     expect(submissionRecord({ to: "Old Vic", status: "Sent", deadline: null, sent: "2025-06-01" }, "2026-12-14").name).toBe("Old Vic - 2025");
-    const bare = submissionRecord({ to: "Old Vic", status: "Planned", deadline: null, sent: null, draft: { label: "Draft 1", path: "d.fountain" } }, "2026-12-14");
+    const bare = submissionRecord({ to: "Old Vic", status: "Planned", deadline: null, sent: null, draft: { label: "Draft 1", title: "Draft 1", path: "d.fountain" } }, "2026-12-14");
     expect(bare.name).toBe("Old Vic - 2026");
     expect(bare.text).toContain("\npdf:\n");
+  });
+});
+
+describe("readerRecord", () => {
+  it("names the record for the reader and the draft, with a Feedback heading", () => {
+    const draft = { label: "Draft 3, 21 November 2026", title: "Draft 3", path: "Drafts/Still - Draft 03 - 2026-11-21.fountain" };
+    const { name, text } = readerRecord({ reader: "Jane Smith", draft, sent: "2026-12-14", feedback: null });
+    expect(name).toBe("Jane Smith - Draft 3");
+    expect(text).toBe(
+      [
+        "---",
+        'reader: "Jane Smith"',
+        'draft: "[[Drafts/Still - Draft 03 - 2026-11-21.fountain|Draft 3, 21 November 2026]]"',
+        "sent: 2026-12-14",
+        "feedback:",
+        "---",
+        "",
+        "## Feedback",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("is named for the reader alone without a draft", () => {
+    expect(readerRecord({ reader: "Sam", sent: null, feedback: "2026-12-20" }).name).toBe("Sam");
   });
 });
 

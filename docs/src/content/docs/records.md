@@ -1,6 +1,6 @@
 ---
 title: "Records of the play"
-description: "Submissions and their deadlines, readers and development history, kept as notes and shown as tables in a base."
+description: "Submissions and their deadlines, readers and their feedback, and development history, kept as notes and shown as tables in a base."
 ---
 
 Fountain Stage keeps the play's records as Markdown notes with properties: one note for each submission, reader or event. Obsidian's Bases core plugin shows them as tables, which you can sort, filter and edit in place, on a phone too.
@@ -8,6 +8,8 @@ Fountain Stage keeps the play's records as Markdown notes with properties: one n
 ## Where they're kept
 
 Records go in the **Records folder**, set in Fountain Stage's settings (`Records` by default, and made by [Set up a play](../setting-up/)). Each kind has a subfolder: `Submissions`, `Readers` and `Development history`. With one play per vault, they're all the play's records. Anything a property doesn't hold, such as what a theatre asked for or how a workshop went, goes in the note itself.
+
+Dates in records are the Date type, so a blank one shows a date picker in the note and the base. Adding a record gives its date properties (`deadline`, `sent`, `feedback` and `date`) that type, unless you've given one of them another type in your vault.
 
 ## Submissions
 
@@ -19,6 +21,12 @@ Records go in the **Records folder**, set in Fountain Stage's settings (`Records
 - **Draft:** the frozen draft sent, the newest to start with. With a script open, it lists that play's drafts. The record links to the draft, and to its PDF if there's one beside it in the drafts folder.
 
 The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes.
+
+## Readers
+
+**Add reader**, from the command palette, records a draft sent to a reader for feedback: who it went to, the frozen draft (the newest to start with), the date it went (today to start with), and the date their feedback came in, blank until it does. A reader who reads two drafts has a record for each.
+
+The record is a note in `Readers`, named for the reader and the draft (`Jane Smith - Draft 3`), with a Feedback heading to write or paste what they say under. It opens once it's made. When the feedback comes in, set **Feedback in** in the base or the note. Their feedback stays in their record, not in the script; [script notes](../script-notes/) are your own.
 
 ## The records base
 

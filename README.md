@@ -83,7 +83,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - A writing log, kept as you go: the words you add and the time you spend typing, day by day, in a note beside the script and, if you like, in the daily note, with a daily word goal, the pace to a runtime target by a date, and a Writing progress tab with a calendar of writing days. See [Writing log and goals](#writing-log-and-goals).
 - A story outline: story beats and action beats as sections, planned in the outline, from a framework such as Save the Cat if you like, and a beat map of the play as a timeline. See [Story outline](#story-outline).
 - Links to notes in your vault, `[[>Note]]`, which open the note, show its preview, follow it when it's renamed, and can add it to the end of the PDF. See [Linked notes](#linked-notes).
-- Records of the play, as notes shown in a base: submissions and their deadlines (**Add submission**), readers, and development history. See [Records of the play](#records-of-the-play).
+- Records of the play, as notes shown in a base: submissions and their deadlines (**Add submission**), readers and their feedback (**Add reader**), and development history. See [Records of the play](#records-of-the-play).
 - Rehearsal pages: lock a draft's page numbers for rehearsal, then issue only the pages that change, numbered to fit around the others (23A, 23B) and marked in the margin. See [Rehearsal pages](#rehearsal-pages).
 - PDF export in stage-play house styles, ported from fountain2pdf:
   - **modern:** Dramatists Guild Modern Play Format
@@ -437,6 +437,8 @@ Fountain Stage keeps the play's records as Markdown notes with properties: one n
 
 Records go in the **Records folder**, set in Fountain Stage's settings (`Records` by default, and made by [Set up a play](#setting-up)). Each kind has a subfolder: `Submissions`, `Readers` and `Development history`. With one play per vault, they're all the play's records. Anything a property doesn't hold, such as what a theatre asked for or how a workshop went, goes in the note itself.
 
+Dates in records are the Date type, so a blank one shows a date picker in the note and the base. Adding a record gives its date properties (`deadline`, `sent`, `feedback` and `date`) that type, unless you've given one of them another type in your vault.
+
 ### Submissions
 
 **Add submission**, from the command palette, records the play sent, or to send, to a theatre, company or competition. It asks for:
@@ -447,6 +449,12 @@ Records go in the **Records folder**, set in Fountain Stage's settings (`Records
 - **Draft:** the frozen draft sent, the newest to start with. With a script open, it lists that play's drafts. The record links to the draft, and to its PDF if there's one beside it in the drafts folder.
 
 The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes.
+
+### Readers
+
+**Add reader**, from the command palette, records a draft sent to a reader for feedback: who it went to, the frozen draft (the newest to start with), the date it went (today to start with), and the date their feedback came in, blank until it does. A reader who reads two drafts has a record for each.
+
+The record is a note in `Readers`, named for the reader and the draft (`Jane Smith - Draft 3`), with a Feedback heading to write or paste what they say under. It opens once it's made. When the feedback comes in, set **Feedback in** in the base or the note. Their feedback stays in their record, not in the script; [script notes](#script-notes) are your own.
 
 ### The records base
 

@@ -14,6 +14,13 @@ export const RECORD_FOLDERS: Record<RecordKind, string> = {
   event: "Development history",
 };
 
+/** Each kind's date properties, which can start blank and are given the Date type. */
+export const DATE_PROPERTIES: Record<RecordKind, readonly string[]> = {
+  submission: ["deadline", "sent"],
+  reader: ["sent", "feedback"],
+  event: ["date"],
+};
+
 export const SUBMISSION_STATUSES = ["Planned", "Sent", "Longlisted", "Shortlisted", "Accepted", "Declined", "Withdrawn"] as const;
 export const EVENT_KINDS = ["Reading", "Workshop", "Showing", "Production", "Other"] as const;
 
@@ -176,6 +183,8 @@ export function recordsBase(folder: string): string {
 export interface DraftChoice {
   /** "Draft 3, 21 November 2026", as the record's link shows it. */
   label: string;
+  /** "Draft 3", for a record's name. */
+  title: string;
   path: string;
   pdf?: string;
 }
@@ -204,4 +213,26 @@ export function submissionRecord(s: Submission, today: string): { name: string; 
     "## Notes",
   );
   return { name: recordFileName([s.to, year]), text };
+}
+
+export interface ReaderSent {
+  reader: string;
+  draft?: DraftChoice;
+  sent: string | null;
+  /** When their feedback came in, or null until it does. */
+  feedback: string | null;
+}
+
+/** A reader's record of one draft: its note, with a Feedback heading to write it under, and its name, `Reader - Draft 3`. */
+export function readerRecord(r: ReaderSent): { name: string; text: string } {
+  const text = recordNote(
+    [
+      ["reader", r.reader],
+      ["draft", r.draft ? linkTo(r.draft.path, r.draft.label) : null],
+      ["sent", r.sent],
+      ["feedback", r.feedback],
+    ],
+    "## Feedback",
+  );
+  return { name: recordFileName([r.reader, r.draft?.title ?? ""]), text };
 }

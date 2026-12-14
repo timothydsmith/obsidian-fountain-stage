@@ -4,7 +4,7 @@ import type { App, EventRef, Hotkey } from "obsidian";
  * Obsidian's own editor settings (Settings → Editor) and link updating, which live in the
  * vault config, the hotkeys of Obsidian's own commands, and the Daily notes
  * core plugin's settings. `getConfig`, the `config-changed` event, the hotkey
- * manager and the core plugins (Daily notes, and whether Bases is on) aren't in Obsidian's
+ * manager, the core plugins (Daily notes, and whether Bases is on) and property types aren't in Obsidian's
  * public typings, so all access goes through this file. Obsidian's
  * markdown editor reads and listens to them the same way.
  */
@@ -83,4 +83,21 @@ export function dailyNotesSettings(app: App): { folder: string; format: string }
 export function basesEnabled(app: App): boolean {
   const plugins = (app as unknown as { internalPlugins?: InternalPlugins }).internalPlugins;
   return !!plugins?.getEnabledPluginById?.("bases");
+}
+
+interface MetadataTypeManager {
+  /** The type the vault has given a property, if it's given one. */
+  getAssignedWidget?(name: string): string | null | undefined;
+  setType?(name: string, type: string): unknown;
+}
+
+/**
+ * Gives properties the Date type, so a blank one shows a date picker,
+ * unless the vault has given them a type already. Obsidian keeps these in
+ * the vault's property types, which aren't in its public typings.
+ */
+export async function assignDateProperties(app: App, names: readonly string[]): Promise<void> {
+  const manager = (app as unknown as { metadataTypeManager?: MetadataTypeManager }).metadataTypeManager;
+  if (!manager?.setType || !manager.getAssignedWidget) return;
+  for (const name of names) if (!manager.getAssignedWidget(name)) await manager.setType(name, "date");
 }

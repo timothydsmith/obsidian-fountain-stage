@@ -5,10 +5,10 @@
 
 import { type App, Notice, TFile, TFolder, type WorkspaceLeaf } from "obsidian";
 import { FOUNTAIN_EXTENSION } from "./files";
-import { draftLabel, type FrozenDraft } from "./changes";
-import { BASE_NAME, type DraftChoice, type RecordKind, recordFolder, recordsBase, recordsFolder } from "./fountain/records";
+import { draftLabel, draftTitle, type FrozenDraft } from "./changes";
+import { BASE_NAME, DATE_PROPERTIES, type DraftChoice, type RecordKind, recordFolder, recordsBase, recordsFolder } from "./fountain/records";
 import { compareFrozenDrafts, parseFrozenDraftName } from "./fountain/titlePage";
-import { basesEnabled } from "./obsidianConfig";
+import { assignDateProperties, basesEnabled } from "./obsidianConfig";
 import { foldersToMake } from "./setupPlan";
 
 export class Records {
@@ -43,11 +43,14 @@ export class Records {
   /**
    * Makes a record's note in its kind's folder, named `name` (with a number
    * after it if that's taken), and the base if it isn't there yet, then
-   * opens the note.
+   * opens the note. Its date properties are given the Date type first,
+   * unless the vault has given them one.
    */
   async add(kind: RecordKind, name: string, text: string): Promise<TFile> {
     const folder = recordFolder(this.folder(), kind);
     await this.makeFolders(folder);
+    // So a date left blank shows a date picker, here and in the base.
+    await assignDateProperties(this.app, DATE_PROPERTIES[kind]);
     let path = `${folder}/${name}.md`;
     for (let n = 2; this.app.vault.getAbstractFileByPath(path); n++) path = `${folder}/${name} ${n}.md`;
     const file = await this.app.vault.create(path, text);
@@ -69,7 +72,7 @@ export class Records {
       .map((d) => {
         const pdf = this.app.vault.getAbstractFileByPath(`${d.file.path.slice(0, -d.file.extension.length)}pdf`);
         const label = titles.size > 1 ? `${d.name.title}, ${draftLabel(d)}` : draftLabel(d);
-        return { label, path: d.file.path, pdf: pdf instanceof TFile ? pdf.path : undefined };
+        return { label, title: draftTitle(d.name), path: d.file.path, pdf: pdf instanceof TFile ? pdf.path : undefined };
       });
   }
 

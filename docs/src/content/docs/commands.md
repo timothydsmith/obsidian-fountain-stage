@@ -130,6 +130,7 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 |---|---|
 | Open records | – |
 | Add submission | – |
+| Add reader | – |
 
 ## Export
 
