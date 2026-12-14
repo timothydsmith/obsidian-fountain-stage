@@ -4,23 +4,32 @@ import { type App, Modal, Notice, Setting } from "obsidian";
 import type { FountainView } from "./editor/FountainView";
 import { itemAt, buildOutline, type OutlineItem } from "./fountain/outline";
 import { formatTarget, headingTarget, headingTargetEdits, parseDuration, playTarget, playTargetEdits } from "./fountain/targets";
+import { parseTargetDate, playTargetDate } from "./fountain/goals";
 import { plainTitle } from "./fountain/titlePage";
+import { dayLabel } from "./fountain/writingLog";
 
 const KIND_NAMES: Record<OutlineItem["kind"], string> = { act: "act", scene: "scene", section: "beat", action: "action beat" };
 
-/** Asks for a target, starting from the current one. Blank takes it off. */
+/**
+ * Asks for a target, starting from the current one. Blank takes it off.
+ * The play's target also asks for a date to reach it by (`date` is the
+ * current one, or null for none), blank for none.
+ */
 class TargetModal extends Modal {
   private value: string;
+  private dateValue: string;
 
   constructor(
     app: App,
     private readonly title: string,
     private readonly about: string,
     current: number | undefined,
-    private readonly onSet: (seconds: number | null) => void,
+    private readonly onSet: (seconds: number | null, date: string | null) => void,
+    private readonly date?: string | null,
   ) {
     super(app);
     this.value = current === undefined ? "" : formatTarget(current);
+    this.dateValue = date ? dayLabel(date) : "";
   }
 
   onOpen(): void {
@@ -45,6 +54,23 @@ class TargetModal extends Modal {
           text.inputEl.select();
         }, 0);
       });
+    if (this.date !== undefined) {
+      new Setting(this.contentEl)
+        .setName("By")
+        .setDesc("The date to reach it by, such as 1 March 2027. The status bar then gives the pace: how much to write, or cut, each day. Leave it blank for none.")
+        .addText((text) => {
+          text
+            .setPlaceholder("1 March 2027")
+            .setValue(this.dateValue)
+            .onChange((value) => (this.dateValue = value));
+          text.inputEl.addEventListener("keydown", (evt) => {
+            if (evt.key === "Enter" && !evt.isComposing) {
+              evt.preventDefault();
+              this.set();
+            }
+          });
+        });
+    }
     new Setting(this.contentEl)
       .addButton((button) => button.setButtonText("Cancel").onClick(() => this.close()))
       .addButton((button) => button.setButtonText("Set").setCta().onClick(() => this.set()));
@@ -55,17 +81,27 @@ class TargetModal extends Modal {
   }
 
   private set(): void {
+    // A date needs a target; taking the target off takes the date with it.
     if (!this.value.trim()) {
-      this.onSet(null);
+      this.onSet(null, null);
       this.close();
       return;
+    }
+    let date: string | null = null;
+    if (this.date !== undefined && this.dateValue.trim()) {
+      const parsed = parseTargetDate(this.dateValue);
+      if (parsed === undefined) {
+        new Notice(`Couldn't read "${this.dateValue.trim()}" as a date. Try 1 March 2027.`);
+        return;
+      }
+      date = parsed;
     }
     const seconds = parseDuration(this.value);
     if (seconds === undefined || seconds <= 0) {
       new Notice(`Couldn't read "${this.value.trim()}" as a length of time. Try 10 min, 1 h 30 min or 12:30.`);
       return;
     }
-    this.onSet(seconds);
+    this.onSet(seconds, date);
     this.close();
   }
 }
@@ -81,14 +117,21 @@ export function setHeadingTarget(app: App, view: FountainView, item: OutlineItem
   }).open();
 }
 
-/** Asks for the play's target, and writes it on the title page. */
+/** Asks for the play's target and the date to reach it by, and writes them on the title page. */
 export function setPlayTarget(app: App, view: FountainView): void {
   if (view.refuseIfFrozen()) return;
-  const current = playTarget(view.script());
-  new TargetModal(app, "Runtime target for the play", "How long the whole play should run.", current, (seconds) => {
-    const script = view.script();
-    view.applyChanges(playTargetEdits(view.getViewData(), script, seconds, plainTitle(script) || view.file?.basename || "Untitled"));
-  }).open();
+  const script = view.script();
+  new TargetModal(
+    app,
+    "Runtime target for the play",
+    "How long the whole play should run, and by when.",
+    playTarget(script),
+    (seconds, date) => {
+      const now = view.script();
+      view.applyChanges(playTargetEdits(view.getViewData(), now, seconds, plainTitle(now) || view.file?.basename || "Untitled", date));
+    },
+    playTargetDate(script) ?? null,
+  ).open();
 }
 
 /** Asks for the target of the act, scene or section the cursor is in. */

@@ -76,9 +76,11 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - Comparing drafts: a Changes tab of what's changed since a frozen draft, a tint on changed lines, and a frozen draft side by side with the script, scrolling with it. See [Changes since a draft](#changes-since-a-draft).
 - Alternate lines: keep other versions of a speech in notes under it, and switch which is live. See [Alternate lines](#alternate-lines).
 - Pass checklists: name a rewrite pass and tick scenes off in the outline, or let the scenes you change tick themselves. See [Passes](#passes).
+- **Show script notes** lists every note in the script by scene, filtered by prefix (`[[TODO: …]]`, `[[Q: …]]`), and ticks them off as resolved, writing DONE into the note. See [Script notes](#script-notes).
 - Checks on the draft: names written two ways, stage directions an actor can't play, overlap slashes with no one to come in, repeated phrases, scenes thick with pauses, entrances and exits that don't add up, each character's voice, filler words and a map of speech lengths, in a Checks tab and, if you like, underlined in the script. See [Checks](#checks).
 - Table read: the script read aloud, a voice for each character, leaving the parts you read to you. See [Table read](#table-read).
 - Typewriter mode, which keeps the line you're writing in the middle of the screen and fades the rest, and timed writing sprints with a word count. See [Focus](#focus).
+- A writing log, kept as you go: the words you add and the time you spend typing, day by day, in a note beside the script and, if you like, in the daily note, with a daily word goal, the pace to a runtime target by a date, and a Writing progress tab with a calendar of writing days. See [Writing log and goals](#writing-log-and-goals).
 - A story outline: story beats and action beats as sections, planned in the outline, from a framework such as Save the Cat if you like, and a beat map of the play as a timeline. See [Story outline](#story-outline).
 - Links to notes in your vault, `[[>Note]]`, which open the note, show its preview, follow it when it's renamed, and can add it to the end of the PDF. See [Linked notes](#linked-notes).
 - Rehearsal pages: lock a draft's page numbers for rehearsal, then issue only the pages that change, numbered to fit around the others (23A, 23B) and marked in the margin. See [Rehearsal pages](#rehearsal-pages).
@@ -193,6 +195,32 @@ A pass is a run through the play with one thing in mind, such as a dialogue pass
 
 The script outline shows the current pass at the top, with how many scenes are done, and a tick box beside each scene. Tick scenes there or in the note. A scene you change during the pass, so that it differs from the latest frozen draft, ticks itself. Scenes that already differed when the pass started don't, and neither does a scene you've unticked. A scene written since the pass started is added to its list when it's ticked. **Open passes note** opens the note.
 
+## Script notes
+
+Notes are Fountain's double brackets, `[[like this]]`, anywhere in the script: on a line of their own, in a stage direction or in dialogue. They never print, unless you export with **Include notes** (see [Exporting to PDF](#exporting-to-pdf)), and reading view hides them.
+
+**Show script notes**, from the command palette or a script's **More options** menu, opens a tab beside the script listing every note in it, under the scene it's in. It follows the script you're in and updates as you write. Click a note, or a scene, to go to it.
+
+Links to notes (`[[>…]]`), runtime targets (`[[target: 2 min]]`) and alternate lines (`[[alt: …]]`) aren't listed, since they do other jobs. Nor are notes in the boneyard.
+
+### Prefixes
+
+A word and a colon at the start of a note is its prefix: `[[TODO: tighten this]]`, `[[Q: who's at the door?]]`, `[[CUT: the whole speech?]]`. Use whichever words suit you. The tab shows each note's prefix beside it, and **Show** picks which notes to list: all of them, those with one prefix, or those without a prefix.
+
+### Ticking notes off
+
+Tick a note when it's resolved. The tab writes it into the script, so the note stays plain Fountain and other apps can read it:
+
+| The note | Ticked off |
+| --- | --- |
+| `[[TODO: tighten this]]` | `[[DONE: tighten this]]` |
+| `[[Q: who's at the door?]]` | `[[DONE Q: who's at the door?]]` |
+| `[[a note with no prefix]]` | `[[DONE: a note with no prefix]]` |
+
+Unticking puts DONE back to TODO, or takes it off another prefix, so `[[DONE Q: …]]` is `[[Q: …]]` again. A note that's DONE on its own is listed under TODO. You can also write DONE yourself; the tab reads it the same way.
+
+Done notes are hidden until you turn on **Show done**, when they're struck through. A note you tick stays in the list, struck through, until you change what's shown, so the list doesn't move under the pointer. Each tick is one step to undo in the script, and isn't counted as writing in the [writing log](#writing-log-and-goals). A frozen draft's notes can't be ticked until you unfreeze it.
+
 ## Checks
 
 **Show checks**, also in a script's **More options** menu, opens the Checks tab beside the script. It follows the script you're in and updates as you write. Each finding links to its line. The checks point at things to look at, not mistakes, so dismiss any you're happy with: the button beside it hides it until the text it's about changes. **Show dismissed** at the top shows them again, faintly, to bring one back.
@@ -280,9 +308,11 @@ The lines being read are highlighted and kept in view. When it comes to a part y
 
 Right-click an act, scene or section in the outline (press and hold, on a phone) and choose **Set runtime target**, or **Set runtime target for the play**. The commands **Set runtime target for this scene** (the act, scene or section the cursor is in) and **Set runtime target for the play** do the same. Write the target as `10 min`, `1 h 30 min`, `45 s`, `12:30` (minutes and seconds) or a number of minutes. Leave it blank to take it off.
 
+The play's target can have a date to reach it by, such as `1 March 2027`, in the dialog's **By** box. The status bar then gives the pace when you hover over the runtime or today's words: the runtime still to write each day, today included, and about how many words (or pages, if runtime comes from pages) that is, such as "3 min a day (about 450 words)". If the play runs over its target, it's what to cut a day instead. The date goes on the title page as `Target date: 1 March 2027`, which never prints. Taking the target off takes the date with it.
+
 The outline shows how far over or under its target each one runs, beside its runtime: "2 min over" in red, "3 min under" or "on target" (within 15 seconds, or 5 % of a long target). With a target for the play, a row at the top of the outline shows the whole play's runtime against it, and so does the status bar.
 
-Targets live in the script, so they move with a scene and survive a renamed heading. The play's is a title-page key, `Target: 1 h 30 min`. A heading's is a note on the line under it (after any synopsis), `[[target: 10 min]]`. Neither prints, even with notes included, and neither counts as a change since a draft.
+Targets live in the script, so they move with a scene and survive a renamed heading. The play's is a title-page key, `Target: 1 h 30 min`, with its date in another, `Target date: 1 March 2027`. A heading's is a note on the line under it (after any synopsis), `[[target: 10 min]]`. Neither prints, even with notes included, and neither counts as a change since a draft.
 
 ### Read-throughs
 
@@ -294,6 +324,23 @@ At the end, the times go in a note beside the script, `Play - Readings.md`, one 
 
 - **Typewriter mode**, from the command palette (**Toggle typewriter mode**) or a script's **More options** menu, keeps the cursor's line in the middle of the screen as you type and move with the keys, and fades everything but the paragraph you're in. Clicking doesn't scroll, so the text stays under the pointer. It stays on, in every script, until you turn it off.
 - **Start sprint** asks how many minutes to write for, then counts down in a strip at the top of the script, with the words you've added since it started. When the time's up it says how many words you wrote. **Stop sprint** ends it early.
+
+## Writing log and goals
+
+Fountain Stage keeps a writing log as you go, with nothing to start or stop: a note beside the script, `Script - Writing log.md`, with a row for each day you write, giving the words added to the script (less those taken out, as a sprint counts them) and the minutes spent typing in it. A pause of up to 5 minutes between keystrokes counts as writing; a longer one stops the clock. Edits made by commands, such as a rename, count as words but not as time. Only the play counts: not the title page, frozen drafts, cuts files or the line bank.
+
+The note is kept up to date about once a minute while you write, and syncs like any note: a phone and a computer each add their own words and minutes to the day's row. Turn on **Add to the daily note** in settings to keep a line for the script in today's daily note too (`- [[Still - Writing log|Still]]: 312 words, 45 min`), updated in place through the day. It uses the Daily notes core plugin's folder and date format, and only writes to a daily note that's already there.
+
+Set a **Daily word goal** in settings and the status bar shows today's words against it ("312 / 500 words today"), as does a sprint's strip. Give the play's [runtime target](#targets) a date to reach it by, and hovering over the runtime or today's words gives the pace: the runtime still to write each day, today included, and about how many words that is ("14 s a day (about 35 words)"), or what to cut a day if the play runs over.
+
+### Writing progress
+
+**Show writing progress**, from the command palette or a script's **More options** menu, opens a tab beside the script with your writing from the log. It follows the script you're in, and it's where a phone shows the pace, having no status bar.
+
+- **Totals:** words and typing time today (against the daily goal, if there is one), words in the last seven days, and the days, words and typing time logged.
+- **Runtime target:** the runtime against the play's target, and the pace to its date. **Set target** (or **Change target**) sets both.
+- **Writing days:** a calendar with a square a day and a column a week, up to a year ending this week, each day shaded by the words added. Grey days had typing but added no words, or cut more than they added. Hover for a day's words and typing time. A table under it gives each month's days, words and typing time.
+- **Drafts:** once the play has a frozen draft, the writing that went into each: the days after the draft before it was frozen, up to its own freeze, and the working draft since the last one. The log only has days since it began, so drafts frozen before then show none.
 
 ## Rehearsal pages
 
@@ -539,6 +586,7 @@ Layout:
 | `src/editor/changeTint.ts`, `src/sideBySide.ts` | The tint on changed lines, and scrolling a draft side by side with the script |
 | `src/fountain/alternates.ts`, `src/alternateCommands.ts` | Alternate lines: finding a speech's alternates and switching them, and the commands |
 | `src/fountain/passes.ts`, `src/passes.ts` | Pass checklists: the passes note's format, and ticking scenes from the outline and as they change |
+| `src/fountain/scriptNotes.ts`, `src/scriptNotesView.ts` | The Script notes tab: finding notes and their prefixes, ticking them off, and the tab |
 | `src/fountain/checks/`, `src/checks.ts`, `src/checksView.ts`, `src/editor/checkMarks.ts` | Checks: each check, running them and remembering dismissed findings, the Checks tab, and the marks in the editor |
 | `src/fountain/pauses.ts`, `src/pauseWordsModal.ts` | Pause words: finding them in a script and timing them, and the settings page for them |
 | `src/fountain/parser.ts` | Fountain parser, ported from fountain2pdf, with source positions |
@@ -548,6 +596,9 @@ Layout:
 | `src/fountain/targets.ts`, `src/targetCommands.ts` | Runtime targets: reading and writing them, and setting them |
 | `src/fountain/readings.ts`, `src/readThrough.ts` | Read-throughs: the readings note and calibrating the estimate, and timing a reading |
 | `src/editor/typewriter.ts`, `src/sprint.ts` | Typewriter mode and sprints |
+| `src/writingLog.ts`, `src/fountain/writingLog.ts`, `src/editor/writtenBy.ts` | The writing log: counting what each edit wrote, keeping the counts until they're logged, and the log note and daily note line |
+| `src/fountain/goals.ts` | Goals: the target date and the pace to the runtime target |
+| `src/writingView.ts`, `src/fountain/writingStats.ts`, `src/charts/calendarChart.ts` | The Writing progress tab: the tab, its figures by month and by draft, and the calendar of writing days |
 | `src/fountain/stage.ts`, `src/onStage.ts`, `src/fountain/checks/entrances.ts` | Who's on stage: finding entrances and exits, the status bar and command, and the Entrances and exits check |
 | `src/fountain/cast.ts` | The smallest cast and sharing out the parts |
 | `src/fountain/breakdown.ts`, `src/breakdownCommand.ts` | Writing the cast list and scene breakdown, and the command |

@@ -104,7 +104,7 @@ export interface ParsedScript {
 }
 
 const SCENE_HEADING_RE = /^(INT|EXT|EST|INT\.?\/EXT|I\/E)[.\s]/i;
-const TITLE_PAGE_KEY_RE = /^([A-Za-z][A-Za-z0-9 _-]*):\s*(.*)$/;
+export const TITLE_PAGE_KEY_RE = /^([A-Za-z][A-Za-z0-9 _-]*):\s*(.*)$/;
 const TRANSITION_RE = /^[A-Z0-9 .'-]+TO:$/;
 const PAGE_BREAK_RE = /^={3,}$/;
 const SECTION_RE = /^(#+)\s*(.*)$/;

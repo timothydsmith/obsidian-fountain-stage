@@ -4,7 +4,7 @@ Last updated 13 December 2026.
 
 ## Where things stand
 
-Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)). Version 1.1.0 shipped the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: the rest of reporting and project management, between 1.0 and 2.0, starting with writing habits for 1.3.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.3.0 shipped on 14 December 2026, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: records of the play, for 1.4.0, and the rest of reporting and project management, between 1.0 and 2.0. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -435,6 +435,22 @@ Decided 13 December 2026. One release, built on `dev` in this order, each piece 
 2. **Relationship map**, as a matrix: a character-by-character grid, each cell shaded by the scenes the two share, with how often one speaks straight after the other in the readout. Pairs who never meet are empty cells.
 3. **Draft history.** Runtime, pages, cast size and words for every frozen draft of the script and the working draft, as small line charts, one per measure, with the drafts in order, evenly spaced: several drafts are often frozen the same day, so spacing by date would pile them up. Dates are in the readout and the table. Each chart has its own scale, at least a fifth of its largest value from top to bottom, so a small change looks small. No section without at least one frozen draft. Frozen drafts are read and laid out once, while unchanged, and the section fills in last.
 4. **Character journey**, a tab: for the character picked, every scene they're in, their share of the dialogue act by act (or scene by scene in a play without acts), and all their lines in order, each going to its place in the script.
+
+## Writing habits (released in 1.3.0, 14 December 2026)
+
+Decided 13 December 2026. One release, built on `dev` in this order, each piece committed when it's done, and released together as 1.3.0.
+
+- **What counts.** Words are net words added to the working script, as a sprint counts them, so cutting counts against the day; the title page, frozen drafts and the files beside the script don't count. Writing time is time spent typing in the script: a minute counts when you type in it, and a gap of up to 5 minutes between keystrokes counts too, as thinking time; a longer gap stops the clock. Edits made by commands (rename, freeze, cuts) count as words but not as typing time.
+- **The record is a note.** `Script - Writing log.md` beside the script, a table with a row a day (date, words, minutes), like the Readings note. It's kept up to date as you write, at most once a minute and when the script closes. Each device adds its own counts to the day's row after reading the note again, so a phone and a computer synced with each other add up rather than overwrite.
+- **And the daily note, if wanted.** A setting, off by default, keeps a line for the script in today's daily note ("Still: 312 words, 45 min"), updated in place through the day. It uses the Daily notes core plugin's folder and date format (read through `obsidianConfig.ts`) and only writes to a daily note that already exists, since creating one is the Daily notes plugin's job, templates and all.
+- **A tab of its own.** Goals, pace and the record show in a Writing progress tab beside the script, following the script as the report does (`ScriptTabView`). Today's words and the goal also show in the status bar, and in the sprint strip during a sprint.
+
+1. **Writing log and writing time.** Counting words and typing time per day, the log note, and the daily note line.
+2. **Goals and pace.**
+   - **Daily goal:** words a day, a setting (one play per vault), blank for none. Today against it in the status bar.
+   - **Target date:** a `Target date: 1 March 2027` title-page key beside `Target:`, never printed. The pace is the runtime still needed divided by the days left, today included, given as runtime and words a day (at the runtime's words per minute). Over the target, it's what to cut a day. Set and cleared with the play's target (the dialog asks for both), and from the Writing progress tab. The pace shows in the hover text of the runtime and of today's words in the status bar.
+3. **The Writing progress tab** (**Show writing progress**). Today against the goal, the last seven days and everything logged; the target, the date and the pace, with a button to set them; a calendar of writing days, a column a week up to a year, each shaded by its words, with a hover readout and a table of each month under it; and words and typing time for each draft, the days after one freeze up to the next, from the frozen drafts' dates.
+4. **Notes tracker**, a Script notes tab: every `[[note]]` in the script, by scene, except link notes (`[[>…]]`), target notes and alternates. A note's prefix is a word before a colon at its start (`[[TODO: …]]`, `[[Q: …]]`), and the tab can be filtered by prefix. Each note goes to its place in the script. Ticking a note off rewrites its prefix in the script: `[[TODO: cut this]]` becomes `[[DONE: cut this]]`, other prefixes are kept after it (`[[DONE Q: who's at the door?]]`), and a note with no prefix gains one. Unticking turns `DONE` back into `TODO`, and `DONE Q:` back into `Q:`; a note that's DONE on its own is listed under TODO. Done notes can be hidden. Ticking is one step to undo and isn't counted in the writing log. **Show script notes** opens it. Notes stay plain Fountain and never print.
 
 ## After 1.0: project management, alongside reporting
 

@@ -18,10 +18,13 @@ const ACTION_DEPTHS = { "2": "## and deeper", "3": "### and deeper", "4": "#### 
 
 /** The settings the tab's controls read and write, each by its own key. */
 const FOLDER_KEYS = ["stylesFolder", "fontsFolder", "draftsFolder", "beatNotesFolder", "frameworksFolder"] as const;
-const CONTROL_KEYS = [...FOLDER_KEYS, "showPageBreaks", "showCheckMarks", "runtimeMethod", "wordsPerMinute", "minutesPerPage", "actionDepth"] as const;
+const CONTROL_KEYS = [...FOLDER_KEYS, "showPageBreaks", "showCheckMarks", "dailyNoteLine", "dailyWordGoal", "runtimeMethod", "wordsPerMinute", "minutesPerPage", "actionDepth"] as const;
 type ControlKey = (typeof CONTROL_KEYS)[number];
 const isControlKey = (key: string): key is ControlKey => (CONTROL_KEYS as readonly string[]).includes(key);
 const isFolderKey = (key: string): key is (typeof FOLDER_KEYS)[number] => (FOLDER_KEYS as readonly string[]).includes(key);
+
+/** A goal of 0 or more words; a blank box, read as NaN, is no goal. */
+const wordGoal = (n: number): string | undefined => (Number.isNaN(n) || n >= 0 ? undefined : "Enter a number of words, or leave it blank.");
 
 /** A positive number, or the reason it isn't. */
 const positive = (n: number): string | undefined => (Number.isFinite(n) && n > 0 ? undefined : "Enter a number more than 0.");
@@ -100,6 +103,24 @@ export class FountainStageSettingTab extends PluginSettingTab {
             desc: "Freeze draft saves a copy of the script here. Scripts in this folder open read-only, in reading view.",
             aliases: ["Freeze draft", "Frozen drafts"],
             control: { type: "folder", key: "draftsFolder", placeholder: FOLDER_PLACEHOLDER },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Writing log and goals",
+        items: [
+          {
+            name: "Daily word goal",
+            desc: "Words to add to the script each day. The status bar shows today's words against it. Leave it blank for no goal.",
+            aliases: ["Goal", "Words a day", "Word count"],
+            control: { type: "number", key: "dailyWordGoal", min: 0, placeholder: "None", validate: wordGoal },
+          },
+          {
+            name: "Add to the daily note",
+            desc: "Keep a line for the script in today's daily note, with the words written and time spent typing, linked to the writing log beside the script. Needs the Daily notes core plugin, and only writes to a daily note that's already there.",
+            aliases: ["Daily notes", "Writing time", "Word count"],
+            control: { type: "toggle", key: "dailyNoteLine" },
           },
         ],
       },
@@ -195,6 +216,8 @@ export class FountainStageSettingTab extends PluginSettingTab {
     if (!isControlKey(key)) return undefined;
     // The dropdown's options are keyed by strings.
     if (key === "actionDepth") return String(this.settings.actionDepth);
+    // No goal shows as a blank box.
+    if (key === "dailyWordGoal") return this.settings.dailyWordGoal || undefined;
     return this.settings[key];
   }
 
@@ -209,7 +232,11 @@ export class FountainStageSettingTab extends PluginSettingTab {
     } else if (key === "actionDepth") {
       const depth = Number(value);
       settings.actionDepth = [2, 3, 4].includes(depth) ? depth : 2;
-    } else if (key === "showPageBreaks" || key === "showCheckMarks") {
+    } else if (key === "dailyWordGoal") {
+      // Blank or 0 is no goal.
+      const n = Number(value);
+      settings.dailyWordGoal = Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+    } else if (key === "showPageBreaks" || key === "showCheckMarks" || key === "dailyNoteLine") {
       settings[key] = value === true;
     } else {
       // Words per minute and minutes per page, already checked as positive.

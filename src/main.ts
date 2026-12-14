@@ -37,18 +37,22 @@ import { pageAtLine, pageLabel } from "./pdf/pageBreaks";
 import { mergeCharacters, renameCharacter } from "./renameCharacterModal";
 import { ReportView, VIEW_TYPE_REPORT } from "./reportView";
 import { JourneyView, VIEW_TYPE_JOURNEY } from "./journeyView";
+import { VIEW_TYPE_WRITING, WritingView } from "./writingView";
+import { ScriptNotesView, VIEW_TYPE_SCRIPT_NOTES } from "./scriptNotesView";
 import { speakerAt } from "./fountain/journey";
 import { Passes } from "./passes";
 import { Rehearsal } from "./rehearsal";
 import { SideBySide } from "./sideBySide";
 import { Sprints } from "./sprint";
+import { WRITING_LOG_FLUSH_MS, WritingLog } from "./writingLog";
 import { ReadThroughs } from "./readThrough";
 import { TableReads, warmUpVoices } from "./tableRead";
 import { calibrate } from "./fountain/readings";
 import { playTarget, targetDelta } from "./fountain/targets";
 import { setPlayTarget, setTargetHere } from "./targetCommands";
 import { FountainStageSettingTab } from "./settings";
-import { longDate } from "./fountain/titlePage";
+import { isoDate, longDate } from "./fountain/titlePage";
+import { daysText, type Pace, pace, paceText, playTargetDate, todayText } from "./fountain/goals";
 import { type CommandTable, registerCommands, scriptMenuItems } from "./commands";
 import { OnStage } from "./onStage";
 import { generateBreakdown } from "./breakdownCommand";
@@ -82,6 +86,7 @@ export default class FountainStagePlugin extends Plugin {
   private checks!: Checks;
   private rehearsal!: Rehearsal;
   private sprints!: Sprints;
+  private writingLog!: WritingLog;
   private readonly onStage = new OnStage();
   private readThroughs!: ReadThroughs;
   private tableReads!: TableReads;
@@ -106,8 +111,21 @@ export default class FountainStagePlugin extends Plugin {
         void this.saveData(this.settings);
       },
       () => this.scriptViews(),
+      (view) => {
+        const today = this.writingLog.today(view);
+        return today && todayText(today.words, this.settings.dailyWordGoal);
+      },
     );
     this.register(() => this.sprints.cancel());
+    this.writingLog = new WritingLog(this.app, {
+      counts: (file) => !this.cuts.inDraftsFolder(file) && !this.cuts.isLineBank(file),
+      dailyNoteLine: () => this.settings.dailyNoteLine,
+    });
+    this.registerInterval(window.setInterval(() => void this.writingLog.flush(), WRITING_LOG_FLUSH_MS));
+    // A phone may stop the app once it's in the background, so what's written goes to the log first.
+    this.registerDomEvent(activeDocument, "visibilitychange", () => {
+      if (activeDocument.visibilityState === "hidden") void this.writingLog.flush();
+    });
     this.readThroughs = new ReadThroughs(
       this.app,
       {
@@ -139,6 +157,11 @@ export default class FountainStagePlugin extends Plugin {
       this.registerEvent(this.app.workspace.on("layout-change", () => this.passes.sync(this.scriptViews())));
     });
     this.registerEvent(this.app.vault.on("modify", (file) => this.passes.fileChanged(file.path)));
+    this.registerEvent(
+      this.app.vault.on("modify", (file) => {
+        if (file instanceof TFile) this.writingLog.fileChanged(file);
+      }),
+    );
     this.registerEvent(this.app.vault.on("delete", (file) => this.passes.fileChanged(file.path)));
     this.registerEvent(
       this.app.vault.on("rename", (file, oldPath) => {
@@ -205,6 +228,7 @@ export default class FountainStagePlugin extends Plugin {
             const from = view.file?.path ?? "";
             return this.app.vault.getMarkdownFiles().map((file) => this.app.metadataCache.fileToLinktext(file, from, true));
           },
+          wrote: (view, words, typing) => this.writingLog.wrote(view, words, typing),
         }),
     );
     this.watchLinkedNotes();
@@ -266,6 +290,23 @@ export default class FountainStagePlugin extends Plugin {
           showSideBySide: (view) => void this.sideBySide.open(view),
         }),
     );
+    this.registerView(
+      VIEW_TYPE_WRITING,
+      (leaf) =>
+        new WritingView(leaf, {
+          days: (view) => this.writingLog.days(view),
+          goal: () => this.settings.dailyWordGoal,
+          runtime: (view) => this.timelineOf(view)?.total,
+          pace: (view) => this.paceOf(view),
+          drafts: (view) => [
+            ...this.changes.draftsOf(view).map((d) => ({ title: draftTitle(d.name), frozen: d.name.date })),
+            ...(this.changes.ownDraft(view) ? [] : [{ title: "Working draft" }]),
+          ],
+          setTarget: (view) => setPlayTarget(this.app, view),
+          onLogChange: (listener) => this.writingLog.onChange(listener),
+        }),
+    );
+    this.registerView(VIEW_TYPE_SCRIPT_NOTES, (leaf) => new ScriptNotesView(leaf));
     this.registerView(VIEW_TYPE_JOURNEY, (leaf) => new JourneyView(leaf, { reportOf: (view) => this.reportOf(view) }));
     this.registerView(
       VIEW_TYPE_CHECKS,
@@ -441,6 +482,8 @@ export default class FountainStagePlugin extends Plugin {
 
         // Panels.
         { id: "show-report", name: "Show script report", icon: "table", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_REPORT, view) },
+        { id: "show-script-notes", name: "Show script notes", icon: "sticky-note", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_SCRIPT_NOTES, view) },
+        { id: "show-writing-progress", name: "Show writing progress", icon: "pencil-line", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_WRITING, view) },
         { id: "show-character-journey", name: "Show character journey", icon: "footprints", menu: "panels", run: (view) => void this.showJourney(view) },
         { id: "save-report", name: "Save script report as note", icon: "file-text", run: (view) => void this.saveReport(view) },
         { id: "export-report-csv", name: "Export script report to CSV", icon: "file-spreadsheet", run: (view) => void this.exportReportCsv(view) },
@@ -583,6 +626,17 @@ export default class FountainStagePlugin extends Plugin {
     await workspace.revealLeaf(leaf);
   }
 
+  /** The pace to the play's runtime target by its target date, if it has both and a runtime. */
+  private paceOf(view: FountainView): Pace | undefined {
+    const script = view.script();
+    const target = playTarget(script);
+    const date = playTargetDate(script);
+    const t = this.timelineOf(view);
+    if (target === undefined || date === undefined || !t) return undefined;
+    const { runtimeMethod: method, wordsPerMinute, minutesPerPage } = this.settings;
+    return pace(t.total, target, targetDelta(t.total, target).on, isoDate(new Date()), date, { method, wordsPerMinute, minutesPerPage });
+  }
+
   /** Shows the character journey tab, following whoever's speaking at the cursor, if anyone is. */
   private async showJourney(view: FountainView): Promise<void> {
     const speaker = speakerAt(view.script(), view.currentLine());
@@ -610,6 +664,8 @@ export default class FountainStagePlugin extends Plugin {
     pageEl.addClass("fountain-stage-page");
     const runtimeEl = this.addStatusBarItem();
     runtimeEl.addClass("fountain-stage-runtime");
+    const todayEl = this.addStatusBarItem();
+    todayEl.addClass("fountain-stage-today");
     let script: FountainView | null = null;
     let unsubscribe: (() => void) | null = null;
     let frame: number | null = null;
@@ -649,17 +705,45 @@ export default class FountainStagePlugin extends Plugin {
       const against = delta === undefined ? "" : delta.on ? ", on target" : `, ${formatDuration(delta.seconds)} ${delta.over ? "over" : "under"}`;
       runtimeEl.setText(`Runtime ${formatDuration(t.total)}${against}`);
       const method = this.settings.runtimeMethod === "words" ? "from the words spoken" : "from the number of pages";
-      runtimeEl.setAttribute("aria-label", [`Estimated runtime, ${method}`, target === undefined ? "" : `Target ${formatDuration(target)}`].filter(Boolean).join("\n"));
+      const p = this.paceOf(view);
+      runtimeEl.setAttribute(
+        "aria-label",
+        [`Estimated runtime, ${method}`, target === undefined ? "" : `Target ${formatDuration(target)}`, p ? `${daysText(p)}: ${paceText(p)}` : ""].filter(Boolean).join("\n"),
+      );
       runtimeEl.setAttribute("data-tooltip-position", "top");
+    };
+    const showToday = (view: FountainView) => {
+      const today = this.writingLog.today(view);
+      const goal = this.settings.dailyWordGoal;
+      const p = this.paceOf(view);
+      const shown = today !== undefined && (goal > 0 || p !== undefined || today.words !== 0 || today.minutes > 0);
+      todayEl.toggle(shown);
+      if (!today || !shown) return;
+      todayEl.setText(todayText(today.words, goal));
+      const typed = today.minutes > 0 ? ` and ${formatDuration(today.minutes * 60)} typing` : "";
+      todayEl.setAttribute(
+        "aria-label",
+        [
+          `Written today: ${todayText(today.words, 0).replace(/ today$/, "")}${typed}`,
+          goal > 0 ? `Goal: ${goal.toLocaleString("en-US")} words a day` : "",
+          p ? `Runtime target: ${daysText(p)}, ${paceText(p)}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      );
+      todayEl.setAttribute("data-tooltip-position", "top");
     };
     const update = () => {
       frame = null;
-      for (const el of [lineTypeEl, stageEl, pageEl, runtimeEl]) el.toggle(script !== null);
+      for (const el of [lineTypeEl, stageEl, pageEl, runtimeEl, todayEl]) el.toggle(script !== null);
       if (!script) return;
       lineTypeEl.setText(script.cursorLineType());
       showStage(script);
       showPage(script);
-      if (runtimeStale) showRuntime(script);
+      if (runtimeStale) {
+        showRuntime(script);
+        showToday(script);
+      }
       runtimeStale = false;
     };
     const updateSoon = (change?: ScriptChange) => {
@@ -685,6 +769,7 @@ export default class FountainStagePlugin extends Plugin {
     };
 
     this.registerEvent(this.app.workspace.on("active-leaf-change", follow));
+    this.register(this.writingLog.onChange(() => updateSoon("text")));
     this.app.workspace.onLayoutReady(follow);
     this.register(() => {
       unsubscribe?.();
@@ -1030,6 +1115,7 @@ export default class FountainStagePlugin extends Plugin {
 
   onunload(): void {
     this.positions.flush();
+    void this.writingLog.flush();
   }
 
   /** Creates an untitled script in the folder Obsidian uses for new notes, and opens it. */

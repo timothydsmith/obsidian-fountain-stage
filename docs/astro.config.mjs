@@ -20,11 +20,11 @@ export default defineConfig({
         { label: "Getting started", items: ["install", "setting-up", "import"] },
         {
           label: "Writing",
-          items: ["editor", "outline-and-report", "runtime", "scenes", "story-outline", "linked-notes", "focus", "table-read"],
+          items: ["editor", "outline-and-report", "runtime", "scenes", "story-outline", "linked-notes", "focus", "writing-log", "table-read"],
         },
         {
           label: "Rewriting",
-          items: ["drafts", "cuts", "line-bank", "changes", "alternates", "passes", "checks", "cast"],
+          items: ["drafts", "cuts", "line-bank", "changes", "alternates", "passes", "script-notes", "checks", "cast"],
         },
         { label: "Printing", items: ["export", "styles", "fonts", "rehearsal-pages"] },
         {
