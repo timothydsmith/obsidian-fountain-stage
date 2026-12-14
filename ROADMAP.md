@@ -4,7 +4,7 @@ Last updated 13 December 2026.
 
 ## Where things stand
 
-Version 1.3.0 shipped on 14 December 2026, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: records of the play, for 1.4.0, and the rest of reporting and project management, between 1.0 and 2.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: documents, for 1.5.0 (sides and cue scripts, and the submission pack), the last release of reporting and project management before 2.0. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -48,7 +48,7 @@ Five releases of reporting and project management, then a review at 2.0.0. Plain
 | 1.1.0 | Reports | Report export (CSV, PDF in house style), synopsis export, casting breakdown, interval finder, settings and transitions | Minimum cast from 0.8.0 |
 | 1.2.0 | Charts | Charts in the report view; draft history, pacing view, relationship map, character journey | Frozen drafts from 0.2.0 |
 | 1.3.0 | Writing habits | Writing goals and pace, writing time, notes tracker | Nothing |
-| 1.4.0 | Records of the play | Development history, readers log, submissions tracker, deadlines (read from submissions) | Notes tracker from 1.3.0 |
+| 1.4.0 | Records of the play | Development history, readers log, submissions tracker, deadlines (read from submissions) | Frozen drafts from 0.2.0 |
 | 1.5.0 | Documents | Sides and cue scripts, submission pack | Reports from 1.1.0, development history from 1.4.0, the Markdown renderer from 0.9.0 |
 | 2.0.0 | Review | No new features. A review of the whole codebase, and refactoring where it's needed, before stage management begins | Everything above |
 
@@ -451,6 +451,22 @@ Decided 13 December 2026. One release, built on `dev` in this order, each piece 
    - **Target date:** a `Target date: 1 March 2027` title-page key beside `Target:`, never printed. The pace is the runtime still needed divided by the days left, today included, given as runtime and words a day (at the runtime's words per minute). Over the target, it's what to cut a day. Set and cleared with the play's target (the dialog asks for both), and from the Writing progress tab. The pace shows in the hover text of the runtime and of today's words in the status bar.
 3. **The Writing progress tab** (**Show writing progress**). Today against the goal, the last seven days and everything logged; the target, the date and the pace, with a button to set them; a calendar of writing days, a column a week up to a year, each shaded by its words, with a hover readout and a table of each month under it; and words and typing time for each draft, the days after one freeze up to the next, from the frozen drafts' dates.
 4. **Notes tracker**, a Script notes tab: every `[[note]]` in the script, by scene, except link notes (`[[>…]]`), target notes and alternates. A note's prefix is a word before a colon at its start (`[[TODO: …]]`, `[[Q: …]]`), and the tab can be filtered by prefix. Each note goes to its place in the script. Ticking a note off rewrites its prefix in the script: `[[TODO: cut this]]` becomes `[[DONE: cut this]]`, other prefixes are kept after it (`[[DONE Q: who's at the door?]]`), and a note with no prefix gains one. Unticking turns `DONE` back into `TODO`, and `DONE Q:` back into `Q:`; a note that's DONE on its own is listed under TODO. Done notes can be hidden. Ticking is one step to undo and isn't counted in the writing log. **Show script notes** opens it. Notes stay plain Fountain and never print.
+
+## Records of the play (released in 1.4.0, 14 December 2026)
+
+Decided 14 December 2026. One release, built on `dev` in this order, each piece committed when it's done, and released together as 1.4.0.
+
+- **A note per record.** Each submission, reader and event is a Markdown note with properties, in a **Records folder** (a setting, `Records` by default, made by Set up a play like the other folders), with a subfolder for each kind: `Submissions`, `Readers` and `Development history`. With one play per vault, the records are the play's; there's no property naming the script. Anything else about a record (what a theatre asked for, a reader's feedback, how a workshop went) is the note's body, written as you like.
+- **A base made for you.** Bases draws the tables, sorts them and edits properties in place, on phones too. Fountain Stage makes `Records.base` in the records folder with the first record, with a view for each kind and a Deadlines view, and never rewrites it after that, so your own changes to it stay. **Open records** opens it, and says to turn on the Bases core plugin if it's off (checked through `obsidianConfig.ts`).
+- **Adding records.** A command for each kind opens a dialog for its properties and makes the note, named from them, then opens it. Properties are plain values Bases can sort and filter: dates as `YYYY-MM-DD`, statuses from a fixed list, and the draft sent as a link to its frozen draft (and to its PDF, when there's one beside it).
+- **Readers' feedback stays in their record**, not in the script: the reader's note has a Feedback heading to write or paste it under. Script notes (1.3.0) stay the writer's own.
+- **Dates are dates.** Adding a record gives its date properties (`deadline`, `sent`, `feedback`, `date`) the Date type, unless the vault has given them a type already, so a blank date shows a date picker (decided while building, 14 December 2026). Property types go through `obsidianConfig.ts`.
+- **Deadlines are a view, not a reminder.** The base's Deadlines view lists submissions not yet sent whose deadline is today or later, soonest first. No status bar countdown and nothing in the daily note.
+
+1. **Records folder and base.** The setting, Set up a play making the folder, `Records.base` with its views, **Open records**, and the shared dialog and note-writing the three kinds use.
+2. **Submissions tracker** (**Add submission**). To (theatre or competition), deadline, date sent, status (Planned, Sent, Longlisted, Shortlisted, Accepted, Declined, Withdrawn) and the draft sent. Named `To - Year`. The Deadlines view reads these.
+3. **Readers log** (**Add reader**). A record for each draft sent to a reader: the reader, the draft, the date sent, and the date feedback came in (blank until it does). Named `Reader - Draft 3`.
+4. **Development history** (**Add development event**). Readings, workshops, showings and productions: the kind, the date, the venue, the people involved and the draft used. Named `Date - Kind - Venue`. The submission pack (1.5.0) reads these.
 
 ## After 1.0: project management, alongside reporting
 

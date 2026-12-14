@@ -17,7 +17,7 @@ const RUNTIME_METHODS = { words: "Words spoken", pages: "Pages" };
 const ACTION_DEPTHS = { "2": "## and deeper", "3": "### and deeper", "4": "#### and deeper" };
 
 /** The settings the tab's controls read and write, each by its own key. */
-const FOLDER_KEYS = ["stylesFolder", "fontsFolder", "draftsFolder", "beatNotesFolder", "frameworksFolder"] as const;
+const FOLDER_KEYS = ["stylesFolder", "fontsFolder", "draftsFolder", "recordsFolder", "beatNotesFolder", "frameworksFolder"] as const;
 const CONTROL_KEYS = [...FOLDER_KEYS, "showPageBreaks", "showCheckMarks", "dailyNoteLine", "dailyWordGoal", "runtimeMethod", "wordsPerMinute", "minutesPerPage", "actionDepth"] as const;
 type ControlKey = (typeof CONTROL_KEYS)[number];
 const isControlKey = (key: string): key is ControlKey => (CONTROL_KEYS as readonly string[]).includes(key);
@@ -103,6 +103,18 @@ export class FountainStageSettingTab extends PluginSettingTab {
             desc: "Freeze draft saves a copy of the script here. Scripts in this folder open read-only, in reading view.",
             aliases: ["Freeze draft", "Frozen drafts"],
             control: { type: "folder", key: "draftsFolder", placeholder: FOLDER_PLACEHOLDER },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Records",
+        items: [
+          {
+            name: "Records folder",
+            desc: "Records of the play (submissions, readers and development history) are notes here, shown as tables in Records.base. Blank for Records.",
+            aliases: ["Submissions", "Readers", "Development history", "Bases"],
+            control: { type: "folder", key: "recordsFolder", placeholder: FOLDER_PLACEHOLDER },
           },
         ],
       },

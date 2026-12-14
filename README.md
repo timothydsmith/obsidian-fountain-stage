@@ -83,6 +83,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - A writing log, kept as you go: the words you add and the time you spend typing, day by day, in a note beside the script and, if you like, in the daily note, with a daily word goal, the pace to a runtime target by a date, and a Writing progress tab with a calendar of writing days. See [Writing log and goals](#writing-log-and-goals).
 - A story outline: story beats and action beats as sections, planned in the outline, from a framework such as Save the Cat if you like, and a beat map of the play as a timeline. See [Story outline](#story-outline).
 - Links to notes in your vault, `[[>Note]]`, which open the note, show its preview, follow it when it's renamed, and can add it to the end of the PDF. See [Linked notes](#linked-notes).
+- Records of the play, as notes shown in a base: submissions and their deadlines (**Add submission**), readers and their feedback (**Add reader**), and development history (**Add development event**). See [Records of the play](#records-of-the-play).
 - Rehearsal pages: lock a draft's page numbers for rehearsal, then issue only the pages that change, numbered to fit around the others (23A, 23B) and marked in the margin. See [Rehearsal pages](#rehearsal-pages).
 - PDF export in stage-play house styles, ported from fountain2pdf:
   - **modern:** Dramatists Guild Modern Play Format
@@ -96,7 +97,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 
 ## Setting up
 
-**Set up a play**, from the command palette or the top of Fountain Stage's settings, makes the folders it uses, as named in its settings: the drafts folder (`Drafts`), the beat notes folder (`Notes`), and the frameworks, styles and fonts folders under `Fountain Stage/`. It lists each folder first, with whether it's there already, and leaves the ones that are alone. Change a folder in settings before setting up to use another.
+**Set up a play**, from the command palette or the top of Fountain Stage's settings, makes the folders it uses, as named in its settings: the drafts folder (`Drafts`), the records folder (`Records`), the beat notes folder (`Notes`), and the frameworks, styles and fonts folders under `Fountain Stage/`. It lists each folder first, with whether it's there already, and leaves the ones that are alone. Change a folder in settings before setting up to use another.
 
 In a vault with no scripts, it also offers a first script: type a title, and an author if you like, and the script opens with a title page. It goes where Obsidian puts new notes.
 
@@ -428,6 +429,50 @@ Frontmatter and `%%comments%%` are left out, and links to other notes print as t
 
 A frozen draft appends the notes as they were when it was frozen, from the `- Linked notes.md` note beside it, so its PDF can be made again as it was. Each note is under a heading of its own there. A draft frozen before Fountain Stage kept these appends the notes as they are now.
 
+## Records of the play
+
+Fountain Stage keeps the play's records as Markdown notes with properties: one note for each submission, reader or event. Obsidian's Bases core plugin shows them as tables, which you can sort, filter and edit in place, on a phone too.
+
+### Where they're kept
+
+Records go in the **Records folder**, set in Fountain Stage's settings (`Records` by default, and made by [Set up a play](#setting-up)). Each kind has a subfolder: `Submissions`, `Readers` and `Development history`. With one play per vault, they're all the play's records. Anything a property doesn't hold, such as what a theatre asked for or how a workshop went, goes in the note itself.
+
+Dates in records are the Date type, so a blank one shows a date picker in the note and the base. Adding a record gives its date properties (`deadline`, `sent`, `feedback` and `date`) that type, unless you've given one of them another type in your vault.
+
+### Submissions
+
+**Add submission**, from the command palette, records the play sent, or to send, to a theatre, company or competition. It asks for:
+
+- **To:** the theatre, company or competition.
+- **Status:** Planned, Sent, Longlisted, Shortlisted, Accepted, Declined or Withdrawn. Change it in the base as things move on.
+- **Deadline** and **Sent:** dates, either left blank if there isn't one yet.
+- **Draft:** the frozen draft sent, the newest to start with. With a script open, it lists that play's drafts. The record links to the draft, and to its PDF if there's one beside it in the drafts folder.
+
+The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes.
+
+### Readers
+
+**Add reader**, from the command palette, records a draft sent to a reader for feedback: who it went to, the frozen draft (the newest to start with), the date it went (today to start with), and the date their feedback came in, blank until it does. A reader who reads two drafts has a record for each.
+
+The record is a note in `Readers`, named for the reader and the draft (`Jane Smith - Draft 3`), with a Feedback heading to write or paste what they say under. It opens once it's made. When the feedback comes in, set **Feedback in** in the base or the note. Their feedback stays in their record, not in the script; [script notes](#script-notes) are your own.
+
+### Development history
+
+**Add development event**, from the command palette, records a reading, workshop, showing or production of the play: the kind, the date (today to start with), the venue, the people involved (type names with commas between them) and the frozen draft used.
+
+The record is a note in `Development history`, named by date, kind and venue (`2026-11-20 - Reading - Soho Theatre`) so they list in order, with a Notes heading for how it went. It opens once it's made. The timings of a [read-through](#runtime-targets-and-read-throughs) are kept apart, in the readings note beside the script.
+
+### The records base
+
+**Open records**, from the command palette, opens `Records.base` in the records folder, making it the first time. It has a table for each kind of record:
+
+- **Submissions:** where each went, its status, deadline, the date it was sent and the draft sent, latest deadline first.
+- **Deadlines:** submissions still Planned whose deadline is today or later, soonest first.
+- **Readers:** who has which draft, when it went, and when their feedback came in.
+- **Development history:** readings, workshops, showings and productions, latest first.
+
+The base is yours once it's made: add columns, change the sorts or add views, and Fountain Stage leaves it alone. Delete it to have **Open records** make a fresh one. If Bases is turned off, **Open records** says to turn it on in **Settings → Core plugins**.
+
 ## Exporting to PDF
 
 Run **Export to PDF** from the command palette, a script's file menu, or the button at the top of an open script. A dialog asks for:
@@ -587,6 +632,7 @@ Layout:
 | `src/fountain/alternates.ts`, `src/alternateCommands.ts` | Alternate lines: finding a speech's alternates and switching them, and the commands |
 | `src/fountain/passes.ts`, `src/passes.ts` | Pass checklists: the passes note's format, and ticking scenes from the outline and as they change |
 | `src/fountain/scriptNotes.ts`, `src/scriptNotesView.ts` | The Script notes tab: finding notes and their prefixes, ticking them off, and the tab |
+| `src/fountain/records.ts`, `src/records.ts`, `src/recordModal.ts`, `src/recordCommands.ts` | Records of the play: record notes and `Records.base`, the records folder, and the commands and dialog records are added with |
 | `src/fountain/checks/`, `src/checks.ts`, `src/checksView.ts`, `src/editor/checkMarks.ts` | Checks: each check, running them and remembering dismissed findings, the Checks tab, and the marks in the editor |
 | `src/fountain/pauses.ts`, `src/pauseWordsModal.ts` | Pause words: finding them in a script and timing them, and the settings page for them |
 | `src/fountain/parser.ts` | Fountain parser, ported from fountain2pdf, with source positions |

@@ -26,6 +26,7 @@ export default defineConfig({
           label: "Rewriting",
           items: ["drafts", "cuts", "line-bank", "changes", "alternates", "passes", "script-notes", "checks", "cast"],
         },
+        { label: "Records", items: ["records"] },
         { label: "Printing", items: ["export", "styles", "fonts", "rehearsal-pages"] },
         {
           label: "Reference",

@@ -3,6 +3,7 @@ import { firstScriptText, foldersToMake, scriptFileName, setupFolders } from "..
 
 const DEFAULT_SETTINGS = {
   draftsFolder: "Drafts",
+  recordsFolder: "Records",
   beatNotesFolder: "Notes",
   frameworksFolder: "Fountain Stage/Frameworks",
   stylesFolder: "Fountain Stage/Styles",
@@ -13,6 +14,7 @@ describe("setupFolders", () => {
   it("lists the folders in settings", () => {
     expect(setupFolders(DEFAULT_SETTINGS)).toEqual([
       { name: "Drafts folder", path: "Drafts" },
+      { name: "Records folder", path: "Records" },
       { name: "Beat notes folder", path: "Notes" },
       { name: "Frameworks folder", path: "Fountain Stage/Frameworks" },
       { name: "Styles folder", path: "Fountain Stage/Styles" },
@@ -21,8 +23,9 @@ describe("setupFolders", () => {
   });
 
   it("leaves out blank folders and lists a folder named twice once", () => {
-    const settings = { ...DEFAULT_SETTINGS, draftsFolder: " ", beatNotesFolder: "/Play/", frameworksFolder: "play", stylesFolder: "", fontsFolder: "Fonts" };
+    const settings = { ...DEFAULT_SETTINGS, draftsFolder: " ", recordsFolder: "", beatNotesFolder: "/Play/", frameworksFolder: "play", stylesFolder: "", fontsFolder: "Fonts" };
     expect(setupFolders(settings)).toEqual([
+      { name: "Records folder", path: "Records" },
       { name: "Beat notes folder", path: "Play" },
       { name: "Fonts folder", path: "Fonts" },
     ]);
