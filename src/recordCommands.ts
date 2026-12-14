@@ -1,7 +1,7 @@
 /** The commands that add records of the play, each with its dialog. */
 
 import { type App, Notice } from "obsidian";
-import { type DraftChoice, readerRecord, SUBMISSION_STATUSES, submissionRecord } from "./fountain/records";
+import { type DraftChoice, EVENT_KINDS, eventRecord, readerRecord, SUBMISSION_STATUSES, submissionRecord } from "./fountain/records";
 import { RecordModal, type RecordValues, todayIso } from "./recordModal";
 import type { Records } from "./records";
 
@@ -70,6 +70,33 @@ export function addReader(app: App, records: Records, drafts: DraftChoice[]): vo
         feedback: textOf(values, "feedback"),
       });
       void addRecord(records, "reader", record);
+    },
+  ).open();
+}
+
+/** Asks about a reading, workshop, showing or production, and makes its record. */
+export function addEvent(app: App, records: Records, drafts: DraftChoice[]): void {
+  new RecordModal(
+    app,
+    "Add development event",
+    "A record of a reading, workshop, showing or production of the play. It's a note in the records folder, with a Notes heading for how it went.",
+    [
+      { type: "choice", key: "kind", name: "Kind", options: EVENT_KINDS },
+      { type: "date", key: "date", name: "Date", desc: "When it was, or the first day.", value: todayIso(), required: true },
+      { type: "text", key: "venue", name: "Venue", desc: "Where it was.", placeholder: "Soho Theatre" },
+      { type: "list", key: "people", name: "People", desc: "Who was involved, with commas between names.", placeholder: "Jane Smith, Sam Lee" },
+      { type: "draft", key: "draft", name: "Draft", desc: "The frozen draft used.", drafts, value: drafts[0]?.path ?? "" },
+    ],
+    (values) => {
+      const people = values.people;
+      const record = eventRecord({
+        kind: textOf(values, "kind") ?? EVENT_KINDS[0],
+        date: textOf(values, "date") ?? todayIso(),
+        venue: textOf(values, "venue"),
+        people: Array.isArray(people) ? people : [],
+        draft: drafts.find((d) => d.path === textOf(values, "draft")),
+      });
+      void addRecord(records, "event", record);
     },
   ).open();
 }

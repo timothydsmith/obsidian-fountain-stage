@@ -83,7 +83,7 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - A writing log, kept as you go: the words you add and the time you spend typing, day by day, in a note beside the script and, if you like, in the daily note, with a daily word goal, the pace to a runtime target by a date, and a Writing progress tab with a calendar of writing days. See [Writing log and goals](#writing-log-and-goals).
 - A story outline: story beats and action beats as sections, planned in the outline, from a framework such as Save the Cat if you like, and a beat map of the play as a timeline. See [Story outline](#story-outline).
 - Links to notes in your vault, `[[>Note]]`, which open the note, show its preview, follow it when it's renamed, and can add it to the end of the PDF. See [Linked notes](#linked-notes).
-- Records of the play, as notes shown in a base: submissions and their deadlines (**Add submission**), readers and their feedback (**Add reader**), and development history. See [Records of the play](#records-of-the-play).
+- Records of the play, as notes shown in a base: submissions and their deadlines (**Add submission**), readers and their feedback (**Add reader**), and development history (**Add development event**). See [Records of the play](#records-of-the-play).
 - Rehearsal pages: lock a draft's page numbers for rehearsal, then issue only the pages that change, numbered to fit around the others (23A, 23B) and marked in the margin. See [Rehearsal pages](#rehearsal-pages).
 - PDF export in stage-play house styles, ported from fountain2pdf:
   - **modern:** Dramatists Guild Modern Play Format
@@ -455,6 +455,12 @@ The record is a note in `Submissions`, named for where it went and the year (`Br
 **Add reader**, from the command palette, records a draft sent to a reader for feedback: who it went to, the frozen draft (the newest to start with), the date it went (today to start with), and the date their feedback came in, blank until it does. A reader who reads two drafts has a record for each.
 
 The record is a note in `Readers`, named for the reader and the draft (`Jane Smith - Draft 3`), with a Feedback heading to write or paste what they say under. It opens once it's made. When the feedback comes in, set **Feedback in** in the base or the note. Their feedback stays in their record, not in the script; [script notes](#script-notes) are your own.
+
+### Development history
+
+**Add development event**, from the command palette, records a reading, workshop, showing or production of the play: the kind, the date (today to start with), the venue, the people involved (type names with commas between them) and the frozen draft used.
+
+The record is a note in `Development history`, named by date, kind and venue (`2026-11-20 - Reading - Soho Theatre`) so they list in order, with a Notes heading for how it went. It opens once it's made. The timings of a [read-through](#runtime-targets-and-read-throughs) are kept apart, in the readings note beside the script.
 
 ### The records base
 

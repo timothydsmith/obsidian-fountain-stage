@@ -39,7 +39,7 @@ import { ReportView, VIEW_TYPE_REPORT } from "./reportView";
 import { JourneyView, VIEW_TYPE_JOURNEY } from "./journeyView";
 import { VIEW_TYPE_WRITING, WritingView } from "./writingView";
 import { Records } from "./records";
-import { addReader, addSubmission } from "./recordCommands";
+import { addEvent, addReader, addSubmission } from "./recordCommands";
 import type { DraftChoice } from "./fountain/records";
 import { ScriptNotesView, VIEW_TYPE_SCRIPT_NOTES } from "./scriptNotesView";
 import { speakerAt } from "./fountain/journey";
@@ -396,6 +396,7 @@ export default class FountainStagePlugin extends Plugin {
         { id: "open-records", name: "Open records", icon: "archive", run: () => void this.records.open() },
         { id: "add-submission", name: "Add submission", icon: "send", run: () => addSubmission(app, this.records, this.recordDrafts()) },
         { id: "add-reader", name: "Add reader", icon: "user-check", run: () => addReader(app, this.records, this.recordDrafts()) },
+        { id: "add-development-event", name: "Add development event", icon: "calendar-plus", run: () => addEvent(app, this.records, this.recordDrafts()) },
         { id: "search-scripts", name: "Search scripts", icon: "search", run: () => void this.showSearch() },
         { id: "stop-sprint", name: "Stop sprint", icon: "square", available: () => this.sprints.running(), run: () => void this.sprints.stop() },
         { id: "read-through-next-scene", name: "Go on to next scene in read-through", icon: "skip-forward", available: () => this.readThroughs.running(), run: () => this.readThroughs.next() },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkTo, readerRecord, recordFileName, recordFolder, recordNote, recordsBase, recordsFolder, submissionRecord } from "../src/fountain/records";
+import { eventRecord, linkTo, readerRecord, recordFileName, recordFolder, recordNote, recordsBase, recordsFolder, submissionRecord } from "../src/fountain/records";
 
 describe("records folder", () => {
   it("is the setting as a vault path, or Records when blank", () => {
@@ -110,6 +110,36 @@ describe("readerRecord", () => {
 
   it("is named for the reader alone without a draft", () => {
     expect(readerRecord({ reader: "Sam", sent: null, feedback: "2026-12-20" }).name).toBe("Sam");
+  });
+});
+
+describe("eventRecord", () => {
+  it("names the record by date, kind and venue, and lists the people", () => {
+    const draft = { label: "Draft 3, 21 November 2026", title: "Draft 3", path: "Drafts/Still - Draft 03 - 2026-11-21.fountain" };
+    const { name, text } = eventRecord({ kind: "Workshop", date: "2026-12-14", venue: "Soho Theatre", people: ["Jane Smith", "Sam Lee"], draft });
+    expect(name).toBe("2026-12-14 - Workshop - Soho Theatre");
+    expect(text).toBe(
+      [
+        "---",
+        'kind: "Workshop"',
+        "date: 2026-12-14",
+        'venue: "Soho Theatre"',
+        "people:",
+        '  - "Jane Smith"',
+        '  - "Sam Lee"',
+        'draft: "[[Drafts/Still - Draft 03 - 2026-11-21.fountain|Draft 3, 21 November 2026]]"',
+        "---",
+        "",
+        "## Notes",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("leaves out a venue not given, and keeps an empty list", () => {
+    const { name, text } = eventRecord({ kind: "Reading", date: "2027-02-01", venue: null, people: [] });
+    expect(name).toBe("2027-02-01 - Reading");
+    expect(text).toContain("\nvenue:\npeople: []\ndraft:\n");
   });
 });
 

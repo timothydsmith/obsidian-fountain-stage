@@ -236,3 +236,27 @@ export function readerRecord(r: ReaderSent): { name: string; text: string } {
   );
   return { name: recordFileName([r.reader, r.draft?.title ?? ""]), text };
 }
+
+export interface DevelopmentEvent {
+  /** One of EVENT_KINDS. */
+  kind: string;
+  date: string;
+  venue: string | null;
+  people: string[];
+  draft?: DraftChoice;
+}
+
+/** An event's note, with a Notes heading for how it went, and its name, `Date - Kind - Venue`, so they list in order. */
+export function eventRecord(e: DevelopmentEvent): { name: string; text: string } {
+  const text = recordNote(
+    [
+      ["kind", e.kind],
+      ["date", e.date],
+      ["venue", e.venue],
+      ["people", e.people],
+      ["draft", e.draft ? linkTo(e.draft.path, e.draft.label) : null],
+    ],
+    "## Notes",
+  );
+  return { name: recordFileName([e.date, e.kind, e.venue ?? ""]), text };
+}

@@ -28,6 +28,12 @@ The record is a note in `Submissions`, named for where it went and the year (`Br
 
 The record is a note in `Readers`, named for the reader and the draft (`Jane Smith - Draft 3`), with a Feedback heading to write or paste what they say under. It opens once it's made. When the feedback comes in, set **Feedback in** in the base or the note. Their feedback stays in their record, not in the script; [script notes](../script-notes/) are your own.
 
+## Development history
+
+**Add development event**, from the command palette, records a reading, workshop, showing or production of the play: the kind, the date (today to start with), the venue, the people involved (type names with commas between them) and the frozen draft used.
+
+The record is a note in `Development history`, named by date, kind and venue (`2026-11-20 - Reading - Soho Theatre`) so they list in order, with a Notes heading for how it went. It opens once it's made. The timings of a [read-through](../runtime/) are kept apart, in the readings note beside the script.
+
 ## The records base
 
 **Open records**, from the command palette, opens `Records.base` in the records folder, making it the first time. It has a table for each kind of record:

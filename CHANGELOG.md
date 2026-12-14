@@ -11,6 +11,7 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 - **Records of the play**, kept as notes with properties in a new **Records folder** (`Records` by default, made by Set up a play). **Open records** opens `Records.base` there, made the first time, with tables of submissions, deadlines still to meet, readers and development history. Bases must be turned on. Adding a record gives its date properties the Date type, so a blank date shows a date picker, unless the vault has given them another type.
 - **Add submission** records the play sent, or to send, to a theatre or competition: where to, its status, deadline, the date sent and the frozen draft sent, linked with its PDF. Planned submissions show in the base's Deadlines view until their deadline passes.
 - **Add reader** records a draft sent to a reader: who, which frozen draft, when it went and when their feedback came in, with a Feedback heading in the note for what they say.
+- **Add development event** records a reading, workshop, showing or production: the kind, date, venue, the people involved and the frozen draft used.
 
 ## [1.3.0] - 2026-12-14
 
