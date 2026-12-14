@@ -9,6 +9,7 @@ import { type App, moment, normalizePath, TFile } from "obsidian";
 import type { FountainView } from "./editor/FountainView";
 import { dailyNotesSettings } from "./obsidianConfig";
 import { isoDate, plainTitle } from "./fountain/titlePage";
+import { byDay } from "./fountain/writingStats";
 import { TYPING_GAP_MS, type WritingDay, addToLog, dailyLine, parseWritingLog, setDailyLine, writingLogName } from "./fountain/writingLog";
 
 /** What's been written in a script on a day and not yet added to its log. */
@@ -83,6 +84,23 @@ export class WritingLog {
     const fromLog = logged?.date === date ? logged : { words: 0, minutes: 0 };
     const pending = this.pending.get(`${file.path}\n${date}`);
     return { words: fromLog.words + (pending?.words ?? 0), minutes: fromLog.minutes + Math.floor((pending?.typed ?? 0) / 60_000) };
+  }
+
+  /**
+   * Every day in the script's log, one row a day in date order, with what's
+   * not yet in it added. Undefined for a script that doesn't count.
+   */
+  async days(view: FountainView): Promise<WritingDay[] | undefined> {
+    const file = view.file;
+    if (!file || !this.host.counts(file)) return undefined;
+    const { logPath } = this.logOf(view, file);
+    const log = this.app.vault.getAbstractFileByPath(logPath);
+    const days = log instanceof TFile ? parseWritingLog(await this.app.vault.cachedRead(log)) : [];
+    for (const entry of this.pending.values()) {
+      if (entry.path !== file.path) continue;
+      days.push({ date: entry.date, words: entry.words, minutes: Math.floor(entry.typed / 60_000) });
+    }
+    return byDay(days);
   }
 
   /** A note changed: if it's a log note, today's figures are read from it again. */

@@ -680,6 +680,18 @@
   text-decoration: underline;
 }
 
+/* Writing progress */
+.fountain-stage-writing-target {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+}
+
+.fountain-stage-writing-target p {
+  flex: 1;
+  margin: 0;
+}
+
 /* Character journey */
 .fountain-stage-journey-picker {
   display: flex;

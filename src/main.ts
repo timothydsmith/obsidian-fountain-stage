@@ -37,6 +37,7 @@ import { pageAtLine, pageLabel } from "./pdf/pageBreaks";
 import { mergeCharacters, renameCharacter } from "./renameCharacterModal";
 import { ReportView, VIEW_TYPE_REPORT } from "./reportView";
 import { JourneyView, VIEW_TYPE_JOURNEY } from "./journeyView";
+import { VIEW_TYPE_WRITING, WritingView } from "./writingView";
 import { speakerAt } from "./fountain/journey";
 import { Passes } from "./passes";
 import { Rehearsal } from "./rehearsal";
@@ -288,6 +289,22 @@ export default class FountainStagePlugin extends Plugin {
           showSideBySide: (view) => void this.sideBySide.open(view),
         }),
     );
+    this.registerView(
+      VIEW_TYPE_WRITING,
+      (leaf) =>
+        new WritingView(leaf, {
+          days: (view) => this.writingLog.days(view),
+          goal: () => this.settings.dailyWordGoal,
+          runtime: (view) => this.timelineOf(view)?.total,
+          pace: (view) => this.paceOf(view),
+          drafts: (view) => [
+            ...this.changes.draftsOf(view).map((d) => ({ title: draftTitle(d.name), frozen: d.name.date })),
+            ...(this.changes.ownDraft(view) ? [] : [{ title: "Working draft" }]),
+          ],
+          setTarget: (view) => setPlayTarget(this.app, view),
+          onLogChange: (listener) => this.writingLog.onChange(listener),
+        }),
+    );
     this.registerView(VIEW_TYPE_JOURNEY, (leaf) => new JourneyView(leaf, { reportOf: (view) => this.reportOf(view) }));
     this.registerView(
       VIEW_TYPE_CHECKS,
@@ -463,6 +480,7 @@ export default class FountainStagePlugin extends Plugin {
 
         // Panels.
         { id: "show-report", name: "Show script report", icon: "table", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_REPORT, view) },
+        { id: "show-writing-progress", name: "Show writing progress", icon: "pencil-line", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_WRITING, view) },
         { id: "show-character-journey", name: "Show character journey", icon: "footprints", menu: "panels", run: (view) => void this.showJourney(view) },
         { id: "save-report", name: "Save script report as note", icon: "file-text", run: (view) => void this.saveReport(view) },
         { id: "export-report-csv", name: "Export script report to CSV", icon: "file-spreadsheet", run: (view) => void this.exportReportCsv(view) },

@@ -1,6 +1,6 @@
 ---
 title: "Writing log and goals"
-description: "Words written and time spent typing, day by day, a daily word goal, and the pace to a runtime target."
+description: "Words written and time spent typing, day by day, a daily word goal, the pace to a runtime target, and a tab of your writing progress."
 ---
 
 Fountain Stage keeps a record of your writing as you go, with nothing to start or stop: a note beside the script, `Script - Writing log.md`, with a row for each day you write.
@@ -22,6 +22,15 @@ The note is kept up to date about once a minute while you write, and when you sw
 Set a **Daily word goal** in Fountain Stage's settings, under **Writing log and goals**, and the status bar shows today's words in the script against it: "312 / 500 words today". Without a goal it shows "312 words today" once you've written something. Hover over it for the minutes spent typing too. During a [sprint](../focus/), the sprint's strip shows today's words as well, which is handy on a phone, where there's no status bar.
 
 Give the play's [runtime target](../runtime/#targets) a date to reach it by, and the status bar gives the pace when you hover over the runtime or today's words: "78 days to 1 March 2027, 14 s a day (about 35 words)". It's the runtime still to write, spread over the days left, today included. If the play runs over its target, it's what to cut a day.
+
+## Writing progress
+
+**Show writing progress**, from the command palette or a script's **More options** menu, opens a tab beside the script with your writing from the log. It follows the script you're in, and it's where a phone shows the pace, having no status bar.
+
+- **Totals:** words and typing time today (against the daily goal, if there is one), words in the last seven days, and the days, words and typing time logged.
+- **Runtime target:** the runtime against the play's target, and the pace to its date. **Set target** (or **Change target**) sets both.
+- **Writing days:** a calendar with a square a day and a column a week, up to a year ending this week, each day shaded by the words added. Grey days had typing but added no words, or cut more than they added. Hover for a day's words and typing time. A table under it gives each month's days, words and typing time.
+- **Drafts:** once the play has a frozen draft, the writing that went into each: the days after the draft before it was frozen, up to its own freeze, and the working draft since the last one. The log only has days since it began, so drafts frozen before then show none.
 
 ## In the daily note
 
