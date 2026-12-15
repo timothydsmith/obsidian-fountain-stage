@@ -138,3 +138,5 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Command | More options menu |
 |---|---|
 | Export to PDF | – |
+| Export sides to PDF | – |
+| Export submission pack to PDF | – |

@@ -6,7 +6,8 @@
 import { type App, Notice, TFile, TFolder, type WorkspaceLeaf } from "obsidian";
 import { FOUNTAIN_EXTENSION } from "./files";
 import { draftLabel, draftTitle, type FrozenDraft } from "./changes";
-import { BASE_NAME, DATE_PROPERTIES, type DraftChoice, type RecordKind, recordFolder, recordsBase, recordsFolder } from "./fountain/records";
+import type { HistoryEntry } from "./fountain/pack";
+import { BASE_NAME, DATE_PROPERTIES, type DraftChoice, historyEntry, linkTarget, linkTo, PACK_LINK_TEXT, type RecordKind, recordFolder, recordsBase, recordsFolder } from "./fountain/records";
 import { compareFrozenDrafts, parseFrozenDraftName } from "./fountain/titlePage";
 import { assignDateProperties, basesEnabled } from "./obsidianConfig";
 import { foldersToMake } from "./setupPlan";
@@ -89,6 +90,42 @@ export class Records {
   }
 
   /** Says to turn Bases on, if it's off. True if it's on. */
+  /** Whether a file is a submission's record: a note in the Submissions folder of the records. */
+  isSubmission(file: TFile | null): file is TFile {
+    return !!file && file.extension === "md" && file.path.startsWith(`${recordFolder(this.folder(), "submission")}/`);
+  }
+
+  /** The script a submission's Draft links to, or null if it links to none, or to something that isn't a script. */
+  draftOf(record: TFile): TFile | null {
+    const target = linkTarget(this.app.metadataCache.getFileCache(record)?.frontmatter?.draft);
+    if (!target) return null;
+    const file = this.app.metadataCache.getFirstLinkpathDest(target, record.path);
+    return file?.extension === FOUNTAIN_EXTENSION ? file : null;
+  }
+
+  /** Links a submission pack in a submission's record, and the draft it was made from, if the record names none yet. */
+  async linkPack(record: TFile, pack: TFile, draft?: DraftChoice): Promise<void> {
+    await this.app.fileManager.processFrontMatter(record, (properties: Record<string, unknown>) => {
+      properties.pack = linkTo(pack.path, PACK_LINK_TEXT);
+      if (draft && !linkTarget(properties.draft)) {
+        properties.draft = linkTo(draft.path, draft.label);
+        if (draft.pdf && !linkTarget(properties.pdf)) properties.pdf = linkTo(draft.pdf, `${draft.label} (PDF)`);
+      }
+    });
+  }
+
+  /** The development events in the records, as their properties have them. Events without a date are left out. */
+  history(): HistoryEntry[] {
+    const folder = `${recordFolder(this.folder(), "event")}/`;
+    const entries: HistoryEntry[] = [];
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      if (!file.path.startsWith(folder)) continue;
+      const entry = historyEntry(this.app.metadataCache.getFileCache(file)?.frontmatter);
+      if (entry) entries.push(entry);
+    }
+    return entries;
+  }
+
   private basesOn(): boolean {
     if (basesEnabled(this.app)) return true;
     new Notice("Records show in a base. Turn on Bases in Settings → Core plugins, then try again.");

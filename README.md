@@ -38,6 +38,8 @@ Line numbers and line width follow Obsidian's own **Settings → Editor → Show
 - The status bar shows what the line you're on is: Character, Dialogue, Stage direction, Scene heading and so on, as Fountain Stage reads it. A cue with no dialogue under it yet reads as a stage direction. Beside it is who's on stage at the cursor, going by the entrances and exits. See [Cast](#cast).
 - A script outline in the sidebar, since Obsidian's own outline only reads notes. It shows the script **by act** (acts, then scenes, then action beats) or **by beat** (story beats, then scenes, then action beats), with any synopsis (`= …`) under its heading and how long each runs. Click one to go there, or drag a scene or beat to move it. On a phone, or anywhere, right-click a scene or press and hold it for **Move scene up** and **Move scene down**. The part you're in is highlighted, and the outline updates as you type. It opens in the right sidebar the first time you open a script in the vault (on a phone, it's added to the right sidebar without opening it). If you close it, bring it back with **Show script outline**. See [Story outline](#story-outline) for planning a play in it.
 - **Save synopsis as note** and **Export synopsis to PDF** gather the script's synopses, scene by scene. See [Story outline](#story-outline).
+- **Export sides to PDF** makes an actor's copy of the script: a side, with their speeches marked with a grey band, or a cue script of only their speeches and cues. See [Sides](#sides).
+- **Export submission pack to PDF** makes one PDF of what theatres and competitions ask for: the title page, the play at a glance, the synopsis, the character breakdown, the development history, sample pages and a bio, each ticked or not. See [Submission pack](#submission-pack).
 - Page breaks: a rule across the script where each page of its PDF starts, labelled with the page's number, in Live Preview and reading view. Pages break as they would in the style the script's `Style:` key names (otherwise the **Style for page breaks** setting), with the same fonts. They catch up a moment after you stop typing. A page that starts partway through a long paragraph gets its rule after the paragraph, saying so. The status bar shows the page you're on and the page count.
 - A runtime estimate, in the status bar for the whole script and in the outline for each act and scene. It goes by one of two methods, set in Fountain Stage's settings:
   - **Words spoken** (the default): dialogue at 150 words a minute, stage directions at half that, and the pauses the script asks for. A pause word (beat, moment, pause, silence) counts in any parenthetical, and in a stage direction where it stands on its own, as in "Beat.", "A long silence." or "After a pause, she sits", but not "A moment later". Each pause word has its own time, a short time (after short, brief, slight, tiny, little or quick) and a long time (after long, longer, lengthy, extended, endless or interminable). A number multiplies it, so "two beats" is twice a beat, and plurals count too. Change the times, or add words and phrases of your own (such as "lights fade"), under **Pause words** in Fountain Stage's settings.
@@ -448,7 +450,7 @@ Dates in records are the Date type, so a blank one shows a date picker in the no
 - **Deadline** and **Sent:** dates, either left blank if there isn't one yet.
 - **Draft:** the frozen draft sent, the newest to start with. With a script open, it lists that play's drafts. The record links to the draft, and to its PDF if there's one beside it in the drafts folder.
 
-The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes.
+The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes. To send a submission pack with it, run **Export submission pack to PDF** with the record open: the pack is made from the record's draft and linked in its **Pack** property. See [Submission pack](#submission-pack).
 
 ### Readers
 
@@ -466,12 +468,12 @@ The record is a note in `Development history`, named by date, kind and venue (`2
 
 **Open records**, from the command palette, opens `Records.base` in the records folder, making it the first time. It has a table for each kind of record:
 
-- **Submissions:** where each went, its status, deadline, the date it was sent and the draft sent, latest deadline first.
+- **Submissions:** where each went, its status, deadline, the date it was sent, the draft sent and its submission pack, latest deadline first.
 - **Deadlines:** submissions still Planned whose deadline is today or later, soonest first.
 - **Readers:** who has which draft, when it went, and when their feedback came in.
 - **Development history:** readings, workshops, showings and productions, latest first.
 
-The base is yours once it's made: add columns, change the sorts or add views, and Fountain Stage leaves it alone. Delete it to have **Open records** make a fresh one. If Bases is turned off, **Open records** says to turn it on in **Settings → Core plugins**.
+The base is yours once it's made: add columns, change the sorts or add views, and Fountain Stage leaves it alone. Delete it to have **Open records** make a fresh one. A base made before 1.5.0 has no Pack column, since it isn't rewritten: add one from the base's Properties menu, or delete the base for a fresh one. If Bases is turned off, **Open records** says to turn it on in **Settings → Core plugins**.
 
 ## Exporting to PDF
 
@@ -494,6 +496,36 @@ Style: apt
 ```
 
 The dialog then starts in that style. Without one, it starts in the style you used last.
+
+### Sides
+
+**Export sides to PDF**, from the command palette with a script open, makes an actor's copy of the script, in one of two forms: a **side** or a **cue script**. Tick the characters they play: more than one for an actor who doubles. What you picked is picked again next time, while Obsidian is open.
+
+A side is the whole script, laid out as Export to PDF lays it out in the script's house style, with a light grey band behind every line of their speeches, like a highlighter that still shows when photocopied, and their character cues in bold. The band is drawn behind the text, so the pages, and the page numbers, match everyone else's copy. It's saved next to the script as `Still - Sides - Alex.pdf` (`Still - Sides - Alex and Sam.pdf` for two characters), replacing an earlier one, and opens in a new tab.
+
+A style of your own can change the band's shade with `sides.band`.
+
+A cue script is only their speeches, as they're written, each after its cue: the last few words of whatever comes before it, with who says them (`SAM: …in the bag.`), or of a stage direction. **Cue words** sets how many words, four to start with. A speech that follows straight on from one of theirs, such as one character of an actor who doubles answering another, has no cue. The act and scene headings of the acts and scenes they speak in stay, so they know where they are, and the rest of the script is left out. It's laid out in the script's house style and saved as `Still - Cue script - Alex.pdf`.
+
+### Submission pack
+
+**Export submission pack to PDF**, from the command palette, makes one PDF of what theatres and competitions ask for, from the script or submission in front (see below). Tick the parts it has, which are remembered for next time. They print in this order:
+
+- **Title page:** the script's own.
+- **At a glance:** the smallest cast, and how many parts they play when actors double; the running time, by the runtime method in settings; and the length in pages, acts and scenes.
+- **Synopsis:** the scenes, each with its synopsis, as [Save synopsis as note](#story-outline) gathers them, without the scenes that have none.
+- **Character breakdown:** each character's description, part and scenes, as the [casting breakdown](#casting-breakdown) gives them.
+- **Development history:** the readings, workshops, showings and productions in the [records](#development-history), newest first, a line each: the date, kind, venue and draft used. Their notes aren't printed.
+- **Sample pages:** the script's first pages, from where the play starts, after the title page and anything before the first scene, such as a list of characters. They're laid out as Export to PDF lays them out, with their own page numbers. **Number of sample pages** sets how many, ten to start with.
+- **Bio:** a note about you, picked in **Bio note**, laid out as [linked notes](#linked-notes) are, pictures and all. Its first `#` heading is its title; without one, it's titled Biography.
+
+The pack's own pages are numbered i, ii, iii, so the sample pages keep the script's numbers. A part with nothing to show, such as the synopsis of a script with no synopses, is left out, and a notice says which. The pack is laid out in the script's house style and saved beside it as `Still - Submission pack.pdf`, replacing an earlier one, and opens in a new tab.
+
+What it's made from depends on what's in front:
+
+- **A submission's record** (see [Submissions](#submissions)): the draft its Draft property links to. The pack is saved beside that draft, as `Still - Draft 3 - 2026-11-21 - Submission pack.pdf`, and linked in the record's **Pack** property. If the record names no draft yet, the dialog asks which frozen draft, and writes it in the record too.
+- **A script:** that script, with any changes not yet saved.
+- **Anything else:** the dialog asks which frozen draft, the newest to start with.
 
 ### Styles of your own
 
@@ -540,6 +572,7 @@ Every setting:
 | `synopses` | `italic`, `color` (for synopses, when an export includes them) |
 | `watermark` | `face`, `color`, `opacity` (0 to 1), `angle` (degrees, -90 to 90), `maxSize` (longer text is set smaller to fit the page) |
 | `revision` | For revised pages: `format` of the header (`{n}` is the revision number, `{date}` its date; default `"Rev. {n} · {date}"`), `face`, `size`, `position` (`"top"`, `"bottom"`), `alignment`, `mark` (printed in the right margin beside each changed line, and after a cut; default `"*"`), `markGap` (how far into the margin the mark goes) |
+| `sides` | For sides: `band`, the colour behind an actor's speeches (default `"#d9d9d9"`, light enough to read through and to show when photocopied) |
 | `appendix` | For linked notes appended after the script: `titleSize` (each note's title; its own headings run from the body size plus 4 down to the body size; default 16), `titleBold`, `titleAlignment`, `pagePerNote` (start each note on a new page; default `true`) |
 
 Alignments are `"left"`, `"center"` or `"right"`. The built-in styles in [src/pdf/styles](src/pdf/styles) show every setting in use.

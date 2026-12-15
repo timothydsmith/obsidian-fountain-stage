@@ -156,7 +156,7 @@ export async function exportScript(
 }
 
 /** The styles, with a notice about any style files left out for having problems. */
-async function loadStyles(library: Library): Promise<readonly PlayStyle[]> {
+export async function loadStyles(library: Library): Promise<readonly PlayStyle[]> {
   const { styles, problems } = await library.loadStyles();
   if (problems.length > 0) {
     const files = problems.length === 1 ? `${problems[0].path} has problems` : `${problems.length} style files have problems`;
@@ -166,7 +166,7 @@ async function loadStyles(library: Library): Promise<readonly PlayStyle[]> {
 }
 
 /** A script's house style: the one its `Style:` key names, or else the one chosen last time, or else the first. */
-function houseStyle(styles: readonly PlayStyle[], script: ParsedScript, remembered: string): { style: PlayStyle; named: boolean; key: string } {
+export function houseStyle(styles: readonly PlayStyle[], script: ParsedScript, remembered: string): { style: PlayStyle; named: boolean; key: string } {
   const key = (script.titleValues.style ?? []).join(" ").trim();
   const named = key ? findStyle(styles, key) : undefined;
   return { style: named ?? findStyle(styles, remembered) ?? styles[0], named: !!named, key };

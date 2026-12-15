@@ -2,6 +2,8 @@ import { Keymap, normalizePath, Notice, Platform, Plugin, TFile } from "obsidian
 import { FountainView, type ScriptChange, VIEW_TYPE_FOUNTAIN } from "./editor/FountainView";
 import { PositionStore } from "./editor/positions";
 import { exportNotePdf, exportScript, saveTextBeside } from "./export";
+import { DEFAULT_SIDES, exportSides, type SidesChoice } from "./sidesExport";
+import { exportPack, type PackScript, type PackSources } from "./packExport";
 import { FOUNTAIN_EXTENSION, untitledScriptPath } from "./files";
 import { freezeDraft } from "./freezeDraft";
 import { chooseAlternate, keepAsAlternate, nextAlternate } from "./alternateCommands";
@@ -32,7 +34,7 @@ import { SearchView, VIEW_TYPE_SEARCH } from "./searchView";
 import { BeatMapView, VIEW_TYPE_BEAT_MAP } from "./beatMapView";
 import { addBeatAfter, addSceneTo, editSynopsis, importFramework, itemAtCursor, openLinkedNote } from "./planningCommands";
 import { type PaginatedScript, Paginator } from "./pagination";
-import type { ParsedScript } from "./fountain/parser";
+import { parseFountain, type ParsedScript } from "./fountain/parser";
 import { pageAtLine, pageLabel } from "./pdf/pageBreaks";
 import { mergeCharacters, renameCharacter } from "./renameCharacterModal";
 import { ReportView, VIEW_TYPE_REPORT } from "./reportView";
@@ -83,6 +85,8 @@ export default class FountainStagePlugin extends Plugin {
   private cuts!: CutsFiles;
   private changes!: Changes;
   private records!: Records;
+  /** What was last picked for sides of each script, by its path, while Obsidian is open. */
+  private readonly sidesPicked = new Map<string, SidesChoice>();
   /** Each frozen draft's measures for the draft history, by path, with what they were measured with. */
   private draftPoints = new Map<string, { key: string; point: Promise<DraftPoint> }>();
   private sideBySide!: SideBySide;
@@ -397,6 +401,7 @@ export default class FountainStagePlugin extends Plugin {
         { id: "add-submission", name: "Add submission", icon: "send", run: () => addSubmission(app, this.records, this.recordDrafts()) },
         { id: "add-reader", name: "Add reader", icon: "user-check", run: () => addReader(app, this.records, this.recordDrafts()) },
         { id: "add-development-event", name: "Add development event", icon: "calendar-plus", run: () => addEvent(app, this.records, this.recordDrafts()) },
+        { id: "export-submission-pack-pdf", name: "Export submission pack to PDF", icon: "package", run: () => this.exportPackPdf() },
         { id: "search-scripts", name: "Search scripts", icon: "search", run: () => void this.showSearch() },
         { id: "stop-sprint", name: "Stop sprint", icon: "square", available: () => this.sprints.running(), run: () => void this.sprints.stop() },
         { id: "read-through-next-scene", name: "Go on to next scene in read-through", icon: "skip-forward", available: () => this.readThroughs.running(), run: () => this.readThroughs.next() },
@@ -513,8 +518,84 @@ export default class FountainStagePlugin extends Plugin {
 
         // Export. The file's own menu has it, so not this one.
         { id: "export-pdf", name: "Export to PDF", icon: "file-down", appliesTo: (view) => !!view.file, run: (view) => view.file && void this.exportPdf(view.file) },
+        { id: "export-sides-pdf", name: "Export sides to PDF", icon: "highlighter", appliesTo: (view) => !!view.file, run: (view) => this.exportSidesPdf(view) },
       ],
     };
+  }
+
+  /**
+   * Exports a submission pack: of the draft a submission record in front
+   * names, linked in the record; or of the script in front, with unsaved
+   * changes; or else of a frozen draft picked in the dialog.
+   */
+  private exportPackPdf(): void {
+    const active = this.app.workspace.getActiveFile();
+    const record = this.records.isSubmission(active) ? active : undefined;
+    const view = record ? null : this.app.workspace.getActiveViewOfType(FountainView);
+    const draft = record ? this.records.draftOf(record) : null;
+    let script: PackScript | undefined;
+    if (view?.file) {
+      const file = view.file;
+      script = { file, source: view.getViewData(), sources: () => this.packSources(view.getViewData(), view.script(), this.reportOf(view), view.isAct(), view.actionDepth(), file.basename) };
+    }
+    const open = async (file: TFile): Promise<PackScript> => {
+      const source = await this.app.vault.cachedRead(file);
+      return { file, source, sources: (isAct) => this.packSourcesOfFile(file, source, isAct) };
+    };
+    void (async () => {
+      if (draft) script = await open(draft);
+      exportPack(
+        this.app,
+        this.library,
+        {
+          script,
+          drafts: script ? [] : this.records.frozenDrafts(),
+          open: async (choice) => {
+            const file = this.app.vault.getFileByPath(choice.path);
+            return file ? open(file) : undefined;
+          },
+          link: record
+            ? async (pack, picked) => {
+                await this.records.linkPack(record, pack, picked);
+                return record.basename;
+              }
+            : undefined,
+        },
+        this.settings.export.style,
+        this.settings.pack,
+        (choices) => {
+          this.settings.pack = choices;
+          void this.saveData(this.settings);
+        },
+      );
+    })();
+  }
+
+  /** What a submission pack is made from, for a script's text and report. */
+  private packSources(source: string, script: ParsedScript, report: ScriptReport, isAct: IsAct, depth: number, title: string): PackSources {
+    return {
+      report,
+      synopsis: script.synopses.length > 0 ? this.synopsisMarkdownOf(source, script, report, isAct, depth, title) : undefined,
+      characters: castingMarkdown(report, castList(script), { title, date: longDate(new Date()) }),
+      history: this.records.history(),
+    };
+  }
+
+  /** What a submission pack is made from, for a script that isn't open, such as a frozen draft: laid out for its pages and runtime first. */
+  private async packSourcesOfFile(file: TFile, source: string, isAct: IsAct): Promise<PackSources> {
+    const version = { source, script: parseFountain(source), outline: buildOutline(source, isAct) };
+    const pages = await this.paginator.paginate(version.script).catch(() => undefined);
+    const report = await this.reportOfVersion(version, pages);
+    return this.packSources(source, version.script, report, isAct, this.settings.actionDepth, file.basename);
+  }
+
+  /** Exports an actor's side or cue script of the script in front, with unsaved changes. */
+  private exportSidesPdf(view: FountainView): void {
+    const file = view.file;
+    if (!file) return;
+    exportSides(this.app, this.library, file, view.getViewData(), this.settings.export.style, this.sidesPicked.get(file.path) ?? DEFAULT_SIDES, (choice) =>
+      this.sidesPicked.set(file.path, choice),
+    );
   }
 
   /** Exports a script, using unsaved changes if it's open. */
@@ -1026,10 +1107,14 @@ export default class FountainStagePlugin extends Plugin {
 
   /** The synopses of a script as Markdown, following the outline: by story beat if it's showing beats and the script has some, else by act. */
   private synopsisText(view: FountainView, title: string): string {
-    const depth = view.actionDepth();
-    const by = this.settings.outlineBy === "beat" && hasBeats(view.script(), depth) ? "beat" : "act";
-    const outline = buildStoryOutline(view.getViewData(), by, view.isAct(), depth);
-    return synopsisMarkdown(outline, this.reportOf(view).scenes, { title, date: longDate(new Date()), by });
+    return this.synopsisMarkdownOf(view.getViewData(), view.script(), this.reportOf(view), view.isAct(), view.actionDepth(), title);
+  }
+
+  /** A script's synopsis, following the story outline by act, or by beat when the outline is by beat and the script has some. */
+  private synopsisMarkdownOf(source: string, script: ParsedScript, report: ScriptReport, isAct: IsAct, depth: number, title: string): string {
+    const by = this.settings.outlineBy === "beat" && hasBeats(script, depth) ? "beat" : "act";
+    const outline = buildStoryOutline(source, by, isAct, depth);
+    return synopsisMarkdown(outline, report.scenes, { title, date: longDate(new Date()), by });
   }
 
   private async saveSynopsis(view: FountainView): Promise<void> {

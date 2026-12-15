@@ -72,6 +72,7 @@ describe("submissionRecord", () => {
         "sent:",
         'draft: "[[Drafts/Still - Draft 02 - 2026-12-01.fountain|Draft 2, 1 December 2026]]"',
         'pdf: "[[Drafts/Still - Draft 02 - 2026-12-01.pdf|Draft 2, 1 December 2026 (PDF)]]"',
+        "pack:",
         "---",
         "",
         "## Notes",
@@ -174,6 +175,12 @@ describe("recordsBase", () => {
 
   it("names the columns", () => {
     expect(base).toContain("  note.feedback:\n    displayName: Feedback in\n");
+    expect(base).toContain("  note.pack:\n    displayName: Pack\n");
+  });
+
+  it("shows each submission's pack", () => {
+    expect(base).toContain("    name: Submissions\n");
+    expect(base).toContain("      - sent\n      - draft\n      - pack\n    sort:\n      - property: deadline\n        direction: DESC\n");
   });
 
   it("is as Obsidian writes it, for the default folder", () => {

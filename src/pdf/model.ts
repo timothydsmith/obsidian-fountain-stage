@@ -61,6 +61,8 @@ export interface DrawnLine {
   /** The script line, counting from 0. */
   line: number;
   baselines: number[];
+  /** The left and right ends of each printed line's text, in step with `baselines`. For bands behind the text, as in an actor's side. */
+  extents?: [number, number][];
 }
 
 /** A filled rectangle or a stroked line, for charts. Drawn under the text. */

@@ -46,6 +46,7 @@ Every setting:
 | `synopses` | `italic`, `color` (for synopses, when an export includes them) |
 | `watermark` | `face`, `color`, `opacity` (0 to 1), `angle` (degrees, -90 to 90), `maxSize` (longer text is set smaller to fit the page) |
 | `revision` | For revised pages: `format` of the header (`{n}` is the revision number, `{date}` its date; default `"Rev. {n} · {date}"`), `face`, `size`, `position` (`"top"`, `"bottom"`), `alignment`, `mark` (printed in the right margin beside each changed line, and after a cut; default `"*"`), `markGap` (how far into the margin the mark goes) |
+| `sides` | For sides: `band`, the colour behind an actor's speeches (default `"#d9d9d9"`, light enough to read through and to show when photocopied) |
 | `appendix` | For linked notes appended after the script: `titleSize` (each note's title; its own headings run from the body size plus 4 down to the body size; default 16), `titleBold`, `titleAlignment`, `pagePerNote` (start each note on a new page; default `true`) |
 
 Alignments are `"left"`, `"center"` or `"right"`. The built-in styles in [src/pdf/styles](https://github.com/timothydsmith/obsidian-fountain-stage/tree/main/src/pdf/styles) show every setting in use.

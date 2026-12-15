@@ -1,10 +1,10 @@
 # Fountain Stage roadmap
 
-Last updated 13 December 2026.
+Last updated 15 December 2026.
 
 ## Where things stand
 
-Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: documents, for 1.5.0 (sides and cue scripts, and the submission pack), the last release of reporting and project management before 2.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.5.0 shipped on 15 December 2026, with documents (see [Documents](#documents-released-in-150-15-december-2026)), the last release of reporting and project management. Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: the review at 2.0.0, with no new features, before stage management begins. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -467,6 +467,24 @@ Decided 14 December 2026. One release, built on `dev` in this order, each piece 
 2. **Submissions tracker** (**Add submission**). To (theatre or competition), deadline, date sent, status (Planned, Sent, Longlisted, Shortlisted, Accepted, Declined, Withdrawn) and the draft sent. Named `To - Year`. The Deadlines view reads these.
 3. **Readers log** (**Add reader**). A record for each draft sent to a reader: the reader, the draft, the date sent, and the date feedback came in (blank until it does). Named `Reader - Draft 3`.
 4. **Development history** (**Add development event**). Readings, workshops, showings and productions: the kind, the date, the venue, the people involved and the draft used. Named `Date - Kind - Venue`. The submission pack (1.5.0) reads these.
+
+## Documents (released in 1.5.0, 15 December 2026)
+
+Decided 15 December 2026. One release, built on `dev` in this order, each piece committed when it's done, and released together as 1.5.0.
+
+- **Sides in two forms.** **Export sides to PDF** asks for one or more characters (several make one PDF, for an actor who doubles) and the form. A **side** is the whole script with their lines marked; a **cue script** is only their lines, each after its cue. Both are made from the script in front, working draft or frozen, and saved beside it as `Script - Sides - Alex.pdf` or `Script - Cue script - Alex.pdf` (characters joined with "and").
+- **Marked with a grey band.** In a side, a light grey band sits behind each of their speeches, cue and parentheticals included, like a highlighter that still shows when photocopied, and their character cue is bold. The band is drawn behind the text, so nothing reflows and the pages match the script's. The band's shade is a style field (`sides.band`), in `userStyles.ts` and the README's settings table.
+- **Cue scripts keep their place.** Each speech comes after the last few words of whatever comes before it, a speech or a stage direction, with who says it; the number of words is in the dialog (four to start with). Scene and act headings stay, so actors know where they are, and the cue script is laid out in the house style.
+- **The submission pack** is one PDF of what theatres and competitions ask for, each part ticked in its dialog, remembered for next time: a title page, the synopsis (as Export synopsis gathers it), the character breakdown (as Export casting breakdown gives it), the cast size (from minimum cast) and the runtime, together on an "at a glance" page after the title page, the development history, sample pages, and a bio. The pack's own pages are numbered i, ii, iii, so sample pages keep the script's numbers. Parts with nothing to show are left out, with a notice.
+- **Sample pages** are the script's first pages, laid out as Export to PDF lays them out; the number is in the dialog (ten to start with).
+- **The bio is a note picked on export**, remembered, and rendered with the Markdown renderer from linked notes (0.9.0).
+- **Development history** in the pack lists the events from the records (1.4.0), newest first: the date, kind, venue and draft. Their notes aren't printed.
+- **Made from a submission.** With a submission record in front, **Export submission pack to PDF** uses the record's draft, saves the pack beside that draft as `… - Submission pack.pdf`, and links it in the record's `pack` property. With a script in front instead, it's of that script. Without either, the dialog picks a frozen draft, the newest to start with; so does a record that names no draft, which then gets the one picked. A base made before 1.5.0 isn't rewritten, so it shows the new property only once you add the column.
+
+1. **Sides.** The dialog, the grey band in the layout (`sides.band`), and the side PDF.
+2. **Cue scripts.** Cues from the parsed script, and the cue script's layout in the house style.
+3. **Submission pack.** The dialog and its remembered choices, the parts in order (reusing the synopsis, casting breakdown and Markdown rendering), sample pages, the bio, and development history from the records.
+4. **Pack and submissions.** Making the pack from the submission in front, and the `pack` property in the record and in new bases.
 
 ## After 1.0: project management, alongside reporting
 

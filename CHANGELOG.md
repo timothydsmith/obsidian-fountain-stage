@@ -7,6 +7,15 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-15
+
+Documents: sides and cue scripts for actors, and a submission pack for theatres and competitions.
+
+### Added
+- **Export sides to PDF** makes an actor's copy of the script: the whole script in its house style, with a light grey band behind the speeches of the characters they play, and their cues in bold. Tick several characters for an actor who doubles. The pages match the script's. A style can change the band's shade with `sides.band`.
+- **Cue scripts**, the other form Export sides to PDF offers: only an actor's speeches, each after the last few words of what comes before it and who says them, with the headings of the scenes they speak in. The number of cue words is in the dialog.
+- **Export submission pack to PDF** makes one PDF of what theatres and competitions ask for, with the parts ticked in its dialog and remembered: the title page, the play at a glance (cast size with doubling, running time and length), the synopsis, the character breakdown, the development history from the records, the first pages of the script (ten to start with) and a bio from a note you pick. Parts with nothing to show are left out, with a notice. With a submission's record in front, the pack is made from the record's draft, saved beside it and linked in the record's new **Pack** property, which new records bases show; with neither a script nor a record in front, the dialog asks for a frozen draft.
+
 ## [1.4.0] - 2026-12-14
 
 Records of the play: submissions and their deadlines, readers and their feedback, and development history, kept as notes and shown as tables in a base.
@@ -238,7 +247,8 @@ The first release.
 - Settings for the styles and fonts folders, which also list the styles and font families Fountain Stage found and any problems with them.
 - Fountain Stage's settings appear in Obsidian's settings search, in Obsidian 1.13 and later.
 
-[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.4.0...HEAD
+[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.5.0...HEAD
+[1.5.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.4.0...1.5.0
 [1.4.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.2.0...1.3.0
 [1.2.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.1.0...1.2.0
