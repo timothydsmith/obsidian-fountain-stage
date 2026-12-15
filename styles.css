@@ -804,6 +804,11 @@
   margin-bottom: var(--size-4-2);
 }
 
+/* Submission pack dialog: the number of sample pages and the bio note sit under their parts. */
+.modal:not(.mod-settings) .setting-item.fountain-stage-pack-detail {
+  padding-inline-start: var(--size-4-6);
+}
+
 /* Line bank */
 .fountain-stage-line-bank-input {
   width: 100%;

@@ -32,7 +32,7 @@ The record is a note in `Readers`, named for the reader and the draft (`Jane Smi
 
 **Add development event**, from the command palette, records a reading, workshop, showing or production of the play: the kind, the date (today to start with), the venue, the people involved (type names with commas between them) and the frozen draft used.
 
-The record is a note in `Development history`, named by date, kind and venue (`2026-11-20 - Reading - Soho Theatre`) so they list in order, with a Notes heading for how it went. It opens once it's made. The timings of a [read-through](../runtime/) are kept apart, in the readings note beside the script.
+The record is a note in `Development history`, named by date, kind and venue (`2026-11-20 - Reading - Soho Theatre`) so they list in order, with a Notes heading for how it went. It opens once it's made. The timings of a [read-through](../runtime/) are kept apart, in the readings note beside the script. The [submission pack](../export/#submission-pack) lists the events, newest first.
 
 ## The records base
 

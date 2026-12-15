@@ -3,6 +3,7 @@ import { FountainView, type ScriptChange, VIEW_TYPE_FOUNTAIN } from "./editor/Fo
 import { PositionStore } from "./editor/positions";
 import { exportNotePdf, exportScript, saveTextBeside } from "./export";
 import { DEFAULT_SIDES, exportSides, type SidesChoice } from "./sidesExport";
+import { exportPack } from "./packExport";
 import { FOUNTAIN_EXTENSION, untitledScriptPath } from "./files";
 import { freezeDraft } from "./freezeDraft";
 import { chooseAlternate, keepAsAlternate, nextAlternate } from "./alternateCommands";
@@ -516,9 +517,34 @@ export default class FountainStagePlugin extends Plugin {
 
         // Export. The file's own menu has it, so not this one.
         { id: "export-pdf", name: "Export to PDF", icon: "file-down", appliesTo: (view) => !!view.file, run: (view) => view.file && void this.exportPdf(view.file) },
+        { id: "export-submission-pack-pdf", name: "Export submission pack to PDF", icon: "package", appliesTo: (view) => !!view.file, run: (view) => this.exportPackPdf(view) },
         { id: "export-sides-pdf", name: "Export sides to PDF", icon: "highlighter", appliesTo: (view) => !!view.file, run: (view) => this.exportSidesPdf(view) },
       ],
     };
+  }
+
+  /** Exports a submission pack of the script in front, with unsaved changes. */
+  private exportPackPdf(view: FountainView): void {
+    const file = view.file;
+    if (!file) return;
+    exportPack(
+      this.app,
+      this.library,
+      file,
+      view.getViewData(),
+      this.settings.export.style,
+      this.settings.pack,
+      (choices) => {
+        this.settings.pack = choices;
+        void this.saveData(this.settings);
+      },
+      () => ({
+        report: this.reportOf(view),
+        synopsis: view.script().synopses.length > 0 ? this.synopsisText(view, file.basename) : undefined,
+        characters: this.castingText(view, file.basename),
+        history: this.records.history(),
+      }),
+    );
   }
 
   /** Exports an actor's side or cue script of the script in front, with unsaved changes. */

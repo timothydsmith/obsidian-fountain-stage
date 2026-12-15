@@ -1,5 +1,6 @@
 /** Reads styles and fonts from the vault folders named in settings. */
 
+import { DEFAULT_PACK, type PackChoices, readPackChoices } from "./fountain/pack";
 import { type App, normalizePath, TFile, Vault } from "obsidian";
 import type { FontChoice } from "./pdf/render";
 import { type Face, type PlayStyle, STANDARD_FAMILY_NAMES } from "./pdf/style";
@@ -56,6 +57,8 @@ export interface FountainStageSettings {
   castSize: number;
   /** What the export dialog was last given. */
   export: ExportChoices;
+  /** What the submission pack dialog was last given. */
+  pack: PackChoices;
   /** Sections this deep or deeper are action beats, inside scenes; shallower ones are story beats. */
   actionDepth: number;
   /** Folder that linked notes on beats and scenes are created in. */
@@ -106,6 +109,7 @@ export const DEFAULT_SETTINGS: FountainStageSettings = {
   tableRead: DEFAULT_TABLE_READ,
   castSize: 0,
   export: { style: "modern", watermark: "", notes: false, synopses: false, appendix: false },
+  pack: DEFAULT_PACK,
   actionDepth: DEFAULT_ACTION_DEPTH,
   beatNotesFolder: "Notes",
   frameworksFolder: "Fountain Stage/Frameworks",
@@ -150,6 +154,7 @@ export function readSettings(saved: unknown): FountainStageSettings {
     tableRead: readTableRead(s.tableRead),
     castSize: typeof s.castSize === "number" && Number.isInteger(s.castSize) && s.castSize > 0 ? s.castSize : 0,
     export: readExportChoices(s.export),
+    pack: readPackChoices(s.pack),
     actionDepth: typeof s.actionDepth === "number" && [2, 3, 4].includes(s.actionDepth) ? s.actionDepth : d.actionDepth,
     beatNotesFolder: string("beatNotesFolder", d.beatNotesFolder),
     frameworksFolder: string("frameworksFolder", d.frameworksFolder),

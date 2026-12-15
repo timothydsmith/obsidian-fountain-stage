@@ -1,6 +1,6 @@
 ---
 title: "Exporting to PDF"
-description: "Exporting a script to PDF: the export dialog, house styles, the Style key, and sides and cue scripts for actors."
+description: "Exporting a script to PDF: the export dialog, house styles, the Style key, sides and cue scripts for actors, and the submission pack."
 ---
 
 Run **Export to PDF** from the command palette, a script's file menu, or the button at the top of an open script. A dialog asks for:
@@ -34,3 +34,17 @@ A side is the whole script, laid out as Export to PDF lays it out in the script'
 A style of your own can change the band's shade with `sides.band`.
 
 A cue script is only their speeches, as they're written, each after its cue: the last few words of whatever comes before it, with who says them (`SAM: …in the bag.`), or of a stage direction. **Cue words** sets how many words, four to start with. A speech that follows straight on from one of theirs, such as one character of an actor who doubles answering another, has no cue. The act and scene headings of the acts and scenes they speak in stay, so they know where they are, and the rest of the script is left out. It's laid out in the script's house style and saved as `Still - Cue script - Alex.pdf`.
+
+## Submission pack
+
+**Export submission pack to PDF**, from the command palette with a script open, makes one PDF of what theatres and competitions ask for. Tick the parts it has, which are remembered for next time. They print in this order:
+
+- **Title page:** the script's own.
+- **At a glance:** the smallest cast, and how many parts they play when actors double; the running time, by the runtime method in settings; and the length in pages, acts and scenes.
+- **Synopsis:** the scenes, each with its synopsis, as [Save synopsis as note](../story-outline/) gathers them, without the scenes that have none.
+- **Character breakdown:** each character's description, part and scenes, as the [casting breakdown](../cast/#casting-breakdown) gives them.
+- **Development history:** the readings, workshops, showings and productions in the [records](../records/#development-history), newest first, a line each: the date, kind, venue and draft used. Their notes aren't printed.
+- **Sample pages:** the script's first pages, from where the play starts, after the title page and anything before the first scene, such as a list of characters. They're laid out as Export to PDF lays them out, with their own page numbers. **Number of sample pages** sets how many, ten to start with.
+- **Bio:** a note about you, picked in **Bio note**, laid out as [linked notes](../linked-notes/) are, pictures and all. Its first `#` heading is its title; without one, it's titled Biography.
+
+The pack's own pages are numbered i, ii, iii, so the sample pages keep the script's numbers. A part with nothing to show, such as the synopsis of a script with no synopses, is left out, and a notice says which. The pack is laid out in the script's house style and saved beside it as `Still - Submission pack.pdf`, replacing an earlier one, and opens in a new tab.

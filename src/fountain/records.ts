@@ -5,6 +5,8 @@
  * can be tested; ../records.ts writes the files.
  */
 
+import type { HistoryEntry } from "./pack";
+
 export type RecordKind = "submission" | "reader" | "event";
 
 /** Each kind's subfolder of the records folder. */
@@ -259,4 +261,24 @@ export function eventRecord(e: DevelopmentEvent): { name: string; text: string }
     "## Notes",
   );
   return { name: recordFileName([e.date, e.kind, e.venue ?? ""]), text };
+}
+
+/** What a link to a draft shows: its display text, or the name of the file it goes to. */
+export function linkLabel(link: string): string {
+  const m = /^\s*\[\[([^\]|]*)(?:\|([^\]]*))?\]\]\s*$/.exec(link);
+  if (!m) return link.trim();
+  if (m[2]?.trim()) return m[2].trim();
+  const name = m[1].split("/").pop() ?? m[1];
+  return name.replace(/\.[^.]+$/, "").trim();
+}
+
+/** A development event's record, from its note's properties, or undefined if it has no date. */
+export function historyEntry(properties: unknown): HistoryEntry | undefined {
+  if (typeof properties !== "object" || properties === null) return undefined;
+  const p = properties as Record<string, unknown>;
+  const date = typeof p.date === "string" ? /^\d{4}-\d{2}-\d{2}/.exec(p.date)?.[0] : undefined;
+  if (!date) return undefined;
+  const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
+  const draft = text(p.draft);
+  return { date, kind: text(p.kind) ?? "Event", venue: text(p.venue), draft: draft && linkLabel(draft) };
 }

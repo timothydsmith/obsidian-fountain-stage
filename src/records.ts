@@ -6,7 +6,8 @@
 import { type App, Notice, TFile, TFolder, type WorkspaceLeaf } from "obsidian";
 import { FOUNTAIN_EXTENSION } from "./files";
 import { draftLabel, draftTitle, type FrozenDraft } from "./changes";
-import { BASE_NAME, DATE_PROPERTIES, type DraftChoice, type RecordKind, recordFolder, recordsBase, recordsFolder } from "./fountain/records";
+import type { HistoryEntry } from "./fountain/pack";
+import { BASE_NAME, DATE_PROPERTIES, type DraftChoice, historyEntry, type RecordKind, recordFolder, recordsBase, recordsFolder } from "./fountain/records";
 import { compareFrozenDrafts, parseFrozenDraftName } from "./fountain/titlePage";
 import { assignDateProperties, basesEnabled } from "./obsidianConfig";
 import { foldersToMake } from "./setupPlan";
@@ -89,6 +90,18 @@ export class Records {
   }
 
   /** Says to turn Bases on, if it's off. True if it's on. */
+  /** The development events in the records, as their properties have them. Events without a date are left out. */
+  history(): HistoryEntry[] {
+    const folder = `${recordFolder(this.folder(), "event")}/`;
+    const entries: HistoryEntry[] = [];
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      if (!file.path.startsWith(folder)) continue;
+      const entry = historyEntry(this.app.metadataCache.getFileCache(file)?.frontmatter);
+      if (entry) entries.push(entry);
+    }
+    return entries;
+  }
+
   private basesOn(): boolean {
     if (basesEnabled(this.app)) return true;
     new Notice("Records show in a base. Turn on Bases in Settings → Core plugins, then try again.");
