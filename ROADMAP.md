@@ -1,10 +1,10 @@
 # Fountain Stage roadmap
 
-Last updated 13 December 2026.
+Last updated 15 December 2026.
 
 ## Where things stand
 
-Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Now: documents, for 1.5.0 (see [Documents](#documents-150)), the last release of reporting and project management before 2.0. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.5.0 shipped on 15 December 2026, with documents (see [Documents](#documents-released-in-150-15-december-2026)), the last release of reporting and project management. Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: the review at 2.0.0, with no new features, before stage management begins. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -468,7 +468,7 @@ Decided 14 December 2026. One release, built on `dev` in this order, each piece 
 3. **Readers log** (**Add reader**). A record for each draft sent to a reader: the reader, the draft, the date sent, and the date feedback came in (blank until it does). Named `Reader - Draft 3`.
 4. **Development history** (**Add development event**). Readings, workshops, showings and productions: the kind, the date, the venue, the people involved and the draft used. Named `Date - Kind - Venue`. The submission pack (1.5.0) reads these.
 
-## Documents (1.5.0)
+## Documents (released in 1.5.0, 15 December 2026)
 
 Decided 15 December 2026. One release, built on `dev` in this order, each piece committed when it's done, and released together as 1.5.0.
 
