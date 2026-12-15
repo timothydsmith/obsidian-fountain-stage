@@ -56,9 +56,12 @@ export function nameForFile(name: string): string {
   return name.toLowerCase().replace(/(^|[\s'’-])(\p{Ll})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
 }
 
-/** The PDF's name, without `.pdf`: "Still - Sides - Alex and Sam". */
-export function sidesName(script: string, names: readonly string[]): string {
-  return recordFileName([script, "Sides", names.map(nameForFile).join(" and ")]);
+/** A side marks the speeches in the whole script; a cue script gives only the speeches, each after its cue. */
+export type SidesForm = "side" | "cue";
+
+/** The PDF's name, without `.pdf`: "Still - Sides - Alex and Sam", or "Still - Cue script - Alex". */
+export function sidesName(script: string, names: readonly string[], form: SidesForm = "side"): string {
+  return recordFileName([script, form === "side" ? "Sides" : "Cue script", names.map(nameForFile).join(" and ")]);
 }
 
 const BOLD: Record<Face, Face> = { regular: "bold", bold: "bold", italic: "boldItalic", boldItalic: "boldItalic" };

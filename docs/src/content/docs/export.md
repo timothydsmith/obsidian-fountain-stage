@@ -1,6 +1,6 @@
 ---
 title: "Exporting to PDF"
-description: "Exporting a script to PDF: the export dialog, house styles, the Style key, and sides for actors."
+description: "Exporting a script to PDF: the export dialog, house styles, the Style key, and sides and cue scripts for actors."
 ---
 
 Run **Export to PDF** from the command palette, a script's file menu, or the button at the top of an open script. A dialog asks for:
@@ -27,8 +27,10 @@ To change a style, or make one of your own, see [Styles of your own](../styles/)
 
 ## Sides
 
-**Export sides to PDF**, from the command palette with a script open, makes an actor's copy of the script. Tick the characters they play: more than one for an actor who doubles. The characters you ticked are ticked again next time, while Obsidian is open.
+**Export sides to PDF**, from the command palette with a script open, makes an actor's copy of the script, in one of two forms: a **side** or a **cue script**. Tick the characters they play: more than one for an actor who doubles. What you picked is picked again next time, while Obsidian is open.
 
-The side is the whole script, laid out as Export to PDF lays it out in the script's house style, with a light grey band behind every line of their speeches, like a highlighter that still shows when photocopied, and their character cues in bold. The band is drawn behind the text, so the pages, and the page numbers, match everyone else's copy. It's saved next to the script as `Still - Sides - Alex.pdf` (`Still - Sides - Alex and Sam.pdf` for two characters), replacing an earlier one, and opens in a new tab.
+A side is the whole script, laid out as Export to PDF lays it out in the script's house style, with a light grey band behind every line of their speeches, like a highlighter that still shows when photocopied, and their character cues in bold. The band is drawn behind the text, so the pages, and the page numbers, match everyone else's copy. It's saved next to the script as `Still - Sides - Alex.pdf` (`Still - Sides - Alex and Sam.pdf` for two characters), replacing an earlier one, and opens in a new tab.
 
 A style of your own can change the band's shade with `sides.band`.
+
+A cue script is only their speeches, as they're written, each after its cue: the last few words of whatever comes before it, with who says them (`SAM: …in the bag.`), or of a stage direction. **Cue words** sets how many words, four to start with. A speech that follows straight on from one of theirs, such as one character of an actor who doubles answering another, has no cue. The act and scene headings of the acts and scenes they speak in stay, so they know where they are, and the rest of the script is left out. It's laid out in the script's house style and saved as `Still - Cue script - Alex.pdf`.

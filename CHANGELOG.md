@@ -9,6 +9,7 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ### Added
 - **Export sides to PDF** makes an actor's copy of the script: the whole script in its house style, with a light grey band behind the speeches of the characters they play, and their cues in bold. Tick several characters for an actor who doubles. The pages match the script's. A style can change the band's shade with `sides.band`.
+- **Cue scripts**, the other form Export sides to PDF offers: only an actor's speeches, each after the last few words of what comes before it and who says them, with the headings of the scenes they speak in. The number of cue words is in the dialog.
 
 ## [1.4.0] - 2026-12-14
 

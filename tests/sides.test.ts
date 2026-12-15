@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { actMatcher } from "../src/fountain/acts";
+import { cueName } from "../src/fountain/characters";
+import { cueScriptSource } from "../src/fountain/cueScript";
 import { parseFountain } from "../src/fountain/parser";
 import { standardFontSet } from "../src/pdf/fonts";
 import { layoutScript } from "../src/pdf/layout";
@@ -111,4 +114,28 @@ describe("a speech broken across a page", () => {
     expect(cues.length).toBe(doc.pages.length);
     for (const cue of cues) expect(cue.face).toBe("bold");
   });
+});
+
+describe("cue script names", () => {
+  it("names a cue script as such", () => {
+    expect(sidesName("Still", ["ALEX", "SAM"], "cue")).toBe("Still - Cue script - Alex and Sam");
+  });
+});
+
+describe("cue scripts laid out", () => {
+  for (const id of ["modern", "apt", "samuel_french"]) {
+    it(`lays out a cue script of the sample in ${id}, with less on it than the script, and its cues`, () => {
+      const name = cueName(parseFountain(sample).elements.find((e) => e.type === "character")!.text).toUpperCase();
+      const cues = cueScriptSource(sample, [name], 4, actMatcher(style(id).act.pattern));
+      const doc = layoutScript(parseFountain(cues), style(id), fonts);
+      const whole = layoutScript(parseFountain(sample), style(id), fonts);
+      // A short play can keep its page count, each act starting a page, but there's less on them.
+      const count = (d: LayoutDocument) => d.pages.reduce((n, p) => n + p.texts.length, 0);
+      expect(doc.pages.length).toBeLessThanOrEqual(whole.pages.length);
+      expect(count(doc)).toBeLessThan(count(whole));
+      const text = doc.pages.flatMap((p) => p.texts.map((t) => t.text)).join(" ");
+      expect(text).toContain(name);
+      expect(text).toMatch(/[A-Z]+: …/);
+    });
+  }
 });
