@@ -797,6 +797,13 @@
   color: var(--text-accent);
 }
 
+/* Sides dialog: a long cast scrolls. */
+.fountain-stage-sides-characters {
+  max-height: 40vh;
+  overflow-y: auto;
+  margin-bottom: var(--size-4-2);
+}
+
 /* Line bank */
 .fountain-stage-line-bank-input {
   width: 100%;

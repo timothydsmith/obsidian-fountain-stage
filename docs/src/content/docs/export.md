@@ -1,6 +1,6 @@
 ---
 title: "Exporting to PDF"
-description: "Exporting a script to PDF: the export dialog, house styles and the Style key."
+description: "Exporting a script to PDF: the export dialog, house styles, the Style key, and sides for actors."
 ---
 
 Run **Export to PDF** from the command palette, a script's file menu, or the button at the top of an open script. A dialog asks for:
@@ -24,3 +24,11 @@ Style: apt
 The dialog then starts in that style. Without one, it starts in the style you used last.
 
 To change a style, or make one of your own, see [Styles of your own](../styles/). To print in your own fonts, see [Fonts](../fonts/).
+
+## Sides
+
+**Export sides to PDF**, from the command palette with a script open, makes an actor's copy of the script. Tick the characters they play: more than one for an actor who doubles. The characters you ticked are ticked again next time, while Obsidian is open.
+
+The side is the whole script, laid out as Export to PDF lays it out in the script's house style, with a light grey band behind every line of their speeches, like a highlighter that still shows when photocopied, and their character cues in bold. The band is drawn behind the text, so the pages, and the page numbers, match everyone else's copy. It's saved next to the script as `Still - Sides - Alex.pdf` (`Still - Sides - Alex and Sam.pdf` for two characters), replacing an earlier one, and opens in a new tab.
+
+A style of your own can change the band's shade with `sides.band`.

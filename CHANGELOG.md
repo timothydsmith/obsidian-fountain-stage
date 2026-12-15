@@ -7,6 +7,9 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+### Added
+- **Export sides to PDF** makes an actor's copy of the script: the whole script in its house style, with a light grey band behind the speeches of the characters they play, and their cues in bold. Tick several characters for an actor who doubles. The pages match the script's. A style can change the band's shade with `sides.band`.
+
 ## [1.4.0] - 2026-12-14
 
 Records of the play: submissions and their deadlines, readers and their feedback, and development history, kept as notes and shown as tables in a base.

@@ -14,6 +14,7 @@ import { parseInline } from "../fountain/inline";
 import { type Appendix, appendixStory } from "./appendix";
 import { PAGE_BREAK, Spacer, Speech, TableRow, type Block, type SpeechContext, type StoryItem } from "./blocks";
 import { flow, FRAME_PADDING, type Frame } from "./flow";
+import { markSpeeches, speechLines } from "./sides";
 import type { FontSet } from "./fonts";
 import type { LayoutDocument, LayoutPage, TextItem } from "./model";
 import { BLACK, Paragraph, paraStyle, type ParaStyle, type Span } from "./paragraph";
@@ -159,6 +160,8 @@ export interface LayoutOptions {
   synopses?: boolean;
   /** Linked notes to add after the script. */
   appendix?: Appendix;
+  /** Characters, upper case, whose speeches are marked, for an actor's side. */
+  side?: readonly string[];
 }
 
 const join = (values: string[] | undefined) => (values ?? []).join(" ");
@@ -587,6 +590,7 @@ export function layoutScript(script: ParsedScript, style: PlayStyle, fonts: Font
     story.push(...appendixStory(appendix, style, fonts, inner(frame.width), inner(frame.height) * 0.9));
   }
   const result = flow(story, frame);
+  if (options.side?.length) markSpeeches(result.pages, speechLines(script, options.side), style, fonts);
 
   const values = titleValues(script);
   const hasTitlePage = Object.keys(values).length > 0;

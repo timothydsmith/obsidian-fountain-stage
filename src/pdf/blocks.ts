@@ -205,6 +205,9 @@ export class Speech implements Block {
     let restLead = this.minLead;
     const cue = this.context.continued(this.name);
     if (cue) {
+      // The repeated cue stands for the speech's own cue, which starts its first part on every page.
+      const cueLine = this.parts[0].source?.line;
+      if (cueLine !== undefined) cue.source = { line: cueLine, continues: true };
       rest = [cue, ...rest];
       restLead = Math.min(2, rest.length);
     }

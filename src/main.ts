@@ -2,6 +2,7 @@ import { Keymap, normalizePath, Notice, Platform, Plugin, TFile } from "obsidian
 import { FountainView, type ScriptChange, VIEW_TYPE_FOUNTAIN } from "./editor/FountainView";
 import { PositionStore } from "./editor/positions";
 import { exportNotePdf, exportScript, saveTextBeside } from "./export";
+import { exportSides } from "./sidesExport";
 import { FOUNTAIN_EXTENSION, untitledScriptPath } from "./files";
 import { freezeDraft } from "./freezeDraft";
 import { chooseAlternate, keepAsAlternate, nextAlternate } from "./alternateCommands";
@@ -83,6 +84,8 @@ export default class FountainStagePlugin extends Plugin {
   private cuts!: CutsFiles;
   private changes!: Changes;
   private records!: Records;
+  /** The characters last picked for sides of each script, by its path, while Obsidian is open. */
+  private readonly sidesPicked = new Map<string, string[]>();
   /** Each frozen draft's measures for the draft history, by path, with what they were measured with. */
   private draftPoints = new Map<string, { key: string; point: Promise<DraftPoint> }>();
   private sideBySide!: SideBySide;
@@ -513,8 +516,18 @@ export default class FountainStagePlugin extends Plugin {
 
         // Export. The file's own menu has it, so not this one.
         { id: "export-pdf", name: "Export to PDF", icon: "file-down", appliesTo: (view) => !!view.file, run: (view) => view.file && void this.exportPdf(view.file) },
+        { id: "export-sides-pdf", name: "Export sides to PDF", icon: "highlighter", appliesTo: (view) => !!view.file, run: (view) => this.exportSidesPdf(view) },
       ],
     };
+  }
+
+  /** Exports an actor's side of the script in front, with unsaved changes. */
+  private exportSidesPdf(view: FountainView): void {
+    const file = view.file;
+    if (!file) return;
+    exportSides(this.app, this.library, file, view.getViewData(), this.settings.export.style, this.sidesPicked.get(file.path) ?? [], (names) =>
+      this.sidesPicked.set(file.path, names),
+    );
   }
 
   /** Exports a script, using unsaved changes if it's open. */

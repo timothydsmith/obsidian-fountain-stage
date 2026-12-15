@@ -185,6 +185,12 @@ export interface PlayStyle {
     markGap: number;
   };
 
+  /** An actor's side: the script with their speeches marked. */
+  sides: {
+    /** The band behind each of their speeches, like a highlighter. Light enough to read through and to show when photocopied. */
+    band: Rgb;
+  };
+
   /** Linked notes appended after the script, when an export includes them. */
   appendix: {
     /** Size of each note's title. Its own headings run from the body size plus 4 down to the body size. */
@@ -196,12 +202,13 @@ export interface PlayStyle {
   };
 }
 
-/** Notes, synopses, watermark and revised pages as the built-in styles have them. */
-export const EXTRAS_DEFAULTS: Pick<PlayStyle, "notes" | "synopses" | "watermark" | "revision" | "appendix"> = {
+/** Notes, synopses, watermark, revised pages and sides as the built-in styles have them. */
+export const EXTRAS_DEFAULTS: Pick<PlayStyle, "notes" | "synopses" | "watermark" | "revision" | "sides" | "appendix"> = {
   notes: { italic: true, color: [0.45, 0.45, 0.45] },
   synopses: { italic: true, color: [0.45, 0.45, 0.45] },
   watermark: { face: "bold", color: [0.5, 0.5, 0.5], opacity: 0.2, angle: 45, maxSize: 120 },
   revision: { format: "Rev. {n} · {date}", face: "regular", size: 10, position: "top", alignment: "left", mark: "*", markGap: 12 },
+  sides: { band: [0.85, 0.85, 0.85] },
   appendix: { titleSize: 16, titleBold: true, titleAlignment: "left", pagePerNote: true },
 };
 

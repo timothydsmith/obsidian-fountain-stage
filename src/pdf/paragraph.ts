@@ -267,7 +267,11 @@ export class Paragraph implements Block {
     if (this.bullet && lines.length > 0) {
       page.texts.push({ x: x + this.style.bulletIndent, y: top - size, text: this.bullet, face: combineFace(face), size, color });
     }
-    if (this.source && lines.length > 0) page.drawn.push({ line: this.source.line, baselines: lines.map((_, i) => top - size - i * leading) });
+    const drawn =
+      this.source && lines.length > 0
+        ? { line: this.source.line, baselines: lines.map((_, i) => top - size - i * leading), extents: [] as [number, number][] }
+        : undefined;
+    if (drawn) page.drawn.push(drawn);
 
     lines.forEach((line, i) => {
       const baseline = top - size - i * leading;
@@ -314,6 +318,10 @@ export class Paragraph implements Block {
         });
       });
 
+      if (drawn) {
+        const last = runs[runs.length - 1];
+        drawn.extents.push(last ? [runs[0].x, last.x + last.width - last.trailing] : [cx, cx]);
+      }
       for (const run of runs) {
         page.texts.push({ x: run.x, y: baseline, text: run.text.trimEnd(), face: run.face, size, color: run.color });
         const inkWidth = run.width - run.trailing;
