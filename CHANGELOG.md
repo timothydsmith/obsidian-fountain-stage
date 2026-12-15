@@ -7,6 +7,10 @@ Add new entries under **Unreleased** as you work on `dev`, grouped as Added, Cha
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-15
+
+Commands and menus brought together before 2.0, and the documentation reviewed. No new features.
+
 ### Changed
 - Commands named by the rules again: **Set up a play** is now **Set up play**, **Set runtime target for the play** is **Set play runtime target**, **Set runtime target for this scene** is **Set runtime target here**, as it works on acts and beats too, and **Write cast list and scene breakdown** is **Insert cast list and scene breakdown**. Hotkeys set on them still work. **Open records** and **Export sides to PDF** have icons of their own, and the outline's **Import framework** button has the command's icon.
 - One command for each document that can be saved more than one way: **Export script report** (PDF, CSV or note), **Export casting breakdown** and **Export synopsis** (PDF or note). Each asks how in a dialog, which starts with the format you last used for that document. The report tab has one Export script report button in place of three. Hotkeys set on the old PDF commands now open the dialog.
@@ -256,7 +260,8 @@ The first release.
 - Settings for the styles and fonts folders, which also list the styles and font families Fountain Stage found and any problems with them.
 - Fountain Stage's settings appear in Obsidian's settings search, in Obsidian 1.13 and later.
 
-[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.5.0...HEAD
+[Unreleased]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.6.0...HEAD
+[1.6.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.5.0...1.6.0
 [1.5.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.4.0...1.5.0
 [1.4.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.3.0...1.4.0
 [1.3.0]: https://github.com/timothydsmith/obsidian-fountain-stage/compare/1.2.0...1.3.0

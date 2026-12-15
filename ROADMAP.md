@@ -4,7 +4,7 @@ Last updated 15 December 2026.
 
 ## Where things stand
 
-Version 1.5.0 shipped on 15 December 2026, with documents (see [Documents](#documents-released-in-150-15-december-2026)), the last release of reporting and project management. Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Now: commands and menus, for 1.6.0 (see [Commands and menus](#commands-and-menus-160)), then the review at 2.0.0, with no new features, before stage management begins. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.6.0 shipped on 15 December 2026, bringing commands and menus together and reviewing the documentation (see [Commands and menus](#commands-and-menus-released-in-160-15-december-2026)), and 1.5.0 the same day, with documents (see [Documents](#documents-released-in-150-15-december-2026)), the last release of reporting and project management. Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: the review at 2.0.0, with no new features, before stage management begins. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -487,7 +487,7 @@ Decided 15 December 2026. One release, built on `dev` in this order, each piece 
 3. **Submission pack.** The dialog and its remembered choices, the parts in order (reusing the synopsis, casting breakdown and Markdown rendering), sample pages, the bio, and development history from the records.
 4. **Pack and submissions.** Making the pack from the submission in front, and the `pack` property in the record and in new bases.
 
-## Commands and menus (1.6.0)
+## Commands and menus (released in 1.6.0, 15 December 2026)
 
 Decided 15 December 2026. A consolidation like the one before 1.0 (see [Rationalise commands](#rationalise-commands)), as the commands have grown from about 60 to 79 since, then a review of the whole documentation. No new features. Released as 1.6.0, before the 2.0 review. Retiring four command ids breaks any hotkeys set on them, which strict semantic versioning would keep for 2.0.0; the changelog lists them under Removed, with what replaces them.
 
