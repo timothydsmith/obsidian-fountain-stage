@@ -99,8 +99,8 @@ describe("names", () => {
   });
 
   it("names the PDF after the script and the characters, as names are written", () => {
-    expect(sidesName("Still", ["ALEX"])).toBe("Still - Sides - Alex");
-    expect(sidesName("Still", ["MRS O'BRIEN", "JEAN-PAUL"])).toBe("Still - Sides - Mrs O'Brien and Jean-Paul");
+    expect(sidesName("My Play", ["ALEX"])).toBe("My Play - Sides - Alex");
+    expect(sidesName("My Play", ["MRS O'BRIEN", "JEAN-PAUL"])).toBe("My Play - Sides - Mrs O'Brien and Jean-Paul");
   });
 });
 
@@ -118,7 +118,7 @@ describe("a speech broken across a page", () => {
 
 describe("cue script names", () => {
   it("names a cue script as such", () => {
-    expect(sidesName("Still", ["ALEX", "SAM"], "cue")).toBe("Still - Cue script - Alex and Sam");
+    expect(sidesName("My Play", ["ALEX", "SAM"], "cue")).toBe("My Play - Cue script - Alex and Sam");
   });
 });
 

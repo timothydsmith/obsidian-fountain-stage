@@ -1,5 +1,6 @@
 /** Reads styles and fonts from the vault folders named in settings. */
 
+import { DEFAULT_DOCUMENT_FORMATS, type DocumentFormats, readDocumentFormats } from "./fountain/documents";
 import { DEFAULT_PACK, type PackChoices, readPackChoices } from "./fountain/pack";
 import { type App, normalizePath, TFile, Vault } from "obsidian";
 import type { FontChoice } from "./pdf/render";
@@ -59,6 +60,8 @@ export interface FountainStageSettings {
   export: ExportChoices;
   /** What the submission pack dialog was last given. */
   pack: PackChoices;
+  /** The format each document was last exported in: the script report, casting breakdown and synopsis. */
+  documents: DocumentFormats;
   /** Sections this deep or deeper are action beats, inside scenes; shallower ones are story beats. */
   actionDepth: number;
   /** Folder that linked notes on beats and scenes are created in. */
@@ -69,7 +72,7 @@ export interface FountainStageSettings {
   outlineBy: OutlineBy;
   /** The beat map shows every scene the same width, as cards, rather than by runtime. */
   beatMapEqual: boolean;
-  /** Set up a play has been offered, the first time the plugin loaded in this vault. */
+  /** Set up play has been offered, the first time the plugin loaded in this vault. */
   setupOffered: boolean;
 }
 
@@ -110,6 +113,7 @@ export const DEFAULT_SETTINGS: FountainStageSettings = {
   castSize: 0,
   export: { style: "modern", watermark: "", notes: false, synopses: false, appendix: false },
   pack: DEFAULT_PACK,
+  documents: DEFAULT_DOCUMENT_FORMATS,
   actionDepth: DEFAULT_ACTION_DEPTH,
   beatNotesFolder: "Notes",
   frameworksFolder: "Fountain Stage/Frameworks",
@@ -155,6 +159,7 @@ export function readSettings(saved: unknown): FountainStageSettings {
     castSize: typeof s.castSize === "number" && Number.isInteger(s.castSize) && s.castSize > 0 ? s.castSize : 0,
     export: readExportChoices(s.export),
     pack: readPackChoices(s.pack),
+    documents: readDocumentFormats(s.documents),
     actionDepth: typeof s.actionDepth === "number" && [2, 3, 4].includes(s.actionDepth) ? s.actionDepth : d.actionDepth,
     beatNotesFolder: string("beatNotesFolder", d.beatNotesFolder),
     frameworksFolder: string("frameworksFolder", d.frameworksFolder),

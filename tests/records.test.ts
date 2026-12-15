@@ -17,7 +17,7 @@ describe("recordNote", () => {
         ["deadline", "2027-03-01"],
         ["sent", null],
         ["status", "Planned"],
-        ["draft", linkTo("Drafts/Still - Draft 2 - 2026-12-01.fountain", "Draft 2")],
+        ["draft", linkTo("Drafts/My Play - Draft 2 - 2026-12-01.fountain", "Draft 2")],
         ["people", ["Jane", " ", "Sam \"Ace\" Lee"]],
         ["venue", "  "],
         ["tags", []],
@@ -31,7 +31,7 @@ describe("recordNote", () => {
         "deadline: 2027-03-01",
         "sent:",
         'status: "Planned"',
-        'draft: "[[Drafts/Still - Draft 2 - 2026-12-01.fountain|Draft 2]]"',
+        'draft: "[[Drafts/My Play - Draft 2 - 2026-12-01.fountain|Draft 2]]"',
         "people:",
         '  - "Jane"',
         '  - "Sam \\"Ace\\" Lee"',
@@ -58,7 +58,7 @@ describe("recordFileName", () => {
 });
 
 describe("submissionRecord", () => {
-  const draft = { label: "Draft 2, 1 December 2026", title: "Draft 2", path: "Drafts/Still - Draft 02 - 2026-12-01.fountain", pdf: "Drafts/Still - Draft 02 - 2026-12-01.pdf" };
+  const draft = { label: "Draft 2, 1 December 2026", title: "Draft 2", path: "Drafts/My Play - Draft 02 - 2026-12-01.fountain", pdf: "Drafts/My Play - Draft 02 - 2026-12-01.pdf" };
 
   it("writes the properties the base shows, linking the draft and its PDF", () => {
     const { name, text } = submissionRecord({ to: "Bruntwood: Prize", status: "Planned", deadline: "2027-01-20", sent: null, draft }, "2026-12-14");
@@ -70,8 +70,8 @@ describe("submissionRecord", () => {
         'status: "Planned"',
         "deadline: 2027-01-20",
         "sent:",
-        'draft: "[[Drafts/Still - Draft 02 - 2026-12-01.fountain|Draft 2, 1 December 2026]]"',
-        'pdf: "[[Drafts/Still - Draft 02 - 2026-12-01.pdf|Draft 2, 1 December 2026 (PDF)]]"',
+        'draft: "[[Drafts/My Play - Draft 02 - 2026-12-01.fountain|Draft 2, 1 December 2026]]"',
+        'pdf: "[[Drafts/My Play - Draft 02 - 2026-12-01.pdf|Draft 2, 1 December 2026 (PDF)]]"',
         "pack:",
         "---",
         "",
@@ -91,14 +91,14 @@ describe("submissionRecord", () => {
 
 describe("readerRecord", () => {
   it("names the record for the reader and the draft, with a Feedback heading", () => {
-    const draft = { label: "Draft 3, 21 November 2026", title: "Draft 3", path: "Drafts/Still - Draft 03 - 2026-11-21.fountain" };
+    const draft = { label: "Draft 3, 21 November 2026", title: "Draft 3", path: "Drafts/My Play - Draft 03 - 2026-11-21.fountain" };
     const { name, text } = readerRecord({ reader: "Jane Smith", draft, sent: "2026-12-14", feedback: null });
     expect(name).toBe("Jane Smith - Draft 3");
     expect(text).toBe(
       [
         "---",
         'reader: "Jane Smith"',
-        'draft: "[[Drafts/Still - Draft 03 - 2026-11-21.fountain|Draft 3, 21 November 2026]]"',
+        'draft: "[[Drafts/My Play - Draft 03 - 2026-11-21.fountain|Draft 3, 21 November 2026]]"',
         "sent: 2026-12-14",
         "feedback:",
         "---",
@@ -116,7 +116,7 @@ describe("readerRecord", () => {
 
 describe("eventRecord", () => {
   it("names the record by date, kind and venue, and lists the people", () => {
-    const draft = { label: "Draft 3, 21 November 2026", title: "Draft 3", path: "Drafts/Still - Draft 03 - 2026-11-21.fountain" };
+    const draft = { label: "Draft 3, 21 November 2026", title: "Draft 3", path: "Drafts/My Play - Draft 03 - 2026-11-21.fountain" };
     const { name, text } = eventRecord({ kind: "Workshop", date: "2026-12-14", venue: "Soho Theatre", people: ["Jane Smith", "Sam Lee"], draft });
     expect(name).toBe("2026-12-14 - Workshop - Soho Theatre");
     expect(text).toBe(
@@ -128,7 +128,7 @@ describe("eventRecord", () => {
         "people:",
         '  - "Jane Smith"',
         '  - "Sam Lee"',
-        'draft: "[[Drafts/Still - Draft 03 - 2026-11-21.fountain|Draft 3, 21 November 2026]]"',
+        'draft: "[[Drafts/My Play - Draft 03 - 2026-11-21.fountain|Draft 3, 21 November 2026]]"',
         "---",
         "",
         "## Notes",

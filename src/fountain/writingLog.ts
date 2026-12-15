@@ -107,7 +107,7 @@ export function daySummary(day: WritingDay): string {
   return day.minutes > 0 ? `${words}, ${formatDuration(day.minutes * 60)}` : words;
 }
 
-/** The daily note's line for the script, linking to its log: "- [[Still - Writing log|Still]]: 312 words, 45 min". */
+/** The daily note's line for the script, linking to its log: "- [[My Play - Writing log|My Play]]: 312 words, 45 min". */
 export function dailyLine(logName: string, play: string, day: WritingDay): string {
   const label = play.replace(/[[\]|]/g, "");
   return `- [[${logName}|${label}]]: ${daySummary(day)}`;

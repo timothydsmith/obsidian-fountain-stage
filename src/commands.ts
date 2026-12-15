@@ -10,7 +10,7 @@ import type { Menu, Plugin } from "obsidian";
 import { FountainView } from "./editor/FountainView";
 
 /** The sections of a script's More options menu, in order, after its modes. */
-export const MENU_SECTIONS = ["drafts", "rehearsal", "cast", "panels", "focus"] as const;
+export const MENU_SECTIONS = ["drafts", "rehearsal", "cast", "panels", "documents", "focus"] as const;
 export type MenuSection = (typeof MENU_SECTIONS)[number];
 
 interface CommandBase {
@@ -20,6 +20,8 @@ interface CommandBase {
   icon: string;
   /** Its section in a script's More options menu, if it goes there. */
   menu?: MenuSection;
+  /** Goes after the rest of its section, wherever it is in the table: the submission pack, which gathers the documents before it. */
+  menuLast?: boolean;
   /** For a toggle: whether it's on, for the menu's tick. */
   isOn?: () => boolean;
 }
@@ -81,6 +83,7 @@ export function registerCommands(plugin: Plugin, table: CommandTable): void {
 /** An item of a script's More options menu. */
 export interface ScriptMenuItem {
   section: MenuSection;
+  last?: boolean;
   title: string;
   icon: string;
   checked?: boolean;
@@ -92,13 +95,17 @@ export function scriptMenuItems(table: CommandTable, view: FountainView): Script
   const items: ScriptMenuItem[] = [];
   const add = (command: CommandBase, run: () => void) => {
     if (!command.menu) return;
-    items.push({ section: command.menu, title: menuTitle(command.name), icon: command.icon, checked: command.isOn?.(), run });
+    items.push({ section: command.menu, last: command.menuLast, title: menuTitle(command.name), icon: command.icon, checked: command.isOn?.(), run });
   };
   for (const command of table.app) if (!command.available || command.available()) add(command, () => command.run());
   for (const command of table.script) if (!command.appliesTo || command.appliesTo(view)) add(command, () => command.run(view));
   const order = (item: ScriptMenuItem) => MENU_SECTIONS.indexOf(item.section);
-  // Sorted by section, keeping the table's order within each.
-  return items.map((item, i) => ({ item, i })).sort((a, b) => order(a.item) - order(b.item) || a.i - b.i).map(({ item }) => item);
+  const last = (item: ScriptMenuItem) => (item.last ? 1 : 0);
+  // Sorted by section, keeping the table's order within each, app commands first.
+  return items
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => order(a.item) - order(b.item) || last(a.item) - last(b.item) || a.i - b.i)
+    .map(({ item }) => item);
 }
 
 /**

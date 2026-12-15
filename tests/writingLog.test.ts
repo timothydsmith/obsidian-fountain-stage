@@ -5,7 +5,7 @@ import { writtenBy } from "../src/editor/writtenBy";
 
 describe("writing log note", () => {
   it("is named after the play", () => {
-    expect(writingLogName("Still")).toBe("Still - Writing log");
+    expect(writingLogName("My Play")).toBe("My Play - Writing log");
   });
 
   it("writes and reads dates in full", () => {
@@ -15,10 +15,10 @@ describe("writing log note", () => {
   });
 
   it("starts a new log with a heading, a line about it and the day's row", () => {
-    const { text, day } = addToLog("", "Still", { date: "2026-12-13", words: 312, minutes: 45 });
+    const { text, day } = addToLog("", "My Play", { date: "2026-12-13", words: 312, minutes: 45 });
     expect(text).toBe(
       [
-        "# Writing log of Still",
+        "# Writing log of My Play",
         "",
         "Words added to the script and minutes spent typing in it, day by day.",
         "",
@@ -32,25 +32,25 @@ describe("writing log note", () => {
   });
 
   it("adds to the day's row, as a second device would", () => {
-    const first = addToLog("", "Still", { date: "2026-12-13", words: 1200, minutes: 45 }).text;
-    const { text, day } = addToLog(first, "Still", { date: "2026-12-13", words: -8, minutes: 3 });
+    const first = addToLog("", "My Play", { date: "2026-12-13", words: 1200, minutes: 45 }).text;
+    const { text, day } = addToLog(first, "My Play", { date: "2026-12-13", words: -8, minutes: 3 });
     expect(day).toEqual({ date: "2026-12-13", words: 1192, minutes: 48 });
     expect(parseWritingLog(text)).toEqual([day]);
     expect(text).toContain("| 13 December 2026 | 1,192 | 48 |");
   });
 
   it("puts a new day in date order, keeping the rest of the note", () => {
-    let text = addToLog("", "Still", { date: "2026-12-10", words: 100, minutes: 10 }).text;
-    text = addToLog(text, "Still", { date: "2026-12-13", words: 300, minutes: 30 }).text;
+    let text = addToLog("", "My Play", { date: "2026-12-10", words: 100, minutes: 10 }).text;
+    text = addToLog(text, "My Play", { date: "2026-12-13", words: 300, minutes: 30 }).text;
     text = `${text}\nA note of my own.\n`;
-    text = addToLog(text, "Still", { date: "2026-12-11", words: 200, minutes: 20 }).text;
+    text = addToLog(text, "My Play", { date: "2026-12-11", words: 200, minutes: 20 }).text;
     expect(parseWritingLog(text).map((d) => d.date)).toEqual(["2026-12-10", "2026-12-11", "2026-12-13"]);
     expect(text).toContain("A note of my own.");
   });
 
   it("keeps a note's line endings", () => {
-    const text = addToLog("", "Still", { date: "2026-12-10", words: 1, minutes: 0 }).text.replace(/\n/g, "\r\n");
-    const after = addToLog(text, "Still", { date: "2026-12-11", words: 2, minutes: 0 }).text;
+    const text = addToLog("", "My Play", { date: "2026-12-10", words: 1, minutes: 0 }).text.replace(/\n/g, "\r\n");
+    const after = addToLog(text, "My Play", { date: "2026-12-11", words: 2, minutes: 0 }).text;
     expect(after.split("\r\n").length).toBe(after.split("\n").length);
   });
 
@@ -68,20 +68,20 @@ describe("daily note line", () => {
   it("sums up the day, linking to the log", () => {
     expect(daySummary(day)).toBe("312 words, 45 min");
     expect(daySummary({ date: "2026-12-13", words: -1, minutes: 0 })).toBe("−1 word");
-    expect(dailyLine("Still - Writing log", "Still", day)).toBe("- [[Still - Writing log|Still]]: 312 words, 45 min");
+    expect(dailyLine("My Play - Writing log", "My Play", day)).toBe("- [[My Play - Writing log|My Play]]: 312 words, 45 min");
   });
 
   it("goes at the end of the daily note, then is updated in place", () => {
-    const line = dailyLine("Still - Writing log", "Still", day);
-    const first = setDailyLine("# Today\n\n- Walk\n", "Still - Writing log", line);
-    expect(first).toBe("# Today\n\n- Walk\n- [[Still - Writing log|Still]]: 312 words, 45 min\n");
-    const later = dailyLine("Still - Writing log", "Still", { ...day, words: 500 });
-    const second = setDailyLine(`${first}- Shop\n`, "Still - Writing log", later);
-    expect(second).toBe("# Today\n\n- Walk\n- [[Still - Writing log|Still]]: 500 words, 45 min\n- Shop\n");
+    const line = dailyLine("My Play - Writing log", "My Play", day);
+    const first = setDailyLine("# Today\n\n- Walk\n", "My Play - Writing log", line);
+    expect(first).toBe("# Today\n\n- Walk\n- [[My Play - Writing log|My Play]]: 312 words, 45 min\n");
+    const later = dailyLine("My Play - Writing log", "My Play", { ...day, words: 500 });
+    const second = setDailyLine(`${first}- Shop\n`, "My Play - Writing log", later);
+    expect(second).toBe("# Today\n\n- Walk\n- [[My Play - Writing log|My Play]]: 500 words, 45 min\n- Shop\n");
   });
 
   it("fills an empty daily note", () => {
-    expect(setDailyLine("", "Still - Writing log", "- x")).toBe("- x\n");
+    expect(setDailyLine("", "My Play - Writing log", "- x")).toBe("- x\n");
   });
 });
 
@@ -105,13 +105,13 @@ describe("writtenBy", () => {
   });
 
   it("leaves the title page out", () => {
-    const titled = EditorState.create({ doc: "Title: Still\nTarget: 90 min\n\nANNA\nOne." });
-    const key = titled.update({ changes: { from: 26, insert: "\nTarget date: 1 March 2027" }, userEvent: "edit.target" });
+    const titled = EditorState.create({ doc: "Title: My Play\nTarget: 90 min\n\nANNA\nOne." });
+    const key = titled.update({ changes: { from: 28, insert: "\nTarget date: 1 March 2027" }, userEvent: "edit.target" });
     expect(writtenBy(key)).toEqual({ words: 0, typing: false });
-    const typed = titled.update({ changes: { from: 7, insert: "Still " }, userEvent: "input.type" });
+    const typed = titled.update({ changes: { from: 7, insert: "My Play " }, userEvent: "input.type" });
     expect(writtenBy(typed)).toEqual({ words: 0, typing: true });
     // An edit across the title page and the play counts only the play's words.
-    const across = titled.update({ changes: { from: 0, to: titled.doc.length, insert: "Title: Still\n\nANNA\nOne two." } });
+    const across = titled.update({ changes: { from: 0, to: titled.doc.length, insert: "Title: My Play\n\nANNA\nOne two." } });
     expect(writtenBy(across)?.words).toBe(1);
     // Without a title page, a line with a colon is the play.
     const plain = EditorState.create({ doc: "INT. ROOM\n\nNote: this." });

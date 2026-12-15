@@ -50,13 +50,13 @@ describe("foldersToMake", () => {
 
 describe("the first script", () => {
   it("is named from the title", () => {
-    expect(scriptFileName("Still: a play in two acts?")).toBe("Still a play in two acts");
+    expect(scriptFileName("My Play: a comedy in two acts?")).toBe("My Play a comedy in two acts");
     expect(scriptFileName(" ..hidden")).toBe("hidden");
     expect(scriptFileName("  ")).toBe("Untitled");
   });
 
   it("has a title page", () => {
-    expect(firstScriptText("Still", "Sam Writer")).toBe("Title: Still\nCredit: Written by\nAuthor: Sam Writer\n\n");
+    expect(firstScriptText("My Play", "Sam Writer")).toBe("Title: My Play\nCredit: Written by\nAuthor: Sam Writer\n\n");
     expect(firstScriptText("", "")).toBe("Title: Untitled\n\n");
   });
 });

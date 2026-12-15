@@ -46,7 +46,7 @@ export class FountainStageSettingTab extends PluginSettingTab {
     const byWords = () => this.settings.runtimeMethod === "words";
     return [
       {
-        name: "Set up a play",
+        name: "Set up play",
         desc: "Make the folders below that aren't there yet, and a first script if the vault has none.",
         aliases: ["Folders", "Getting started"],
         render: (setting) => {

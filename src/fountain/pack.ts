@@ -15,7 +15,7 @@ export type PackPart = "titlePage" | "glance" | "synopsis" | "characters" | "his
 export const PACK_PARTS: readonly { id: PackPart; name: string; desc: string }[] = [
   { id: "titlePage", name: "Title page", desc: "The script's own title page." },
   { id: "glance", name: "At a glance", desc: "The cast size, with doubling, the running time and the length." },
-  { id: "synopsis", name: "Synopsis", desc: "The scenes, each with its synopsis, as Save synopsis as note gathers them." },
+  { id: "synopsis", name: "Synopsis", desc: "The scenes, each with its synopsis, as Export synopsis gathers them." },
   { id: "characters", name: "Character breakdown", desc: "Each character's description, part and scenes, as the casting breakdown gives them." },
   { id: "history", name: "Development history", desc: "Readings, workshops, showings and productions from the records, newest first." },
   { id: "samples", name: "Sample pages", desc: "The script's first pages, as Export to PDF lays them out." },
@@ -81,7 +81,7 @@ export function hasGlance(report: ScriptReport): boolean {
 }
 
 /**
- * The synopsis as Save synopsis as note gathers it, for a reader rather than the
+ * The synopsis as Export synopsis gathers it, for a reader rather than the
  * writer: titled Synopsis, without the line saying when it was made, and
  * without the "No synopsis yet" of scenes that have none.
  */

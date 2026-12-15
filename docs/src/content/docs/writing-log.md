@@ -25,7 +25,7 @@ Give the play's [runtime target](../runtime/#targets) a date to reach it by, and
 
 ## Writing progress
 
-**Show writing progress**, from the command palette or a script's **More options** menu, opens a tab beside the script with your writing from the log. It follows the script you're in, and it's where a phone shows the pace, having no status bar.
+**Show writing progress**, from the command palette, opens a tab beside the script with your writing from the log. It follows the script you're in, and it's where a phone shows the pace, having no status bar.
 
 - **Totals:** words and typing time today (against the daily goal, if there is one), words in the last seven days, and the days, words and typing time logged.
 - **Runtime target:** the runtime against the play's target, and the pace to its date. **Set target** (or **Change target**) sets both.
@@ -37,7 +37,7 @@ Give the play's [runtime target](../runtime/#targets) a date to reach it by, and
 Turn on **Add to the daily note** in Fountain Stage's settings, under **Writing log and goals**, to keep a line for the script in today's daily note as well:
 
 ```markdown
-- [[Still - Writing log|Still]]: 312 words, 45 min
+- [[My Play - Writing log|My Play]]: 312 words, 45 min
 ```
 
 The line links to the writing log, and is updated in place through the day, so there's only ever one for the script. It uses the folder and date format of Obsidian's Daily notes core plugin, which needs to be on. Fountain Stage only writes to a daily note that's already there, since making one, from your template, is the Daily notes plugin's job.

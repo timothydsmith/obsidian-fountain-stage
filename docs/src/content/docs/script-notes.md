@@ -5,7 +5,7 @@ description: "Every note in the script, by scene, ticked off as you resolve them
 
 Notes are Fountain's double brackets, `[[like this]]`, anywhere in the script: on a line of their own, in a stage direction or in dialogue. They never print, unless you export with **Include notes** (see [Exporting](../export/)), and reading view hides them.
 
-**Show script notes**, from the command palette or a script's **More options** menu, opens a tab beside the script listing every note in it, under the scene it's in. It follows the script you're in and updates as you write. Click a note, or a scene, to go to it.
+**Show script notes**, from the command palette, opens a tab beside the script listing every note in it, under the scene it's in. It follows the script you're in and updates as you write. Click a note, or a scene, to go to it.
 
 Links to notes (`[[>…]]`), runtime targets (`[[target: 2 min]]`) and alternate lines (`[[alt: …]]`) aren't listed, since they do other jobs. Nor are notes in the boneyard.
 

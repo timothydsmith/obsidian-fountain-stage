@@ -7,7 +7,7 @@ A script's draft number is its title page's `Draft:` key. A script with no `Draf
 
 **Freeze draft** asks what the draft is for (you can leave it blank) and whether to export a PDF of it. Then, for draft 3 of a play called *Play*, frozen on 21 November 2026:
 
-- A copy of the script goes in the drafts folder as `Play - Draft 03 - 2026-11-21.fountain`. Its title page says `Draft: 3` and `Draft date: 21 November 2026`, and what the draft is for goes in a `Draft notes:` key, which never prints.
+- A copy of the script goes in the drafts folder (`Drafts`, unless you change **Drafts folder** in Fountain Stage's settings) as `Play - Draft 03 - 2026-11-21.fountain`. Its title page says `Draft: 3` and `Draft date: 21 November 2026`, and what the draft is for goes in a `Draft notes:` key, which never prints.
 - The script itself becomes `Draft: 4 (working)`, without a draft date. Undo puts it back.
 - If the script links to notes, a copy of them goes beside the frozen draft as `Play - Draft 03 - 2026-11-21 - Linked notes.md`, so the draft's PDF can append them as they were. See [Linked notes](../linked-notes/).
 

@@ -26,7 +26,8 @@ Obsidian plugin for Fountain (.fountain) scripts: formatted editing, line number
 ## Code
 
 - **Commands are rows in one table**, `commandTable` in `main.ts`, registered by `src/commands.ts`: id, name, icon, when it applies, and any More options menu section. Add a command there, not with `addCommand`, so the palette and the menu can't drift apart. Ids never change once released, so hotkeys keep working.
-- **Command names** follow the 1.0 rules: verbs first, no "a" or "the" ("Start sprint"), and toggles as "Toggle …" in the palette, shown without "Toggle" and ticked in menus. The rules and the renames are in ROADMAP.md.
+- **Command names** follow the 1.0 rules: verbs first, no "a" or "the" ("Start sprint"), and toggles as "Toggle …" in the palette, shown without "Toggle" and ticked in menus. The rules and the renames are in ROADMAP.md (1.0 and 1.6.0).
+- **One Export command per document.** A document that can be saved more than one way (PDF, CSV, note) has one **Export …** command whose dialog asks how and remembers it (`src/fountain/documents.ts`). Every export goes in the More options menu's Documents section.
 - **Tabs that follow a script** (report, character journey, writing progress, script notes, changes, checks, beat map) extend `ScriptTabView`. Charts in a tab go through `TabCharts` (`src/charts/tabCharts.ts`), which redraws them at the tab's width.
 - **Shared helpers:** line offsets and line endings through `src/fountain/lines.ts`, dates written out ("21 November 2026") through `longDate` in `titlePage.ts`, and whole-word matching (no regex lookbehind, for iOS) through `src/fountain/wholeWords.ts`.
 

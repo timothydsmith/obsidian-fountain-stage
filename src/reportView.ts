@@ -46,9 +46,8 @@ export interface ReportHost {
   reportOf(script: FountainView): ScriptReport;
   /** The script at each frozen draft before it and now, once they're read and measured; undefined without an earlier frozen draft. */
   historyOf(script: FountainView, report: ScriptReport): Promise<DraftHistory | undefined>;
-  saveReport(script: FountainView): void;
-  exportReportCsv(script: FountainView): void;
-  exportReportPdf(script: FountainView): void;
+  /** Export script report: asks how, then saves it. */
+  exportReport(script: FountainView): void;
   /** The cast size to check the play against, or 0 for none. */
   castSize(): number;
   setCastSize(actors: number): void;
@@ -65,15 +64,8 @@ export class ReportView extends ScriptTabView {
     private readonly host: ReportHost,
   ) {
     super(leaf);
-    // Actions are shown right to left, so this reads note, CSV, PDF.
-    this.addAction("file-down", "Export to PDF", () => {
-      if (this.script) this.host.exportReportPdf(this.script);
-    });
-    this.addAction("file-spreadsheet", "Export to CSV", () => {
-      if (this.script) this.host.exportReportCsv(this.script);
-    });
-    this.addAction("file-text", "Save as a note", () => {
-      if (this.script) this.host.saveReport(this.script);
+    this.addAction("file-spreadsheet", "Export script report", () => {
+      if (this.script) this.host.exportReport(this.script);
     });
   }
 

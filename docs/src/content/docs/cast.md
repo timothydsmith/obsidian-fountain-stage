@@ -26,11 +26,11 @@ It reads "ANNA leaves the letter", "TOM turns to leave" and "She doesn't go out"
 
 ## The smallest cast
 
-The report's **Smallest cast** finds the fewest actors who can play every part, where no actor plays two characters who are ever in a scene together (as the report's Doubling has it). It's often more than the biggest scene's cast, when characters share scenes in a ring. It also gives one way to share the parts out, with the small parts doubled before the big ones. Type a cast size in the box to see whether that many actors can play it, and if not, which scenes have more characters than actors. Fountain Stage remembers the size, and a saved report includes it.
+The report's **Smallest cast** finds the fewest actors who can play every part, where no actor plays two characters who are ever in a scene together (as the report's Doubling has it). It's often more than the biggest scene's cast, when characters share scenes in a ring. It also gives one way to share the parts out, with the small parts doubled before the big ones. Type a cast size in the box to see whether that many actors can play it, and if not, which scenes have more characters than actors. Fountain Stage remembers the size, and an exported report includes it.
 
 ## Cast list and scene breakdown
 
-**Write cast list and scene breakdown**, from the command palette or a script's **More options** menu, writes both from the script:
+**Insert cast list and scene breakdown**, from the command palette or a script's **More options** menu, writes both from the script:
 
 - **Characters:** whoever speaks but isn't in the list is added at the end of it. Entries already there keep their descriptions, and notes in the list (such as who doubles whom) stay. Names in the list the script never uses are left in, and you're told which.
 - **Scene Breakdown:** every scene heading, numbered, under its act. An entry that starts with the scene's title keeps what follows it ("3. The Kitchen, the next morning"), and an entry that names no scene keeps your own words for the scene with its number. Notes in the section stay.
@@ -39,7 +39,7 @@ Each goes where the script already has it, as a title-page key or a section such
 
 ## Casting breakdown
 
-**Save casting breakdown as note**, from the command palette or a script's **More options** menu, writes a casting breakdown to send to a director or casting agent, as a note beside the script (`Script - Casting breakdown.md`), replacing an earlier one. **Export casting breakdown to PDF** saves it as `Script - Casting breakdown.pdf` instead, in the script's house style, as the report's PDF is.
+**Export casting breakdown**, from the command palette or a script's **More options** menu, saves a casting breakdown to send to a director or casting agent beside the script, replacing an earlier one, in the format picked in its dialog, which starts with the one you last used: a PDF in the script's house style, as the report's PDF is (`Script - Casting breakdown.pdf`), or a note (`Script - Casting breakdown.md`).
 
 It gives each character in the Characters list's order, then anyone else who speaks or is named in a stage direction, with:
 
@@ -52,7 +52,7 @@ Lines in the Characters list that aren't characters, such as "KARIM and DR ABEL 
 
 ## Character journey
 
-**Show character journey**, from the command palette or a script's **More options** menu, opens a tab beside the script that follows one character through it: the writer's version of sides. Run it with the cursor in a speech to follow whoever is speaking; otherwise pick a character from the list at the top of the tab, which remembers your pick for each script. The tab follows the script you're in and updates as you write.
+**Show character journey**, from the command palette, opens a tab beside the script that follows one character through it: the writer's version of sides. Run it with the cursor in a speech to follow whoever is speaking; otherwise pick a character from the list at the top of the tab, which remembers your pick for each script. The tab follows the script you're in and updates as you write.
 
 - **A summary:** how often they speak, how many words, their share of the dialogue, and the scenes they're in, first to last.
 - **Act by act** (or **Scene by scene** in a play without acts): a column for each act or scene, as tall as their share of the words spoken in it, with a mark under each one they're in, so a scene where they're on but silent shows. Hover for the figures, and click to go there.

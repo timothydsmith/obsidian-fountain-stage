@@ -135,7 +135,7 @@ class SprintModal extends Modal {
   }
 
   onOpen(): void {
-    this.setTitle("Start a sprint");
+    this.setTitle("Start sprint");
     new Setting(this.contentEl)
       .setName("Minutes")
       .setDesc("How long to write for. The words you add are counted as you go.")

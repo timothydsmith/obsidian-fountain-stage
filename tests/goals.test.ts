@@ -23,18 +23,18 @@ describe("target date", () => {
   });
 
   it("comes from the title page", () => {
-    expect(playTargetDate(parseFountain("Title: Still\nTarget: 90 min\nTarget date: 1 March 2027\n\nINT. ROOM\n"))).toBe("2027-03-01");
-    expect(playTargetDate(parseFountain("Title: Still\nTarget date: soon\n\nINT. ROOM\n"))).toBeUndefined();
+    expect(playTargetDate(parseFountain("Title: My Play\nTarget: 90 min\nTarget date: 1 March 2027\n\nINT. ROOM\n"))).toBe("2027-03-01");
+    expect(playTargetDate(parseFountain("Title: My Play\nTarget date: soon\n\nINT. ROOM\n"))).toBeUndefined();
   });
 
   it("is set and taken off with the play's target", () => {
-    const script = "Title: Still\n\nINT. ROOM\n";
-    const set = applyEdits(script, playTargetEdits(script, parseFountain(script), 5400, "Still", "2027-03-01"));
-    expect(set).toBe("Title: Still\nTarget: 1 h 30 min\nTarget date: 1 March 2027\n\nINT. ROOM\n");
-    const off = applyEdits(set, playTargetEdits(set, parseFountain(set), null, "Still", null));
+    const script = "Title: My Play\n\nINT. ROOM\n";
+    const set = applyEdits(script, playTargetEdits(script, parseFountain(script), 5400, "My Play", "2027-03-01"));
+    expect(set).toBe("Title: My Play\nTarget: 1 h 30 min\nTarget date: 1 March 2027\n\nINT. ROOM\n");
+    const off = applyEdits(set, playTargetEdits(set, parseFountain(set), null, "My Play", null));
     expect(off).toBe(script);
     // Without a date, the date is left as it was.
-    const kept = applyEdits(set, playTargetEdits(set, parseFountain(set), 3600, "Still"));
+    const kept = applyEdits(set, playTargetEdits(set, parseFountain(set), 3600, "My Play"));
     expect(kept).toContain("Target date: 1 March 2027");
   });
 });
