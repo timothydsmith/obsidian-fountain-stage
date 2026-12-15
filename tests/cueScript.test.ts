@@ -5,8 +5,8 @@ import { parseFountain } from "../src/fountain/parser";
 
 const isAct = actMatcher();
 
-const script = `Title: Still
-Author: T. David Wright
+const script = `Title: My Play
+Author: Sam Writer
 
 .ACT ONE
 
@@ -57,7 +57,7 @@ describe("cueScriptSource", () => {
   const alex = cueScriptSource(script, ["ALEX"], 4, isAct);
 
   it("keeps the title page, and each of their speeches as written", () => {
-    expect(alex.startsWith("Title: Still\nAuthor: T. David Wright\n\n")).toBe(true);
+    expect(alex.startsWith("Title: My Play\nAuthor: Sam Writer\n\n")).toBe(true);
     expect(alex).toContain("ALEX\n(quietly)\nWhere's the *toothpaste*?");
     expect(alex).toContain("ALEX\nWhich one?");
   });

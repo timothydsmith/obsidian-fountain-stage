@@ -60,19 +60,19 @@ describe("at a glance", () => {
 
 describe("synopsis and characters for the pack", () => {
   it("retitles the synopsis and drops when it was made and the scenes without one", () => {
-    const md = ["# Still: synopsis", "", "Made 15 December 2026. 2 scenes, 1 with a synopsis, by act.", "", "## ACT ONE", "", "### 1. Kitchen", "", "Alex looks for the toothpaste.", "", "### 2. Garden", "", "*No synopsis yet.*", ""].join("\n");
+    const md = ["# My Play: synopsis", "", "Made 15 December 2026. 2 scenes, 1 with a synopsis, by act.", "", "## ACT ONE", "", "### 1. Kitchen", "", "Alex looks for the toothpaste.", "", "### 2. Garden", "", "*No synopsis yet.*", ""].join("\n");
     expect(packSynopsis(md)).toBe(["# Synopsis", "", "## ACT ONE", "", "### 1. Kitchen", "", "Alex looks for the toothpaste.", "", "### 2. Garden", "", ""].join("\n"));
   });
 
   it("retitles the breakdown and keeps its summary without the date", () => {
-    const md = ["# Still: casting breakdown", "", "Made 15 December 2026. 11 characters. The play needs at least 4 actors.", "", "## Characters"].join("\n");
+    const md = ["# My Play: casting breakdown", "", "Made 15 December 2026. 11 characters. The play needs at least 4 actors.", "", "## Characters"].join("\n");
     expect(packCharacters(md)).toBe(["# Character breakdown", "", "11 characters. The play needs at least 4 actors.", "", "## Characters"].join("\n"));
   });
 });
 
 describe("development history", () => {
   it("reads an event from its properties, with the draft's display text", () => {
-    expect(historyEntry({ kind: "Workshop", date: "2026-12-14", venue: "Soho Theatre", draft: "[[Drafts/Still - Draft 03.fountain|Draft 3, 21 November 2026]]" })).toEqual({
+    expect(historyEntry({ kind: "Workshop", date: "2026-12-14", venue: "Soho Theatre", draft: "[[Drafts/My Play - Draft 03.fountain|Draft 3, 21 November 2026]]" })).toEqual({
       date: "2026-12-14",
       kind: "Workshop",
       venue: "Soho Theatre",
@@ -83,14 +83,14 @@ describe("development history", () => {
   });
 
   it("names a link without display text by its file", () => {
-    expect(linkLabel("[[Drafts/Still - Draft 03.fountain]]")).toBe("Still - Draft 03");
+    expect(linkLabel("[[Drafts/My Play - Draft 03.fountain]]")).toBe("My Play - Draft 03");
     expect(linkLabel("Draft 2")).toBe("Draft 2");
   });
 
   it("finds where a draft's link goes", () => {
-    expect(linkTarget("[[Drafts/Still - Draft 03.fountain|Draft 3, 21 November 2026]]")).toBe("Drafts/Still - Draft 03.fountain");
-    expect(linkTarget("[[Still - Draft 03#ACT ONE]]")).toBe("Still - Draft 03");
-    expect(linkTarget("Drafts/Still.fountain")).toBe("Drafts/Still.fountain");
+    expect(linkTarget("[[Drafts/My Play - Draft 03.fountain|Draft 3, 21 November 2026]]")).toBe("Drafts/My Play - Draft 03.fountain");
+    expect(linkTarget("[[My Play - Draft 03#ACT ONE]]")).toBe("My Play - Draft 03");
+    expect(linkTarget("Drafts/My Play.fountain")).toBe("Drafts/My Play.fountain");
     expect(linkTarget(null)).toBe("");
     expect(linkTarget(["[[a]]"])).toBe("");
   });

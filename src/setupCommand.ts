@@ -1,5 +1,5 @@
 /**
- * Set up a play: makes the folders Fountain Stage uses, as named in
+ * Set up play: makes the folders Fountain Stage uses, as named in
  * settings, and a first script for a vault with none. Folders already there
  * are left alone. Offered once, the first time the plugin loads in a vault
  * with no scripts, and always from the command palette and settings.
@@ -30,7 +30,7 @@ class SetupModal extends Modal {
   }
 
   onOpen(): void {
-    this.setTitle("Set up a play");
+    this.setTitle("Set up play");
     const { contentEl } = this;
     const exists = (path: string) => this.app.vault.getFolderByPath(path) !== null;
     const missing = this.folders.filter((folder) => !exists(folder.path));
@@ -114,14 +114,14 @@ class SetupModal extends Modal {
   }
 }
 
-/** Opens Set up a play. `onDone` runs once it has made what it can. */
+/** Opens Set up play. `onDone` runs once it has made what it can. */
 export function setUpPlay(app: App, settings: FountainStageSettings, onDone: () => void = () => undefined): void {
   new SetupModal(app, setupFolders(settings), !hasScripts(app), onDone).open();
 }
 
 /**
  * The first time the plugin loads in a vault with no scripts, a notice
- * offers Set up a play. Either way it's offered only once.
+ * offers Set up play. Either way it's offered only once.
  */
 export async function offerSetUp(app: App, settings: FountainStageSettings, save: () => Promise<void>, onDone: () => void = () => undefined): Promise<void> {
   if (settings.setupOffered) return;
@@ -130,7 +130,7 @@ export async function offerSetUp(app: App, settings: FountainStageSettings, save
   if (hasScripts(app)) return;
   const fragment = activeDocument.createDocumentFragment();
   fragment.createDiv({ text: "Fountain Stage is ready. Set up a play to make its folders and a first script." });
-  const button = fragment.createEl("button", { cls: "mod-cta fountain-stage-setup-button", text: "Set up a play" });
+  const button = fragment.createEl("button", { cls: "mod-cta fountain-stage-setup-button", text: "Set up play" });
   button.addEventListener("click", () => setUpPlay(app, settings, onDone));
   new Notice(fragment, 0);
 }

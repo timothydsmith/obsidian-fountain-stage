@@ -247,7 +247,7 @@ class PassNameModal extends Modal {
   }
 
   onOpen(): void {
-    this.setTitle("Start a pass");
+    this.setTitle("Start pass");
     this.contentEl.createEl("p", { text: `A checklist of every scene, added to ${this.path}. Scenes you change from now on tick themselves.` });
     new Setting(this.contentEl).setName("Name").addText((text) => {
       text.setPlaceholder("Dialogue pass").onChange((value) => (this.name = value));

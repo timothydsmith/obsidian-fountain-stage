@@ -284,7 +284,7 @@ export class OutlineView extends ItemView {
     if (!script.isFrozen()) {
       if (by === "beat") action("plus", "Add beat", () => addBeatAfter(this.app, script));
       else action("plus", "Add scene", () => addSceneTo(this.app, script));
-      action("list-plus", "Import framework", () => void importFramework(this.app, script, this.host.frameworksFolder()));
+      action("layout-template", "Import framework", () => void importFramework(this.app, script, this.host.frameworksFolder()));
     }
     action("gantt-chart", "Show beat map", () => this.host.showBeatMap(script));
   }
@@ -303,7 +303,7 @@ export class OutlineView extends ItemView {
       new Menu()
         .addItem((menuItem) =>
           menuItem
-            .setTitle("Set runtime target for the play")
+            .setTitle("Set play runtime target")
             .setIcon("timer")
             .onClick(() => setPlayTarget(this.app, script)),
         )
@@ -366,7 +366,7 @@ export class OutlineView extends ItemView {
     );
     menu.addItem((menuItem) =>
       menuItem
-        .setTitle("Set runtime target for the play")
+        .setTitle("Set play runtime target")
         .setIcon("timer")
         .onClick(() => setPlayTarget(this.app, script)),
     );

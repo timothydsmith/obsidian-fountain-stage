@@ -8,7 +8,7 @@ Fountain Stage needs Obsidian 1.13 or later, on desktop or mobile.
 1. In Obsidian, open **Settings → Community plugins**, and turn on community plugins if asked.
 2. Choose **Browse**, search for **Fountain Stage**, and choose **Install**.
 3. Choose **Enable**.
-4. Choose **Set up a play** in the notice that appears, or run it later from the command palette. See [Setting up](../setting-up/).
+4. Choose **Set up play** in the notice that appears, or run it later from the command palette. See [Setting up](../setting-up/).
 
 Or open its page in the [community plugin directory](https://community.obsidian.md/plugins/fountain-stage). Obsidian offers updates in **Settings → Community plugins**.
 

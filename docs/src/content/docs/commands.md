@@ -3,7 +3,7 @@ title: "Commands"
 description: "Every Fountain Stage command, and where it is in a script's More options menu."
 ---
 
-Every command is in the command palette, as **Fountain Stage: …**. Those you'll want most are in a script's **More options** menu too, in sections: drafts, rehearsal, cast, panels and focus. A toggle, such as **Toggle typewriter mode**, is in the menu without "Toggle", with a tick when it's on. Commands show only where they apply: **Restore cut** in a cuts file, say, or **Stop sprint** while a sprint is going.
+Every command is in the command palette, as **Fountain Stage: …**. Those you'll want most are in a script's **More options** menu too, in sections: drafts, rehearsal, cast, panels, documents and focus. A toggle, such as **Toggle typewriter mode**, is in the menu without "Toggle", with a tick when it's on. Commands show only where they apply: **Restore cut** in a cuts file, say, or **Stop sprint** while a sprint is going.
 
 You can give any command a hotkey in **Settings → Hotkeys**, or add it to the mobile toolbar in **Settings → Mobile**.
 
@@ -12,7 +12,7 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Command | More options menu |
 |---|---|
 | New script | – |
-| Set up a play | – |
+| Set up play | – |
 | Import PDF as script | – |
 
 ## Modes and editing
@@ -66,8 +66,8 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Split scene | – |
 | Merge with previous scene | – |
 | Renumber scenes | – |
-| Set runtime target for the play | – |
-| Set runtime target for this scene | – |
+| Set play runtime target | – |
+| Set runtime target here | – |
 
 ## Story outline
 
@@ -78,8 +78,6 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Add scene | – |
 | Edit synopsis | – |
 | Create or open linked note | – |
-| Save synopsis as note | – |
-| Export synopsis to PDF | – |
 
 ## Cast
 
@@ -87,9 +85,7 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 |---|---|
 | Rename character | Cast |
 | Merge characters | Cast |
-| Write cast list and scene breakdown | Cast |
-| Save casting breakdown as note | Cast |
-| Export casting breakdown to PDF | – |
+| Insert cast list and scene breakdown | Cast |
 | Show who's on stage | Cast |
 
 ## Panels
@@ -98,12 +94,9 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 |---|---|
 | Show script outline | Panels |
 | Show script report | Panels |
-| Show character journey | Panels |
-| Show writing progress | Panels |
-| Show script notes | Panels |
-| Save script report as note | – |
-| Export script report to CSV | – |
-| Export script report to PDF | – |
+| Show character journey | – |
+| Show writing progress | – |
+| Show script notes | – |
 | Show checks | Panels |
 | Toggle check marks | – |
 | Show beat map | Panels |
@@ -133,10 +126,13 @@ You can give any command a hotkey in **Settings → Hotkeys**, or add it to the 
 | Add reader | – |
 | Add development event | – |
 
-## Export
+## Documents
 
 | Command | More options menu |
 |---|---|
-| Export to PDF | – |
-| Export sides to PDF | – |
-| Export submission pack to PDF | – |
+| Export to PDF | Documents |
+| Export sides to PDF | Documents |
+| Export synopsis | Documents |
+| Export casting breakdown | Documents |
+| Export script report | Documents |
+| Export submission pack to PDF | Documents |

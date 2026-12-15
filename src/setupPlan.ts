@@ -1,5 +1,5 @@
 /**
- * What Set up a play makes: the folders named in settings that aren't there
+ * What Set up play makes: the folders named in settings that aren't there
  * yet, and a first script for a vault with none. Kept apart from the dialog
  * so it can be tested.
  */

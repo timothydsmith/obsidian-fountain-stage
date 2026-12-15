@@ -35,7 +35,7 @@ describe("line bank", () => {
 
   it("names the bank after the play", () => {
     expect(lineBankName("Play")).toBe("Play - Line bank");
-    expect(lineBankName("Still: A Play?")).toBe("Still A Play - Line bank");
+    expect(lineBankName("My Play: A Comedy?")).toBe("My Play A Comedy - Line bank");
     expect(isLineBankName("Play - Line bank")).toBe(true);
     expect(isLineBankName("Play")).toBe(false);
   });

@@ -5,9 +5,9 @@ description: "The runtime estimate, runtime targets, and timing read-throughs."
 
 ## The estimate
 
-Fountain Stage estimates how long the play runs: in the status bar for the whole script, and in the outline for each act and scene. It goes by one of two methods, set in Fountain Stage's settings:
+Fountain Stage estimates how long the play runs: in the status bar for the whole script, and in the outline for each act and scene. It goes by one of two methods, set by **Estimate runtime from** in Fountain Stage's settings:
 
-- **Words spoken** (the default): dialogue at 150 words a minute, stage directions at half that, and the pauses the script asks for. A pause word (beat, moment, pause, silence) counts in any parenthetical, and in a stage direction where it stands on its own, as in "Beat.", "A long silence." or "After a pause, she sits", but not "A moment later". Each pause word has its own time, a short time (after short, brief, slight, tiny, little or quick) and a long time (after long, longer, lengthy, extended, endless or interminable). A number multiplies it, so "two beats" is twice a beat, and plurals count too. Change the times, or add words and phrases of your own (such as "lights fade"), under **Pause words** in Fountain Stage's settings.
+- **Words spoken** (the default): dialogue at 150 words a minute (**Words per minute**), stage directions at half that, and the pauses the script asks for. A pause word (beat, moment, pause, silence) counts in any parenthetical, and in a stage direction where it stands on its own, as in "Beat.", "A long silence." or "After a pause, she sits", but not "A moment later". Each pause word has its own time, a short time (after short, shorter, brief, slight, tiny, little or quick) and a long time (after long, longer, lengthy, extended, endless or interminable). A number multiplies it, so "two beats" is twice a beat, and plurals count too. Change the times, or add words and phrases of your own (such as "lights fade"), under **Pause words** in Fountain Stage's settings.
 
   | Word | Seconds | Short | Long |
   |---|---|---|---|
@@ -17,13 +17,13 @@ Fountain Stage estimates how long the play runs: in the status bar for the whole
   | silence | 5 | 2.5 | 7 |
 
   The times for pause and silence follow the Author's Note to Annie Baker's *Circle Mirror Transformation*. Baker calls a beat less than a pause, and doesn't time a moment or a short silence, so a beat is 1 second, a moment is taken as a pause, and a short silence is half a silence.
-- **Pages**: a minute a page of the PDF.
+- **Pages**: a minute a page of the PDF (**Minutes per page**).
 
 Set a runtime target for the play, an act or a scene, and the outline and status bar show how far over or under it runs. Time a read-through to bring the estimate into line with how the play really reads.
 
 ## Targets
 
-Right-click an act, scene or section in the outline (press and hold, on a phone) and choose **Set runtime target**, or **Set runtime target for the play**. The commands **Set runtime target for this scene** (the act, scene or section the cursor is in) and **Set runtime target for the play** do the same. Write the target as `10 min`, `1 h 30 min`, `45 s`, `12:30` (minutes and seconds) or a number of minutes. Leave it blank to take it off.
+Right-click an act, scene or section in the outline (press and hold, on a phone) and choose **Set runtime target**, or **Set play runtime target**. The commands **Set runtime target here** (for the act, scene or section the cursor is in) and **Set play runtime target** do the same. Write the target as `10 min`, `1 h 30 min`, `45 s`, `12:30` (minutes and seconds) or a number of minutes. Leave it blank to take it off.
 
 The play's target can have a date to reach it by, such as `1 March 2027`, in the dialog's **By** box. The status bar then gives the pace (see [Writing log and goals](../writing-log/)) when you hover over the runtime or today's words: the runtime still to write each day, today included, and about how many words (or pages, if runtime comes from pages) that is, such as "3 min a day (about 450 words)". If the play runs over its target, it's what to cut a day instead. The date goes on the title page as `Target date: 1 March 2027`, which never prints. Taking the target off takes the date with it.
 

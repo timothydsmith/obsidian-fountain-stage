@@ -59,7 +59,7 @@ export function nameForFile(name: string): string {
 /** A side marks the speeches in the whole script; a cue script gives only the speeches, each after its cue. */
 export type SidesForm = "side" | "cue";
 
-/** The PDF's name, without `.pdf`: "Still - Sides - Alex and Sam", or "Still - Cue script - Alex". */
+/** The PDF's name, without `.pdf`: "My Play - Sides - Alex and Sam", or "My Play - Cue script - Alex". */
 export function sidesName(script: string, names: readonly string[], form: SidesForm = "side"): string {
   return recordFileName([script, form === "side" ? "Sides" : "Cue script", names.map(nameForFile).join(" and ")]);
 }

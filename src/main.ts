@@ -4,6 +4,8 @@ import { PositionStore } from "./editor/positions";
 import { exportNotePdf, exportScript, saveTextBeside } from "./export";
 import { DEFAULT_SIDES, exportSides, type SidesChoice } from "./sidesExport";
 import { exportPack, type PackScript, type PackSources } from "./packExport";
+import { chooseDocumentFormat } from "./documentExport";
+import type { DocumentFormat, DocumentKind } from "./fountain/documents";
 import { FOUNTAIN_EXTENSION, untitledScriptPath } from "./files";
 import { freezeDraft } from "./freezeDraft";
 import { chooseAlternate, keepAsAlternate, nextAlternate } from "./alternateCommands";
@@ -278,9 +280,7 @@ export default class FountainStagePlugin extends Plugin {
         new ReportView(leaf, {
           reportOf: (view) => this.reportOf(view),
           historyOf: (view, report) => this.historyOf(view, report),
-          saveReport: (view) => void this.saveReport(view),
-          exportReportCsv: (view) => void this.exportReportCsv(view),
-          exportReportPdf: (view) => void this.exportReportPdf(view),
+          exportReport: (view) => this.exportDocument(view, "report"),
           castSize: () => this.settings.castSize,
           setCastSize: (actors) => {
             this.settings.castSize = actors;
@@ -354,7 +354,7 @@ export default class FountainStagePlugin extends Plugin {
     this.app.workspace.onLayoutReady(() => void offerSetUp(this.app, this.settings, () => this.saveData(this.settings)));
 
     this.registerEvent(
-      this.app.workspace.on("file-menu", (menu, file) => {
+      this.app.workspace.on("file-menu", (menu, file, _source, leaf) => {
         if (file instanceof TFile && file.extension === "pdf") {
           menu.addItem((item) =>
             item
@@ -365,6 +365,8 @@ export default class FountainStagePlugin extends Plugin {
           return;
         }
         if (!(file instanceof TFile) || file.extension !== FOUNTAIN_EXTENSION) return;
+        // A script's own menus (More options, its tab) have it among the documents.
+        if (leaf?.view instanceof FountainView) return;
         menu.addItem((item) =>
           item
             .setTitle("Export to PDF")
@@ -394,14 +396,14 @@ export default class FountainStagePlugin extends Plugin {
     return {
       app: [
         { id: "new-script", name: "New script", icon: "file-plus", run: () => void this.newScript() },
-        { id: "set-up-play", name: "Set up a play", icon: "folder-plus", run: () => setUpPlay(app, this.settings) },
+        { id: "set-up-play", name: "Set up play", icon: "folder-plus", run: () => setUpPlay(app, this.settings) },
         { id: "import-pdf", name: "Import PDF as script", icon: "file-input", run: () => chooseAndImportPdf(app, (file) => cuts.inDraftsFolder(file)) },
         { id: "show-outline", name: "Show script outline", icon: "list-tree", menu: "panels", run: () => void this.showOutline() },
-        { id: "open-records", name: "Open records", icon: "archive", run: () => void this.records.open() },
+        { id: "open-records", name: "Open records", icon: "library", run: () => void this.records.open() },
         { id: "add-submission", name: "Add submission", icon: "send", run: () => addSubmission(app, this.records, this.recordDrafts()) },
         { id: "add-reader", name: "Add reader", icon: "user-check", run: () => addReader(app, this.records, this.recordDrafts()) },
         { id: "add-development-event", name: "Add development event", icon: "calendar-plus", run: () => addEvent(app, this.records, this.recordDrafts()) },
-        { id: "export-submission-pack-pdf", name: "Export submission pack to PDF", icon: "package", run: () => this.exportPackPdf() },
+        { id: "export-submission-pack-pdf", name: "Export submission pack to PDF", icon: "package", menu: "documents", menuLast: true, run: () => this.exportPackPdf() },
         { id: "search-scripts", name: "Search scripts", icon: "search", run: () => void this.showSearch() },
         { id: "stop-sprint", name: "Stop sprint", icon: "square", available: () => this.sprints.running(), run: () => void this.sprints.stop() },
         { id: "read-through-next-scene", name: "Go on to next scene in read-through", icon: "skip-forward", available: () => this.readThroughs.running(), run: () => this.readThroughs.next() },
@@ -460,8 +462,8 @@ export default class FountainStagePlugin extends Plugin {
         { id: "split-scene", name: "Split scene", icon: "split", run: (view) => splitSceneAtCursor(app, view) },
         { id: "merge-scene", name: "Merge with previous scene", icon: "merge", run: (view) => mergeWithPreviousScene(view) },
         { id: "renumber-scenes", name: "Renumber scenes", icon: "list-ordered", run: (view) => this.renumberScenes(view) },
-        { id: "set-play-target", name: "Set runtime target for the play", icon: "timer", appliesTo: working, run: (view) => setPlayTarget(app, view) },
-        { id: "set-target", name: "Set runtime target for this scene", icon: "timer", appliesTo: working, run: (view) => setTargetHere(app, view) },
+        { id: "set-play-target", name: "Set play runtime target", icon: "timer", appliesTo: working, run: (view) => setPlayTarget(app, view) },
+        { id: "set-target", name: "Set runtime target here", icon: "timer", appliesTo: working, run: (view) => setTargetHere(app, view) },
 
         // The story outline: planning beats and scenes.
         { id: "import-framework", name: "Import framework", icon: "layout-template", run: (view) => void importFramework(app, view, this.settings.frameworksFolder) },
@@ -491,21 +493,14 @@ export default class FountainStagePlugin extends Plugin {
         // Cast.
         { id: "rename-character", name: "Rename character", icon: "users", menu: "cast", run: (view) => renameCharacter(app, view) },
         { id: "merge-characters", name: "Merge characters", icon: "merge", menu: "cast", run: (view) => mergeCharacters(app, view) },
-        { id: "generate-breakdown", name: "Write cast list and scene breakdown", icon: "list-plus", menu: "cast", run: (view) => generateBreakdown(view) },
+        { id: "generate-breakdown", name: "Insert cast list and scene breakdown", icon: "list-plus", menu: "cast", run: (view) => generateBreakdown(view) },
         { id: "show-on-stage", name: "Show who's on stage", icon: "users-round", menu: "cast", run: (view) => this.onStage.show(view) },
 
         // Panels.
         { id: "show-report", name: "Show script report", icon: "table", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_REPORT, view) },
-        { id: "show-script-notes", name: "Show script notes", icon: "sticky-note", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_SCRIPT_NOTES, view) },
-        { id: "show-writing-progress", name: "Show writing progress", icon: "pencil-line", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_WRITING, view) },
-        { id: "show-character-journey", name: "Show character journey", icon: "footprints", menu: "panels", run: (view) => void this.showJourney(view) },
-        { id: "save-report", name: "Save script report as note", icon: "file-text", run: (view) => void this.saveReport(view) },
-        { id: "export-report-csv", name: "Export script report to CSV", icon: "file-spreadsheet", run: (view) => void this.exportReportCsv(view) },
-        { id: "export-report-pdf", name: "Export script report to PDF", icon: "file-down", run: (view) => void this.exportReportPdf(view) },
-        { id: "save-casting-breakdown", name: "Save casting breakdown as note", icon: "contact", menu: "cast", run: (view) => void this.saveCastingBreakdown(view) },
-        { id: "export-casting-breakdown-pdf", name: "Export casting breakdown to PDF", icon: "file-down", run: (view) => void this.exportCastingBreakdownPdf(view) },
-        { id: "save-synopsis", name: "Save synopsis as note", icon: "scroll-text", run: (view) => void this.saveSynopsis(view) },
-        { id: "export-synopsis-pdf", name: "Export synopsis to PDF", icon: "file-down", run: (view) => void this.exportSynopsisPdf(view) },
+        { id: "show-script-notes", name: "Show script notes", icon: "sticky-note", run: (view) => void this.showScriptTab(VIEW_TYPE_SCRIPT_NOTES, view) },
+        { id: "show-writing-progress", name: "Show writing progress", icon: "pencil-line", run: (view) => void this.showScriptTab(VIEW_TYPE_WRITING, view) },
+        { id: "show-character-journey", name: "Show character journey", icon: "footprints", run: (view) => void this.showJourney(view) },
         { id: "show-checks", name: "Show checks", icon: "list-checks", menu: "panels", appliesTo: comparable, run: (view) => void this.showScriptTab(VIEW_TYPE_CHECKS, view) },
         { id: "mark-check-findings", name: "Toggle check marks", icon: "underline", isOn: () => this.settings.showCheckMarks, run: () => this.setCheckMarks(!this.settings.showCheckMarks, true) },
         { id: "show-beat-map", name: "Show beat map", icon: "gantt-chart", menu: "panels", run: (view) => void this.showScriptTab(VIEW_TYPE_BEAT_MAP, view) },
@@ -516,9 +511,13 @@ export default class FountainStagePlugin extends Plugin {
         { id: "time-read-through", name: "Time read-through", icon: "clock", menu: "focus", run: (view) => this.readThroughs.start(view) },
         { id: "table-read", name: "Start table read", icon: "volume-2", menu: "focus", run: (view) => void this.tableReads.start(view) },
 
-        // Export. The file's own menu has it, so not this one.
-        { id: "export-pdf", name: "Export to PDF", icon: "file-down", appliesTo: (view) => !!view.file, run: (view) => view.file && void this.exportPdf(view.file) },
-        { id: "export-sides-pdf", name: "Export sides to PDF", icon: "highlighter", appliesTo: (view) => !!view.file, run: (view) => this.exportSidesPdf(view) },
+        // Documents. The submission pack, an app command, goes last in the menu.
+        { id: "export-pdf", name: "Export to PDF", icon: "file-down", menu: "documents", appliesTo: (view) => !!view.file, run: (view) => view.file && void this.exportPdf(view.file) },
+        { id: "export-sides-pdf", name: "Export sides to PDF", icon: "file-user", menu: "documents", appliesTo: (view) => !!view.file, run: (view) => this.exportSidesPdf(view) },
+        // Ids from when PDF, CSV and note were commands of their own, so hotkeys set on the PDF ones still work.
+        { id: "export-synopsis-pdf", name: "Export synopsis", icon: "scroll-text", menu: "documents", run: (view) => this.exportDocument(view, "synopsis") },
+        { id: "export-casting-breakdown-pdf", name: "Export casting breakdown", icon: "contact", menu: "documents", run: (view) => this.exportDocument(view, "casting") },
+        { id: "export-report-pdf", name: "Export script report", icon: "file-spreadsheet", menu: "documents", run: (view) => this.exportDocument(view, "report") },
       ],
     };
   }
@@ -587,6 +586,30 @@ export default class FountainStagePlugin extends Plugin {
     const pages = await this.paginator.paginate(version.script).catch(() => undefined);
     const report = await this.reportOfVersion(version, pages);
     return this.packSources(source, version.script, report, isAct, this.settings.actionDepth, file.basename);
+  }
+
+  /** Exports a script's report, casting breakdown or synopsis, in the format picked in the dialog, remembered for each. */
+  private exportDocument(view: FountainView, kind: DocumentKind): void {
+    const file = view.file;
+    if (!file) return;
+    chooseDocumentFormat(this.app, kind, file.basename, this.settings.documents[kind], (format) => {
+      this.settings.documents[kind] = format;
+      // Nothing else depends on it, so there's nothing to refresh.
+      void this.saveData(this.settings);
+      void this.saveDocument(view, kind, format);
+    });
+  }
+
+  private async saveDocument(view: FountainView, kind: DocumentKind, format: DocumentFormat): Promise<void> {
+    if (kind === "report") {
+      if (format === "note") await this.saveReport(view);
+      else if (format === "csv") await this.exportReportCsv(view);
+      else await this.exportReportPdf(view);
+    } else if (kind === "casting") {
+      if (format === "note") await this.saveCastingBreakdown(view);
+      else await this.exportCastingBreakdownPdf(view);
+    } else if (format === "note") await this.saveSynopsis(view);
+    else await this.exportSynopsisPdf(view);
   }
 
   /** Exports an actor's side or cue script of the script in front, with unsaved changes. */

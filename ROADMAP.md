@@ -4,7 +4,7 @@ Last updated 15 December 2026.
 
 ## Where things stand
 
-Version 1.5.0 shipped on 15 December 2026, with documents (see [Documents](#documents-released-in-150-15-december-2026)), the last release of reporting and project management. Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: the review at 2.0.0, with no new features, before stage management begins. Fountain Stage is in Obsidian's community plugin directory.
+Version 1.6.0 shipped on 15 December 2026, bringing commands and menus together and reviewing the documentation (see [Commands and menus](#commands-and-menus-released-in-160-15-december-2026)), and 1.5.0 the same day, with documents (see [Documents](#documents-released-in-150-15-december-2026)), the last release of reporting and project management. Version 1.4.0 shipped on 14 December 2026, with records of the play (see [Records of the play](#records-of-the-play-released-in-140-14-december-2026)), as did 1.3.0, with writing habits (see [Writing habits](#writing-habits-released-in-130-14-december-2026)). Version 1.2.0 shipped on 13 December 2026, with charts (see [Charts](#charts-released-in-120-13-december-2026)), 1.1.0 the same day, with reports (see [Reports](#reports-released-in-110-13-december-2026)) and PDF import, and 1.0.0 on 25 November 2026, after a review of the whole codebase. Next: the review at 2.0.0, with no new features, before stage management begins. Fountain Stage is in Obsidian's community plugin directory.
 
 Working assumptions:
 
@@ -41,7 +41,7 @@ To decide:
 
 ### Between 1.0 and 2.0
 
-Five releases of reporting and project management, then a review at 2.0.0. Plain reports come first because they set up the export pipeline; the submission pack comes last because it gathers output from nearly everything before it.
+Five releases of reporting and project management, a sixth that consolidates commands and menus, then a review at 2.0.0. Plain reports come first because they set up the export pipeline; the submission pack comes last because it gathers output from nearly everything before it.
 
 | Release | Theme | Features | Needs |
 | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ Five releases of reporting and project management, then a review at 2.0.0. Plain
 | 1.3.0 | Writing habits | Writing goals and pace, writing time, notes tracker | Nothing |
 | 1.4.0 | Records of the play | Development history, readers log, submissions tracker, deadlines (read from submissions) | Frozen drafts from 0.2.0 |
 | 1.5.0 | Documents | Sides and cue scripts, submission pack | Reports from 1.1.0, development history from 1.4.0, the Markdown renderer from 0.9.0 |
+| 1.6.0 | Commands and menus | No new features. One command per document, a Documents section in the More options menu, names and icons brought back to the 1.0 rules, and a review of the whole documentation | Everything above |
 | 2.0.0 | Review | No new features. A review of the whole codebase, and refactoring where it's needed, before stage management begins | Everything above |
 
 The records in 1.4.0 are Markdown notes with properties, so Obsidian Bases can show them as tables.
@@ -442,7 +443,7 @@ Decided 13 December 2026. One release, built on `dev` in this order, each piece 
 
 - **What counts.** Words are net words added to the working script, as a sprint counts them, so cutting counts against the day; the title page, frozen drafts and the files beside the script don't count. Writing time is time spent typing in the script: a minute counts when you type in it, and a gap of up to 5 minutes between keystrokes counts too, as thinking time; a longer gap stops the clock. Edits made by commands (rename, freeze, cuts) count as words but not as typing time.
 - **The record is a note.** `Script - Writing log.md` beside the script, a table with a row a day (date, words, minutes), like the Readings note. It's kept up to date as you write, at most once a minute and when the script closes. Each device adds its own counts to the day's row after reading the note again, so a phone and a computer synced with each other add up rather than overwrite.
-- **And the daily note, if wanted.** A setting, off by default, keeps a line for the script in today's daily note ("Still: 312 words, 45 min"), updated in place through the day. It uses the Daily notes core plugin's folder and date format (read through `obsidianConfig.ts`) and only writes to a daily note that already exists, since creating one is the Daily notes plugin's job, templates and all.
+- **And the daily note, if wanted.** A setting, off by default, keeps a line for the script in today's daily note ("My Play: 312 words, 45 min"), updated in place through the day. It uses the Daily notes core plugin's folder and date format (read through `obsidianConfig.ts`) and only writes to a daily note that already exists, since creating one is the Daily notes plugin's job, templates and all.
 - **A tab of its own.** Goals, pace and the record show in a Writing progress tab beside the script, following the script as the report does (`ScriptTabView`). Today's words and the goal also show in the status bar, and in the sprint strip during a sprint.
 
 1. **Writing log and writing time.** Counting words and typing time per day, the log note, and the daily note line.
@@ -485,6 +486,65 @@ Decided 15 December 2026. One release, built on `dev` in this order, each piece 
 2. **Cue scripts.** Cues from the parsed script, and the cue script's layout in the house style.
 3. **Submission pack.** The dialog and its remembered choices, the parts in order (reusing the synopsis, casting breakdown and Markdown rendering), sample pages, the bio, and development history from the records.
 4. **Pack and submissions.** Making the pack from the submission in front, and the `pack` property in the record and in new bases.
+
+## Commands and menus (released in 1.6.0, 15 December 2026)
+
+Decided 15 December 2026. A consolidation like the one before 1.0 (see [Rationalise commands](#rationalise-commands)), as the commands have grown from about 60 to 79 since, then a review of the whole documentation. No new features. Released as 1.6.0, before the 2.0 review. Retiring four command ids breaks any hotkeys set on them, which strict semantic versioning would keep for 2.0.0; the changelog lists them under Removed, with what replaces them.
+
+Found in a survey of every command and menu:
+
+- **Documents are scattered.** Nine commands save or export a document, with three verbs ("Save … as note", "Export … to PDF" or "to CSV", "Write …"). The docs list them under Story outline, Cast, Panels and Export, and the More options menu has one of them (Save casting breakdown as note), and none of 1.5.0's.
+- **The More options menu is long.** A working script gets about 23 of our items, 7 of them panels.
+- **Names have slipped from the 1.0 rules.** Articles in "Set up a play", "Set runtime target for the play", the report tab's "Save as a note" and the "Start a sprint" and "Start a pass" dialogs; "Set runtime target for this scene" works on acts and beats too; and "Write cast list and scene breakdown" reads like the casting breakdown.
+- **Icons are shared by unrelated commands:** `archive` (Open records, Add to line bank), `highlighter` (Change tint, Export sides to PDF), and `file-text` (the report note, linked notes). The outline toolbar's Import framework icon isn't the command's.
+
+Decided:
+
+- [x] **The 1.0 rules stand**: verbs first, no articles, toggles as "Toggle …" in the palette and ticked in menus, the same name everywhere, ids unchanged except where commands merge.
+- [x] **One command per document.** Where a document can be saved more than one way, one **Export …** command asks how in a small dialog, which remembers the choice for each document: **Export script report** (PDF, CSV or note), **Export casting breakdown** (PDF or note) and **Export synopsis** (PDF or note). A document with one form keeps "to PDF" in its name: **Export to PDF**, **Export sides to PDF**, **Export submission pack to PDF**. Each merged command keeps its PDF command's id, so hotkeys on those still work; the note and CSV ids are retired.
+- [x] **The report tab** has one Export script report button, opening the same dialog, in place of its three.
+- [x] **A Documents section** in a script's More options menu, between panels and focus: Export to PDF, Export sides to PDF, Export synopsis, Export casting breakdown, Export script report, and last the submission pack, which gathers the others (decided while building, 15 December 2026). Export to PDF moves there from among Obsidian's file items in a script's own menus (More options and its tab, whose `file-menu` event comes with the script's leaf); the file explorer's menu keeps it, as does the button in the script's header.
+- [x] **Panels trimmed** to Show script outline, Show script report, Show checks and Show beat map. Show script notes, Show writing progress and Show character journey stay in the palette.
+- [x] **The commands page groups documents together**, in a Documents section in place of Export.
+- [x] **A generic example script.** Examples are of **My Play** (`My Play - Sides - Alex.pdf`), not one of the author's own plays. That goes for the docs, the README and this roadmap, and for the tests and code comments too, since the repository is public.
+- [x] **A review of the whole documentation**, last, so it covers the new names: every page of the docs site checked against the code as it is, for what it says each feature does, its command and setting names, and its defaults; the pages consistent with each other and with the README; the house style (sentence case, no articles in command names, dates written out); and the links, with the link checker.
+
+Renamed and merged (others stay as they are):
+
+| Now | Becomes |
+| --- | --- |
+| Set up a play (palette, settings button, first-run notice) | Set up play |
+| Set runtime target for the play (palette, outline menus) | Set play runtime target |
+| Set runtime target for this scene | Set runtime target here (outline menu: Set runtime target, as now) |
+| Write cast list and scene breakdown | Insert cast list and scene breakdown |
+| Save script report as note, Export script report to CSV, Export script report to PDF | Export script report (id `export-report-pdf`) |
+| Save casting breakdown as note, Export casting breakdown to PDF | Export casting breakdown (id `export-casting-breakdown-pdf`) |
+| Save synopsis as note, Export synopsis to PDF | Export synopsis (id `export-synopsis-pdf`) |
+| Report tab: Export to PDF, Export to CSV, Save as a note | Export script report |
+| Dialogs: Start a sprint, Start a pass | Start sprint, Start pass |
+
+Retired ids: `save-report`, `export-report-csv`, `save-casting-breakdown`, `save-synopsis`.
+
+Icons: Open records becomes `library`, Export sides to PDF `file-user`, Export script report `file-spreadsheet`, and the outline toolbar's Import framework `layout-template`, as the command has it.
+
+The More options menu, in order (items show only where they apply, as now):
+
+1. **Mode:** Reading view or Editing view, Source mode.
+2. **Drafts:** Freeze draft or Unfreeze draft, Cut from this draft or Restore cut, Show changes since a draft, Show side by side with a draft, Change tint.
+3. **Rehearsal:** Issue revised pages, Lock rehearsal script, Unlock rehearsal script.
+4. **Cast:** Rename character, Merge characters, Insert cast list and scene breakdown, Show who's on stage.
+5. **Panels:** Show script outline, Show script report, Show checks, Show beat map.
+6. **Documents:** Export to PDF, Export sides to PDF, Export synopsis, Export casting breakdown, Export script report, Export submission pack to PDF.
+7. **Focus:** Typewriter mode, Start sprint, Time read-through, Start table read.
+
+Then Obsidian's own items. That's 26 of our items on a working script, counting Export to PDF, one more than before, but every document is in one place.
+
+1. **Names and icons.** The renames, the dialog titles and the icons.
+2. **Merged documents.** The format dialog, its remembered choices, the three merged commands and the report tab's button.
+3. **The menu.** The Documents section, Export to PDF moved into it, and the trimmed panels.
+4. **Documentation.** The commands page, the pages for each renamed or merged command, the README, and the changelog (Changed and Removed, with the retired ids).
+5. **Example name.** Examples use My Play in the docs, the README, this roadmap, the tests and code comments.
+6. **Documentation review.** Page by page through the docs site, then the README, fixing what's wrong or out of date as it goes; anything that turns out to be a bug in the plugin comes back here first.
 
 ## After 1.0: project management, alongside reporting
 

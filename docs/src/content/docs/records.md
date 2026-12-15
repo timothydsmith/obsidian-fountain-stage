@@ -7,7 +7,7 @@ Fountain Stage keeps the play's records as Markdown notes with properties: one n
 
 ## Where they're kept
 
-Records go in the **Records folder**, set in Fountain Stage's settings (`Records` by default, and made by [Set up a play](../setting-up/)). Each kind has a subfolder: `Submissions`, `Readers` and `Development history`. With one play per vault, they're all the play's records. Anything a property doesn't hold, such as what a theatre asked for or how a workshop went, goes in the note itself.
+Records go in the **Records folder**, set in Fountain Stage's settings (`Records` by default, and made by [Set up play](../setting-up/)). Each kind has a subfolder: `Submissions`, `Readers` and `Development history`. With one play per vault, they're all the play's records. Anything a property doesn't hold, such as what a theatre asked for or how a workshop went, goes in the note itself.
 
 Dates in records are the Date type, so a blank one shows a date picker in the note and the base. Adding a record gives its date properties (`deadline`, `sent`, `feedback` and `date`) that type, unless you've given one of them another type in your vault.
 

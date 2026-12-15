@@ -21,9 +21,9 @@ import { drawPdf } from "./pdf/render";
 /** What the pack is made from, worked out by the plugin for the script in front. */
 export interface PackSources {
   report: ScriptReport;
-  /** The synopsis as Save synopsis as note gathers it, or undefined if the script has no synopses. */
+  /** The synopsis as Export synopsis gathers it, or undefined if the script has no synopses. */
   synopsis?: string;
-  /** The casting breakdown as Save casting breakdown as note writes it. */
+  /** The casting breakdown as Export casting breakdown writes it. */
   characters: string;
   history: HistoryEntry[];
 }

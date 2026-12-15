@@ -3,14 +3,14 @@ import { addPass, parsePasses, passesName, sceneKeys, setTicked, tickedKeys } fr
 
 describe("pass checklists", () => {
   it("names the note after the play", () => {
-    expect(passesName("Still")).toBe("Still - Passes");
+    expect(passesName("My Play")).toBe("My Play - Passes");
   });
 
   it("starts a note with a pass of every scene, and adds later passes after it", () => {
-    const first = addPass("", "Still", "Dialogue pass", ["INT. KITCHEN", "EXT. GARDEN"], "Draft 1, 20 November 2026");
-    expect(first).toContain("# Passes for Still");
+    const first = addPass("", "My Play", "Dialogue pass", ["INT. KITCHEN", "EXT. GARDEN"], "Draft 1, 20 November 2026");
+    expect(first).toContain("# Passes for My Play");
     expect(first).toContain("## Dialogue pass\n\nStarted after Draft 1, 20 November 2026.\n\n- [ ] INT. KITCHEN\n- [ ] EXT. GARDEN\n");
-    const second = addPass(first, "Still", "Act two structure", ["INT. KITCHEN"]);
+    const second = addPass(first, "My Play", "Act two structure", ["INT. KITCHEN"]);
     const passes = parsePasses(second);
     expect(passes.map((p) => p.name)).toEqual(["Dialogue pass", "Act two structure"]);
     expect(passes[0].items.map((i) => i.title)).toEqual(["INT. KITCHEN", "EXT. GARDEN"]);
