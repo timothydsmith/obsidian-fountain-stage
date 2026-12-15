@@ -20,7 +20,7 @@ Dates in records are the Date type, so a blank one shows a date picker in the no
 - **Deadline** and **Sent:** dates, either left blank if there isn't one yet.
 - **Draft:** the frozen draft sent, the newest to start with. With a script open, it lists that play's drafts. The record links to the draft, and to its PDF if there's one beside it in the drafts folder.
 
-The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes.
+The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes. To send a submission pack with it, run **Export submission pack to PDF** with the record open: the pack is made from the record's draft and linked in its **Pack** property. See [Submission pack](../export/#submission-pack).
 
 ## Readers
 
@@ -38,9 +38,9 @@ The record is a note in `Development history`, named by date, kind and venue (`2
 
 **Open records**, from the command palette, opens `Records.base` in the records folder, making it the first time. It has a table for each kind of record:
 
-- **Submissions:** where each went, its status, deadline, the date it was sent and the draft sent, latest deadline first.
+- **Submissions:** where each went, its status, deadline, the date it was sent, the draft sent and its submission pack, latest deadline first.
 - **Deadlines:** submissions still Planned whose deadline is today or later, soonest first.
 - **Readers:** who has which draft, when it went, and when their feedback came in.
 - **Development history:** readings, workshops, showings and productions, latest first.
 
-The base is yours once it's made: add columns, change the sorts or add views, and Fountain Stage leaves it alone. Delete it to have **Open records** make a fresh one. If Bases is turned off, **Open records** says to turn it on in **Settings → Core plugins**.
+The base is yours once it's made: add columns, change the sorts or add views, and Fountain Stage leaves it alone. Delete it to have **Open records** make a fresh one. A base made before 1.5.0 has no Pack column, since it isn't rewritten: add one from the base's Properties menu, or delete the base for a fresh one. If Bases is turned off, **Open records** says to turn it on in **Settings → Core plugins**.

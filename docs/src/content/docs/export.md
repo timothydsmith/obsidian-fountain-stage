@@ -37,7 +37,7 @@ A cue script is only their speeches, as they're written, each after its cue: the
 
 ## Submission pack
 
-**Export submission pack to PDF**, from the command palette with a script open, makes one PDF of what theatres and competitions ask for. Tick the parts it has, which are remembered for next time. They print in this order:
+**Export submission pack to PDF**, from the command palette, makes one PDF of what theatres and competitions ask for, from the script or submission in front (see below). Tick the parts it has, which are remembered for next time. They print in this order:
 
 - **Title page:** the script's own.
 - **At a glance:** the smallest cast, and how many parts they play when actors double; the running time, by the runtime method in settings; and the length in pages, acts and scenes.
@@ -48,3 +48,9 @@ A cue script is only their speeches, as they're written, each after its cue: the
 - **Bio:** a note about you, picked in **Bio note**, laid out as [linked notes](../linked-notes/) are, pictures and all. Its first `#` heading is its title; without one, it's titled Biography.
 
 The pack's own pages are numbered i, ii, iii, so the sample pages keep the script's numbers. A part with nothing to show, such as the synopsis of a script with no synopses, is left out, and a notice says which. The pack is laid out in the script's house style and saved beside it as `Still - Submission pack.pdf`, replacing an earlier one, and opens in a new tab.
+
+What it's made from depends on what's in front:
+
+- **A submission's record** (see [Submissions](../records/#submissions)): the draft its Draft property links to. The pack is saved beside that draft, as `Still - Draft 3 - 2026-11-21 - Submission pack.pdf`, and linked in the record's **Pack** property. If the record names no draft yet, the dialog asks which frozen draft, and writes it in the record too.
+- **A script:** that script, with any changes not yet saved.
+- **Anything else:** the dialog asks which frozen draft, the newest to start with.

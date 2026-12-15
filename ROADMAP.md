@@ -479,7 +479,7 @@ Decided 15 December 2026. One release, built on `dev` in this order, each piece 
 - **Sample pages** are the script's first pages, laid out as Export to PDF lays them out; the number is in the dialog (ten to start with).
 - **The bio is a note picked on export**, remembered, and rendered with the Markdown renderer from linked notes (0.9.0).
 - **Development history** in the pack lists the events from the records (1.4.0), newest first: the date, kind, venue and draft. Their notes aren't printed.
-- **Made from a submission.** With a submission record in front, **Export submission pack to PDF** uses the record's draft, saves the pack beside that draft as `… - Submission pack.pdf`, and links it in the record's `pack` property. Without one, the dialog picks a frozen draft, the newest to start with. A base made before 1.5.0 isn't rewritten, so it shows the new property only once you add the column.
+- **Made from a submission.** With a submission record in front, **Export submission pack to PDF** uses the record's draft, saves the pack beside that draft as `… - Submission pack.pdf`, and links it in the record's `pack` property. With a script in front instead, it's of that script. Without either, the dialog picks a frozen draft, the newest to start with; so does a record that names no draft, which then gets the one picked. A base made before 1.5.0 isn't rewritten, so it shows the new property only once you add the column.
 
 1. **Sides.** The dialog, the grey band in the layout (`sides.band`), and the side PDF.
 2. **Cue scripts.** Cues from the parsed script, and the cue script's layout in the house style.

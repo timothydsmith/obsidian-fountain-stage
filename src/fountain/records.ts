@@ -109,6 +109,7 @@ const DISPLAY_NAMES: [string, string][] = [
   ["note.sent", "Sent"],
   ["note.draft", "Draft"],
   ["note.pdf", "PDF"],
+  ["note.pack", "Pack"],
   ["note.reader", "Reader"],
   ["note.feedback", "Feedback in"],
   ["note.kind", "Kind"],
@@ -131,7 +132,7 @@ export function recordsBase(folder: string): string {
     {
       name: "Submissions",
       folder: submissions,
-      columns: ["file.name", "note.to", "note.status", "note.deadline", "note.sent", "note.draft"],
+      columns: ["file.name", "note.to", "note.status", "note.deadline", "note.sent", "note.draft", "note.pack"],
       sort: ["note.deadline", "DESC"],
     },
     {
@@ -211,6 +212,7 @@ export function submissionRecord(s: Submission, today: string): { name: string; 
       ["sent", s.sent],
       ["draft", s.draft ? linkTo(s.draft.path, s.draft.label) : null],
       ["pdf", s.draft?.pdf ? linkTo(s.draft.pdf, `${s.draft.label} (PDF)`) : null],
+      ["pack", null],
     ],
     "## Notes",
   );
@@ -262,6 +264,16 @@ export function eventRecord(e: DevelopmentEvent): { name: string; text: string }
   );
   return { name: recordFileName([e.date, e.kind, e.venue ?? ""]), text };
 }
+
+/** Where a link in a property goes: the path or name in `[[…]]`, without display text or a heading; or the text itself if it isn't a link. Blank for none. */
+export function linkTarget(link: unknown): string {
+  if (typeof link !== "string") return "";
+  const m = /^\s*\[\[([^\]|#]*)[^\]]*\]\]\s*$/.exec(link);
+  return (m ? m[1] : link).trim();
+}
+
+/** The link a submission record gives its pack. */
+export const PACK_LINK_TEXT = "Submission pack";
 
 /** What a link to a draft shows: its display text, or the name of the file it goes to. */
 export function linkLabel(link: string): string {

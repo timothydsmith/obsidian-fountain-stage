@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PACK, glanceMarkdown, hasGlance, historyMarkdown, packCharacters, packSynopsis, readPackChoices } from "../src/fountain/pack";
 import { parseFountain } from "../src/fountain/parser";
-import { historyEntry, linkLabel } from "../src/fountain/records";
+import { historyEntry, linkLabel, linkTarget } from "../src/fountain/records";
 import type { ScriptReport } from "../src/fountain/report";
 import { standardFontSet } from "../src/pdf/fonts";
 import { layoutScript } from "../src/pdf/layout";
@@ -85,6 +85,14 @@ describe("development history", () => {
   it("names a link without display text by its file", () => {
     expect(linkLabel("[[Drafts/Still - Draft 03.fountain]]")).toBe("Still - Draft 03");
     expect(linkLabel("Draft 2")).toBe("Draft 2");
+  });
+
+  it("finds where a draft's link goes", () => {
+    expect(linkTarget("[[Drafts/Still - Draft 03.fountain|Draft 3, 21 November 2026]]")).toBe("Drafts/Still - Draft 03.fountain");
+    expect(linkTarget("[[Still - Draft 03#ACT ONE]]")).toBe("Still - Draft 03");
+    expect(linkTarget("Drafts/Still.fountain")).toBe("Drafts/Still.fountain");
+    expect(linkTarget(null)).toBe("");
+    expect(linkTarget(["[[a]]"])).toBe("");
   });
 
   it("lists the events newest first, one to a line", () => {

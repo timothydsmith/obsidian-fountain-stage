@@ -450,7 +450,7 @@ Dates in records are the Date type, so a blank one shows a date picker in the no
 - **Deadline** and **Sent:** dates, either left blank if there isn't one yet.
 - **Draft:** the frozen draft sent, the newest to start with. With a script open, it lists that play's drafts. The record links to the draft, and to its PDF if there's one beside it in the drafts folder.
 
-The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes.
+The record is a note in `Submissions`, named for where it went and the year (`Bruntwood Prize - 2027`), with a Notes heading for anything else: what they asked for, who to contact, what came back. It opens once it's made. Submissions still Planned show in the base's Deadlines view until their deadline passes. To send a submission pack with it, run **Export submission pack to PDF** with the record open: the pack is made from the record's draft and linked in its **Pack** property. See [Submission pack](#submission-pack).
 
 ### Readers
 
@@ -468,12 +468,12 @@ The record is a note in `Development history`, named by date, kind and venue (`2
 
 **Open records**, from the command palette, opens `Records.base` in the records folder, making it the first time. It has a table for each kind of record:
 
-- **Submissions:** where each went, its status, deadline, the date it was sent and the draft sent, latest deadline first.
+- **Submissions:** where each went, its status, deadline, the date it was sent, the draft sent and its submission pack, latest deadline first.
 - **Deadlines:** submissions still Planned whose deadline is today or later, soonest first.
 - **Readers:** who has which draft, when it went, and when their feedback came in.
 - **Development history:** readings, workshops, showings and productions, latest first.
 
-The base is yours once it's made: add columns, change the sorts or add views, and Fountain Stage leaves it alone. Delete it to have **Open records** make a fresh one. If Bases is turned off, **Open records** says to turn it on in **Settings → Core plugins**.
+The base is yours once it's made: add columns, change the sorts or add views, and Fountain Stage leaves it alone. Delete it to have **Open records** make a fresh one. A base made before 1.5.0 has no Pack column, since it isn't rewritten: add one from the base's Properties menu, or delete the base for a fresh one. If Bases is turned off, **Open records** says to turn it on in **Settings → Core plugins**.
 
 ## Exporting to PDF
 
@@ -509,7 +509,7 @@ A cue script is only their speeches, as they're written, each after its cue: the
 
 ### Submission pack
 
-**Export submission pack to PDF**, from the command palette with a script open, makes one PDF of what theatres and competitions ask for. Tick the parts it has, which are remembered for next time. They print in this order:
+**Export submission pack to PDF**, from the command palette, makes one PDF of what theatres and competitions ask for, from the script or submission in front (see below). Tick the parts it has, which are remembered for next time. They print in this order:
 
 - **Title page:** the script's own.
 - **At a glance:** the smallest cast, and how many parts they play when actors double; the running time, by the runtime method in settings; and the length in pages, acts and scenes.
@@ -520,6 +520,12 @@ A cue script is only their speeches, as they're written, each after its cue: the
 - **Bio:** a note about you, picked in **Bio note**, laid out as [linked notes](#linked-notes) are, pictures and all. Its first `#` heading is its title; without one, it's titled Biography.
 
 The pack's own pages are numbered i, ii, iii, so the sample pages keep the script's numbers. A part with nothing to show, such as the synopsis of a script with no synopses, is left out, and a notice says which. The pack is laid out in the script's house style and saved beside it as `Still - Submission pack.pdf`, replacing an earlier one, and opens in a new tab.
+
+What it's made from depends on what's in front:
+
+- **A submission's record** (see [Submissions](#submissions)): the draft its Draft property links to. The pack is saved beside that draft, as `Still - Draft 3 - 2026-11-21 - Submission pack.pdf`, and linked in the record's **Pack** property. If the record names no draft yet, the dialog asks which frozen draft, and writes it in the record too.
+- **A script:** that script, with any changes not yet saved.
+- **Anything else:** the dialog asks which frozen draft, the newest to start with.
 
 ### Styles of your own
 
